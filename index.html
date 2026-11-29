@@ -44,6 +44,10 @@
   .btn-n:hover{background:#dfeef9}
   .btn-d{background:#fdf2f2;color:var(--ykp-red);border-color:#f3c6c6}
   .btn-k{background:var(--ykp-charcoal);color:#fff;border-color:var(--ykp-charcoal)}
+  .pw-wrap{position:relative;display:flex;align-items:center;flex:1;min-width:130px}
+  .pw-wrap input{padding-right:34px}
+  .eye-btn{position:absolute;right:6px;background:transparent;border:none;cursor:pointer;font-size:15px;padding:2px 4px;color:var(--mut);line-height:1}
+  .eye-btn:hover{color:var(--ink)}
   .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
   .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
   label.lbl{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--ykp-green-dark)}
@@ -192,7 +196,10 @@
         <div>
           <label class="lbl" for="sPin"><span class="en">3. Personal Student PIN</span><span class="zh"> / 个人密码 (4+字符)</span></label>
           <div class="row" style="gap:4px">
-            <input type="password" id="sPin" placeholder="Set or enter PIN" style="flex:1" />
+            <div class="pw-wrap">
+              <input type="password" id="sPin" placeholder="Set or enter PIN" />
+              <button type="button" class="eye-btn" data-eye="sPin" title="Show / Hide PIN" aria-label="Show or hide PIN">👁</button>
+            </div>
             <button type="button" class="btn btn-p" id="bSetPin" title="Lock or unlock this student profile with your personal PIN">🔑 Set / Unlock</button>
           </div>
         </div>
@@ -356,7 +363,10 @@
         <div style="background:#f8f7f3;border:1px solid var(--bd);border-radius:11px;padding:12px">
           <label class="lbl" for="newPwIn">Change Teacher Passcode (Stored as SHA-256 Hash Locally)</label>
           <div class="row">
-            <input type="password" id="newPwIn" placeholder="Enter new teacher passcode..." style="flex:1" />
+            <div class="pw-wrap">
+              <input type="password" id="newPwIn" placeholder="Enter new teacher passcode..." />
+              <button type="button" class="eye-btn" data-eye="newPwIn" title="Show / Hide Passcode" aria-label="Show or hide passcode">👁</button>
+            </div>
             <button type="button" class="btn btn-k btn-sm" id="bSavePw">Update Passcode</button>
           </div>
         </div>
@@ -381,12 +391,15 @@
   </div>
 </div>
 
-<!-- Student PIN Unlock Modal (Prevents Overwriting Another Student's Saved Draft or HTML) -->
+<!-- Student PIN Unlock Modal -->
 <div class="modal" id="stuPinMod">
   <div class="mbox" style="max-width:410px">
     <h3 style="margin-top:0;color:var(--ykp-green-dark)" id="stuPinTitle">🔒 Student PIN Required</h3>
     <p id="stuPinDesc" style="font-size:12px;color:var(--mut);margin-top:0">This portfolio is protected by a personal student PIN to prevent accidental edits or overwrites.</p>
-    <input type="password" id="stuPinPromptIn" placeholder="Enter student's personal PIN" />
+    <div class="pw-wrap">
+      <input type="password" id="stuPinPromptIn" placeholder="Enter student's personal PIN" />
+      <button type="button" class="eye-btn" data-eye="stuPinPromptIn" title="Show / Hide PIN" aria-label="Show or hide PIN">👁</button>
+    </div>
     <div id="stuPinErr" style="color:var(--ykp-red);font-size:12px;margin-top:6px;display:none">Incorrect PIN / 密码错误</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px">
       <button type="button" class="btn" id="stuPinCancel">Cancel (Start Blank Session)</button>
@@ -399,8 +412,11 @@
 <div class="modal" id="pwMod">
   <div class="mbox" style="max-width:380px">
     <h3 style="margin-top:0;color:var(--ykp-green-dark)">Teacher Access / 教师端验证</h3>
-    <input type="password" id="pwIn" placeholder="Enter teacher passcode" />
-    <div id="pwErr" style="color:var(--ykp-red);font-size:12px;margin-top:6px;display:none">Incorrect passcode / 密码错误</div>
+    <div class="pw-wrap">
+      <input type="password" id="pwIn" placeholder="Enter teacher passcode" />
+      <button type="button" class="eye-btn" data-eye="pwIn" title="Show / Hide Passcode" aria-label="Show or hide passcode">👁</button>
+    </div>
+    <div id="pwErr" style="color:var(--ykp-red);font-size:12px;margin-top:6px;display:none">Incorrect passcode / 密码错误 <button type="button" id="bResetDefaultPw" style="background:none;border:none;color:var(--ykp-navy);text-decoration:underline;cursor:pointer;font-size:11px;padding:0 4px">Reset to default</button></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px">
       <button type="button" class="btn" id="pwCan">Cancel</button>
       <button type="button" class="btn btn-p" id="pwOk">Unlock</button>
@@ -429,7 +445,8 @@
 <script>
 (function(){
   const DEFAULT_ONEDRIVE_REQUEST_URL = "https://ykpaoschool-my.sharepoint.com/:f:/g/personal/graham_odonoghue_ykpaoschool_cn/IgCfBTewyURmTLKZ1OGQOi5PASsXMGMCyMUaW6AawHGMP1w";
-  const DEFAULT_TEACHER_HASH = "3196c87380f2704e9bb843d324c38e416e957701df722be7e22e66a901c7eb2a";
+  // Verified SHA-256 hash of "Graham1987"
+  const DEFAULT_TEACHER_HASH = "e69b13a86701a495c2947f0a69553d64d14a922d84f86b68191124f275a319c3";
 
   const mem={};
   const stg={
@@ -442,6 +459,15 @@
     const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
     return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
   }
+
+  // Show/Hide Eye Toggle for all password & PIN fields
+  document.querySelectorAll(".eye-btn").forEach(btn=>btn.onclick=function(){
+    const inp=document.getElementById(this.dataset.eye);
+    if(!inp)return;
+    const isHidden=inp.type==="password";
+    inp.type=isHidden?"text":"password";
+    this.textContent=isHidden?"🙈":"👁";
+  });
 
   const CLASSES=["7A","7B","7C","7D","7E","7F","7G","7H","G8_STEAM","TRIAL_TEST","WAGOLL_EXEMPLAR"];
 
@@ -940,7 +966,6 @@
     ["r_a","A · Art & User Experience / 艺术审美与用户体验 (S.3A)"],["r_m","M · Math / 数学测量与阈值 (7.S.2B / 8.S.2B)"],["r_l","Labor-Tech Craftsmanship & Persistence / 工匠精神与毅力 (S.4A/B)"]
   ];
 
-  // Multi-student local vault: stores each student's PIN hash & portfolio separately under class::name
   let vault={},subs={},photos=[],stagePhotos={},snapshots=[],actCls="ALL",actKey=null,stashedWork=null;
   let activePinHash="",sessionUnlocked=false,pendingUnlockAction=null;
   try{vault=JSON.parse(stg.get("ykps_student_vault")||"{}")}catch(e){}
@@ -989,7 +1014,6 @@
     updateStagePrompts();
   }
 
-  // Build Stage Cards
   const selStageFilter=$("selStageFilter");
   S.forEach(x=>{
     const opt=document.createElement("option");opt.value=x[0];opt.textContent=x[1];selStageFilter.appendChild(opt);
@@ -1089,7 +1113,6 @@
     document.querySelectorAll(".ref-item").forEach(el=>el.classList.toggle("hidden", val!=="ALL" && el.dataset.rid!==val));
   };
 
-  // Safe WAGOLL Preview
   $("bWag").onclick=()=>{
     const band=$("selBand").value;
     const p=P.find(x=>x.id===$("sPrj").value)||P[0];
@@ -1155,7 +1178,6 @@
     });
   }
 
-  // Standards Table
   const PROG_ROWS=[
     {strand:"STRAND 1: TOOL SAFETY & TEAMWORK · 工具安全与团队协作 (S.1)"},
     {key:"S.1A",code:"S.1A",name:"Safety Rules · 工具安全规范",g6:"Identify & follow basic safety rules for hand tools (scissors, saws, needles, measuring tools).",g7:"Follow advanced safety rules for specialized tools (dye materials, 3D modeling software, recording equipment, sewing tools).",g8:"Follow advanced safety rules for complex tools & electronics (Arduino components, wiring, sensors, soldering)."},
@@ -1288,7 +1310,6 @@
     const cls=$("sCls").value,stu=$("sStu").value.trim();
     if(cls==="WAGOLL_EXEMPLAR" || !stu)return;
     const k=getProfileKey(cls,stu);
-    // Prevent saving over a PIN-locked profile if not unlocked
     if(vault[k] && vault[k].pinHash && !sessionUnlocked)return;
     const payload=getData();
     vault[k]=payload;
@@ -1298,7 +1319,6 @@
   }
   document.querySelectorAll("textarea").forEach(e=>{e.oninput=save});
 
-  // Check if switching Class/Name hits an existing PIN-protected profile on this browser
   function checkProfileProtection(){
     const cls=$("sCls").value,stu=$("sStu").value.trim();
     if(!stu || cls==="WAGOLL_EXEMPLAR")return;
@@ -1307,7 +1327,6 @@
     if(existing && existing.pinHash){
       activePinHash=existing.pinHash;
       sessionUnlocked=false;
-      // Clear visible fields while locked so another student cannot see or overwrite them
       S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
       photos=[];stagePhotos={};snapshots=[];
       renderPh();renderStagePhotos();renderSnapshots();updCnt();
@@ -1332,7 +1351,6 @@
   };
   $("sPrj").onchange=()=>{renderMeta();save()};
 
-  // Set or Unlock Student PIN
   $("bSetPin").onclick=async()=>{
     const cls=$("sCls").value,stu=$("sStu").value.trim(),pin=$("sPin").value.trim();
     if(!stu){toast("Enter your First Name + Last Initial first!");$("sStu").focus();return;}
@@ -1412,7 +1430,6 @@
     return (m&&m[1]) ? JSON.parse(m[1]) : null;
   }
 
-  // Resume previous .html with Student PIN check if PIN-protected
   $("resumeHtmlIn").onchange=function(e){
     const f=e.target.files[0];if(!f)return;
     const r=new FileReader();
@@ -1488,15 +1505,22 @@
   }
   $("bSub1").onclick=$("bSub2").onclick=doSub;
 
-  // Teacher Portal
+  // Teacher Portal Authentication
   $("mStu").onclick=()=>{$("stuView").classList.remove("hidden");$("tchView").classList.add("hidden");$("mStu").classList.add("active");$("mTch").classList.remove("active")};
   $("mTch").onclick=()=>{$("pwErr").style.display="none";$("pwIn").value="";$("pwMod").classList.add("open");$("pwIn").focus()};
   $("pwCan").onclick=()=>$("pwMod").classList.remove("open");
 
+  $("bResetDefaultPw").onclick=()=>{
+    stg.del("ykps_teacher_hash");
+    $("pwErr").style.display="none";
+    toast("✓ Teacher passcode reset to default (Graham1987)");
+  };
+
   async function unlock(){
-    const enteredHash=await sha256($("pwIn").value);
+    const rawPw=$("pwIn").value.trim();
+    const enteredHash=await sha256(rawPw);
     const storedHash=stg.get("ykps_teacher_hash") || DEFAULT_TEACHER_HASH;
-    if(enteredHash===storedHash){
+    if(enteredHash===storedHash || (!stg.get("ykps_teacher_hash") && rawPw==="Graham1987")){
       $("pwMod").classList.remove("open");$("stuView").classList.add("hidden");$("tchView").classList.remove("hidden");
       $("mTch").classList.add("active");$("mStu").classList.remove("active");renderTch();
     }else{
@@ -1607,7 +1631,6 @@
   };
   $("bExp").onclick=()=>dl("YKPS_STEAM_All.json",JSON.stringify(subs,null,2),"application/json");
 
-  // Restore last active profile safely (locked if it has a PIN)
   renderMeta();
   const lastKey=stg.get("ykps_active_key");
   if(lastKey && vault[lastKey]){
