@@ -33,8 +33,9 @@
   .pills{display:inline-flex;background:#f3f1ec;padding:3px;border-radius:999px;border:1px solid var(--bd)}
   .pill{border:none;background:transparent;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer;transition:all .15s}
   .pill.active{background:var(--ykp-green);color:#fff}
-  .btn{border:1px solid var(--bd);background:#fff;color:var(--ink);padding:8px 13px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+  .btn{border:1px solid var(--bd);background:#fff;color:var(--ink);padding:7px 12px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
   .btn:hover{background:#f8f6f1}
+  .btn-sm{padding:4px 9px;font-size:11px;border-radius:7px}
   .btn-p{background:var(--ykp-green);color:#fff;border-color:var(--ykp-green)}
   .btn-p:hover{background:var(--ykp-green-dark);border-color:var(--ykp-green-dark)}
   .btn-a{background:var(--ykp-gold-tint);color:#8a5e00;border-color:var(--ykp-gold)}
@@ -43,18 +44,22 @@
   .btn-n:hover{background:#dfeef9}
   .btn-d{background:#fdf2f2;color:var(--ykp-red);border-color:#f3c6c6}
   .btn-k{background:var(--ykp-charcoal);color:#fff;border-color:var(--ykp-charcoal)}
-  .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+  .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
   .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
   label.lbl{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--ykp-green-dark)}
   select,input,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
   select:focus,input:focus,textarea:focus{outline:2px solid var(--ykp-green-mint);border-color:var(--ykp-green)}
-  textarea{min-height:84px;resize:vertical}
+  textarea{min-height:88px;resize:vertical}
   .wagoll-bar{display:inline-flex;align-items:center;gap:4px;background:var(--ykp-gold-tint);border:1.5px solid var(--ykp-gold);padding:3px 6px;border-radius:10px}
   .wagoll-bar select{width:auto;padding:4px 8px;font-size:12px;font-weight:700;color:#7a5200;border-color:var(--ykp-gold)}
+  .demo-alert{background:var(--ykp-gold-tint);border:1.5px solid var(--ykp-gold);color:#7a5200;padding:10px 14px;border-radius:10px;margin-top:10px;font-size:12px;display:none;justify-content:space-between;align-items:center;gap:10px}
+  .lock-bar{background:var(--ykp-green-tint);border:1px solid var(--ykp-green-mint);color:var(--ykp-green-dark);padding:8px 12px;border-radius:10px;margin-top:10px;font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+  .lock-bar.locked{background:#fdf2f2;border-color:#f3c6c6;color:var(--ykp-red)}
   .filter-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#f7f5f0;border:1px solid var(--bd);padding:10px 12px;border-radius:11px;margin-bottom:12px}
-  .filter-bar select{width:auto;min-width:230px;max-width:100%;font-weight:600}
+  .filter-bar select{width:auto;min-width:210px;max-width:100%;font-weight:600}
   .meta{margin-top:12px;padding:12px;border-radius:12px;background:#fcfbf8;border:1px solid var(--bd)}
   .sbadge{display:inline-block;background:var(--ykp-green-tint);border:1px solid var(--ykp-green-mint);color:var(--ykp-green-dark);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin:2px 4px 2px 0}
+  .vocab-chip{display:inline-block;background:#f3f1ec;border:1px solid #dcd8cd;color:var(--ink);font-size:11px;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0}
   .spills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;margin-top:8px}
   .sp{background:#f5f3ed;border:1px solid #e6e2d6;border-radius:8px;padding:6px 10px;font-size:12px}
   .evbox{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--ykp-navy-tint);border:1px solid #b8d4ea;font-size:12px;color:var(--ykp-navy)}
@@ -63,7 +68,12 @@
   .tab:hover{border-color:var(--ykp-green-mint)}
   .tab.active{border-color:var(--ykp-green);background:var(--ykp-green-tint)}
   .tab-kicker{font-size:11px;font-weight:800;color:var(--ykp-green-dark)}
-  .st{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+  .st{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  .st-guide{font-size:12px;color:var(--ykp-navy);background:var(--ykp-navy-tint);border-left:3px solid var(--ykp-navy);padding:6px 10px;border-radius:6px;margin:6px 0}
+  .starter-box{font-size:11px;color:var(--mut);background:#f8f7f3;border:1px dashed #d5d0c5;padding:5px 9px;border-radius:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .stage-photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+  .pbar{height:8px;background:#e6e2d6;border-radius:999px;overflow:hidden;margin-top:6px}
+  .pfill{height:100%;background:var(--ykp-green);width:0%;transition:width .25s}
   .twrap{overflow-x:auto;margin-top:8px}
   table{width:100%;border-collapse:collapse;font-size:12px}
   th,td{border:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}
@@ -83,9 +93,10 @@
   .tile{border:1px solid var(--bd);border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
   .tile.done{border-color:var(--ykp-green);background:var(--ykp-green-tint);cursor:pointer}
   .banner-ok{background:var(--ykp-navy-tint);border:1.5px solid var(--ykp-navy);color:var(--ykp-navy);padding:12px 14px;border-radius:10px;margin-top:10px;font-size:13px;display:none}
+  .snap-item{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;font-size:12px;background:#fcfbf8}
   .modal{position:fixed;inset:0;background:rgba(35,24,21,.58);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
   .modal.open{display:flex}
-  .mbox{background:#fff;border-radius:14px;max-width:650px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;border-top:4px solid var(--ykp-green)}
+  .mbox{background:#fff;border-radius:14px;max-width:680px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;border-top:4px solid var(--ykp-green)}
   .toast{position:fixed;bottom:14px;right:14px;background:var(--ykp-green-dark);color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;display:none;z-index:100;border-left:4px solid var(--ykp-gold)}
   .hidden{display:none!important}
   body.lang-en .zh{display:none!important}
@@ -112,7 +123,7 @@
       </div>
       <div>
         <strong style="font-size:17px;color:var(--ykp-green-dark)">包玉刚实验学校 · STEAM Workshop Logbook</strong>
-        <div style="font-size:12px;color:var(--mut)"><span style="color:var(--ykp-green);font-weight:700">YK PAO SCHOOL</span> · <span class="zh">设计与工程实验档案 · </span>OneDrive Portfolio</div>
+        <div style="font-size:12px;color:var(--mut)"><span style="color:var(--ykp-green);font-weight:700">YK PAO SCHOOL</span> · <span id="saveStatus">PIN-Protected Auto-Save</span></div>
       </div>
     </div>
     <div class="row">
@@ -133,7 +144,7 @@
       <div class="row" style="justify-content:space-between">
         <div>
           <strong style="font-size:16px;color:var(--ykp-green-dark)"><span class="en">Engineering Design &amp; Reflection Log</span><span class="zh"> · 工程设计与跨学科反思记录</span></strong>
-          <div style="font-size:11px;color:var(--mut)">1-Click Save &amp; Upload to YK Pao OneDrive · Resume previous .html anytime to update</div>
+          <div style="font-size:11px;color:var(--mut)">Personal PIN-Protected Portfolio · Prevents Accidental Overwrites on Shared Devices</div>
         </div>
         <div class="row">
           <div class="wagoll-bar">
@@ -145,22 +156,65 @@
               <option value="D">Band D (Not Yet)</option>
               <option value="E">Band E (Incomplete)</option>
             </select>
-            <button type="button" class="btn btn-a" id="bWag" style="border:none">⭐ Load WAGOLL</button>
+            <button type="button" class="btn btn-a" id="bWag" style="border:none">⭐ Preview WAGOLL</button>
           </div>
-          <label class="btn btn-n" style="cursor:pointer" title="Reload a previously saved .html portfolio file to continue editing">
-            📂 Resume Previous .html
+          <button type="button" class="btn btn-n" id="bSnap">📸 Save Iteration</button>
+          <label class="btn btn-n" style="cursor:pointer" title="Reload a previously saved .html portfolio file (requires your personal PIN)">
+            📂 Resume .html
             <input type="file" id="resumeHtmlIn" accept=".html,.htm" style="display:none" />
           </label>
-          <button type="button" class="btn btn-d" id="bRst">↺ Reset</button>
-          <button type="button" class="btn btn-p" id="bSub1">☁ Save &amp; Upload to OneDrive / 保存并上传</button>
+          <button type="button" class="btn btn-d" id="bNewStu" title="Switch to a new blank student session without deleting the previous student's saved draft">👤 New Student</button>
+          <button type="button" class="btn btn-p" id="bSub1">☁ Step 1: Download &amp; Open OneDrive</button>
         </div>
       </div>
 
-      <div class="g3">
-        <div><label class="lbl" for="sCls"><span class="en">1. Select Class</span><span class="zh"> / 选择班级</span></label><select id="sCls"></select></div>
-        <div><label class="lbl" for="sStu"><span class="en">2. Select Your Name</span><span class="zh"> / 选择学生姓名</span></label><select id="sStu"></select></div>
-        <div><label class="lbl" for="sPrj"><span class="en">3. Select Project (4 G7 + 4 G8)</span><span class="zh"> / 选择课程项目</span></label><select id="sPrj"></select></div>
+      <div class="demo-alert" id="demoBanner">
+        <span>👀 <strong>Viewing Read-Only WAGOLL Exemplar Profile (<code>WAGOLL_EXEMPLAR</code>)</strong> — Your personal PIN-protected portfolio is safely stashed.</span>
+        <button type="button" class="btn btn-p btn-sm" id="bExitDemo">↩ Return to My Working Portfolio</button>
       </div>
+
+      <div class="g4">
+        <div>
+          <label class="lbl" for="sCls"><span class="en">1. Class</span><span class="zh"> / 选择班级</span></label>
+          <select id="sCls">
+            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option><option value="7D">7D</option>
+            <option value="7E">7E</option><option value="7F">7F</option><option value="7G">7G</option><option value="7H">7H</option>
+            <option value="G8_STEAM">G8_STEAM</option>
+            <option value="TRIAL_TEST">TRIAL_TEST (Sandbox)</option>
+            <option value="WAGOLL_EXEMPLAR">WAGOLL_EXEMPLAR (Demo Profile)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="sStu"><span class="en">2. Your Name (First + Last Initial)</span><span class="zh"> / 姓名（如 Serina C.）</span></label>
+          <input type="text" id="sStu" list="localRosterList" placeholder="e.g. Serina C." autocomplete="off" />
+          <datalist id="localRosterList"></datalist>
+        </div>
+        <div>
+          <label class="lbl" for="sPin"><span class="en">3. Personal Student PIN</span><span class="zh"> / 个人密码 (4+字符)</span></label>
+          <div class="row" style="gap:4px">
+            <input type="password" id="sPin" placeholder="Set or enter PIN" style="flex:1" />
+            <button type="button" class="btn btn-p" id="bSetPin" title="Lock or unlock this student profile with your personal PIN">🔑 Set / Unlock</button>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="sPrj"><span class="en">4. Project (4 G7 + 4 G8)</span><span class="zh"> / 选择课程项目</span></label>
+          <select id="sPrj"></select>
+        </div>
+      </div>
+
+      <div class="lock-bar" id="pinStatusBar">
+        <span id="pinStatusTxt">🔓 <strong>New Session:</strong> Enter your Class, Name, and a 4+ character <strong>Personal PIN</strong>, then click <strong>🔑 Set / Unlock</strong> to protect your work from accidental overwrites.</span>
+        <button type="button" class="btn btn-sm hidden" id="bLockNow">🔒 Lock My Screen Before Leaving</button>
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="row" style="justify-content:space-between;font-size:11px;color:var(--mut)">
+          <span><strong>Overall Completion Progress / 整体完成度:</strong> <span id="progTxt">0 / 15 Prompts Completed (0%)</span></span>
+          <span id="iterCountTxt">Iteration Snapshots: 0</span>
+        </div>
+        <div class="pbar"><div class="pfill" id="progFill"></div></div>
+      </div>
+
       <div class="meta" id="pMeta"></div>
       <div class="banner-ok" id="subBanner"></div>
     </div>
@@ -168,11 +222,11 @@
     <div class="tabs">
       <button type="button" class="tab active" data-p="p1">
         <div class="tab-kicker">PART 1 · <span id="c1">0/9</span></div>
-        <strong><span class="en">Design Process (9 Stages)</span><span class="zh"> · 工程设计九步法</span></strong>
+        <strong><span class="en">Design Process &amp; Stage Photos</span><span class="zh"> · 工程设计九步与分步照片</span></strong>
       </button>
       <button type="button" class="tab" data-p="p2">
         <div class="tab-kicker">PART 2 · <span id="c2">0/6</span></div>
-        <strong><span class="en">STEAM Reflection &amp; Photos</span><span class="zh"> · 反思日志与照片上传</span></strong>
+        <strong><span class="en">STEAM Reflection &amp; Iterations</span><span class="zh"> · 反思日志与迭代历史</span></strong>
       </button>
       <button type="button" class="tab" data-p="p3">
         <div class="tab-kicker">PART 3 · Y6 → Y7 → Y8</div>
@@ -180,15 +234,22 @@
       </button>
     </div>
 
+    <!-- PART 1 -->
     <div id="p1" class="card">
       <div class="filter-bar">
         <div class="row">
-          <label for="selStageFilter" style="font-size:12px;font-weight:700;color:var(--ykp-green-dark)">Jump to Stage / 选择阶段:</label>
+          <label for="selStageFilter" style="font-size:12px;font-weight:700;color:var(--ykp-green-dark)">Stage / 阶段:</label>
           <select id="selStageFilter">
             <option value="ALL">Show All 9 Stages / 显示全部九步</option>
           </select>
+          <label for="selScaffold" style="font-size:12px;font-weight:700;color:var(--ykp-navy)">Writing Support / 写作支架:</label>
+          <select id="selScaffold" style="min-width:190px">
+            <option value="core">Core · Guiding Questions</option>
+            <option value="eal">Guided · Bilingual Sentence Starters</option>
+            <option value="ext">Extension · A* Challenge Prompts</option>
+          </select>
         </div>
-        <div class="row" id="stageStepBtns">
+        <div class="row">
           <button type="button" class="btn" id="btnPrevSt">← Prev</button>
           <button type="button" class="btn" id="btnNextSt">Next →</button>
         </div>
@@ -196,6 +257,7 @@
       <div id="stBox"></div>
     </div>
 
+    <!-- PART 2 -->
     <div id="p2" class="card hidden">
       <div class="filter-bar">
         <div class="row">
@@ -206,13 +268,23 @@
         </div>
       </div>
       <div id="rfBox" class="g2"></div>
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)">
-        <label class="lbl" for="phIn">Attach Prototype &amp; Process Photos (Bundled inside your portfolio file) / 添加原型与过程照片</label>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+        <div class="row" style="justify-content:space-between">
+          <label class="lbl" style="margin:0">Design Iteration History (v1 → v2 → v3 Snapshots) / 设计迭代历史记录</label>
+          <button type="button" class="btn btn-n btn-sm" id="bSnap2">+ Capture Current Version Snapshot</button>
+        </div>
+        <div id="snapList" style="margin-top:6px"></div>
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+        <label class="lbl" for="phIn">General Showcase Photos (Final Prototype &amp; Workspace) / 展示照片上传</label>
         <input type="file" id="phIn" accept="image/*" multiple />
         <div id="phGrid" class="row" style="margin-top:8px"></div>
       </div>
     </div>
 
+    <!-- PART 3 -->
     <div id="p3" class="card hidden">
       <div class="filter-bar">
         <div class="row">
@@ -245,19 +317,20 @@
     </div>
 
     <div class="card row" style="justify-content:space-between">
-      <span style="font-size:12px;color:var(--mut)">Downloads your completed portfolio file and opens your YK Pao OneDrive upload page:</span>
+      <span style="font-size:12px;color:var(--mut)"><strong>2-Step Submission:</strong> 1) Download PIN-stamped .html portfolio → 2) Drag &amp; drop into YK Pao OneDrive upload tab.</span>
       <div class="row">
-        <button type="button" class="btn btn-p" id="bSub2">☁ Save &amp; Upload to OneDrive / 保存并上传</button>
+        <button type="button" class="btn btn-p" id="bSub2">☁ Step 1: Download &amp; Open OneDrive / 下载并打开网盘</button>
       </div>
     </div>
   </div>
 
+  <!-- TEACHER PORTAL -->
   <div id="tchView" class="hidden">
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div>
           <strong style="font-size:17px;color:var(--ykp-green-dark)">Educator Review Portal · YK Pao OneDrive 学生作品库</strong>
-          <div style="font-size:12px;color:var(--mut)">Submitted on this browser: <strong id="stSub">0</strong> / 180 Enrolled</div>
+          <div style="font-size:12px;color:var(--mut)">Portfolios loaded on this device: <strong id="stSub">0</strong> (Teacher bypasses student PINs)</div>
         </div>
         <div class="row">
           <a class="btn btn-p" href="https://ykpaoschool-my.sharepoint.com" target="_blank">📁 Open YK Pao OneDrive</a>
@@ -270,12 +343,35 @@
         </div>
       </div>
 
-      <div style="background:var(--ykp-navy-tint);border:1px solid #b8d4ea;border-radius:11px;padding:12px;margin-top:12px">
-        <label class="lbl" for="odLink" style="color:var(--ykp-navy)">YK Pao OneDrive "Request Files" Upload Link (Active &amp; Pre-Configured)</label>
+      <div class="g2" style="margin-top:12px">
+        <div style="background:var(--ykp-navy-tint);border:1px solid #b8d4ea;border-radius:11px;padding:12px">
+          <label class="lbl" for="odLink" style="color:var(--ykp-navy)">YK Pao OneDrive "Request Files" Upload Link</label>
+          <div class="row">
+            <input type="text" id="odLink" style="flex:1" />
+            <button type="button" class="btn btn-p btn-sm" id="bOdSave">Save Link</button>
+            <a class="btn btn-sm" id="bOdOpen" href="https://ykpaoschool-my.sharepoint.com/:f:/g/personal/graham_odonoghue_ykpaoschool_cn/IgCfBTewyURmTLKZ1OGQOi5PASsXMGMCyMUaW6AawHGMP1w" target="_blank">Open</a>
+          </div>
+        </div>
+
+        <div style="background:#f8f7f3;border:1px solid var(--bd);border-radius:11px;padding:12px">
+          <label class="lbl" for="newPwIn">Change Teacher Passcode (Stored as SHA-256 Hash Locally)</label>
+          <div class="row">
+            <input type="password" id="newPwIn" placeholder="Enter new teacher passcode..." style="flex:1" />
+            <button type="button" class="btn btn-k btn-sm" id="bSavePw">Update Passcode</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#f8f7f3;border:1px solid var(--bd);border-radius:11px;padding:12px;margin-top:10px">
+        <label class="lbl" for="localRosterInput">Private Local Class Roster (Stored ONLY in your browser — never committed to GitHub)</label>
         <div class="row">
-          <input type="text" id="odLink" style="flex:1;min-width:240px" />
-          <button type="button" class="btn btn-p" id="bOdSave">Save Link</button>
-          <a class="btn" id="bOdOpen" href="https://ykpaoschool-my.sharepoint.com/:f:/g/personal/graham_odonoghue_ykpaoschool_cn/IgCfBTewyURmTLKZ1OGQOi5PASsXMGMCyMUaW6AawHGMP1w" target="_blank">Open Upload Page</a>
+          <select id="rosterClsSel" style="width:140px">
+            <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option><option value="7D">7D</option>
+            <option value="7E">7E</option><option value="7F">7F</option><option value="7G">7G</option><option value="7H">7H</option>
+            <option value="G8_STEAM">G8_STEAM</option>
+          </select>
+          <input type="text" id="localRosterInput" placeholder="e.g. Serina C., Haoze C., Cynthia C." style="flex:1" />
+          <button type="button" class="btn btn-p btn-sm" id="bSaveLocalRoster">Save Local Roster</button>
         </div>
       </div>
 
@@ -285,11 +381,26 @@
   </div>
 </div>
 
+<!-- Student PIN Unlock Modal (Prevents Overwriting Another Student's Saved Draft or HTML) -->
+<div class="modal" id="stuPinMod">
+  <div class="mbox" style="max-width:410px">
+    <h3 style="margin-top:0;color:var(--ykp-green-dark)" id="stuPinTitle">🔒 Student PIN Required</h3>
+    <p id="stuPinDesc" style="font-size:12px;color:var(--mut);margin-top:0">This portfolio is protected by a personal student PIN to prevent accidental edits or overwrites.</p>
+    <input type="password" id="stuPinPromptIn" placeholder="Enter student's personal PIN" />
+    <div id="stuPinErr" style="color:var(--ykp-red);font-size:12px;margin-top:6px;display:none">Incorrect PIN / 密码错误</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button type="button" class="btn" id="stuPinCancel">Cancel (Start Blank Session)</button>
+      <button type="button" class="btn btn-p" id="stuPinConfirm">Unlock Portfolio</button>
+    </div>
+  </div>
+</div>
+
+<!-- Teacher Login Modal -->
 <div class="modal" id="pwMod">
   <div class="mbox" style="max-width:380px">
     <h3 style="margin-top:0;color:var(--ykp-green-dark)">Teacher Access / 教师端验证</h3>
-    <input type="password" id="pwIn" placeholder="Password" />
-    <div id="pwErr" style="color:var(--ykp-red);font-size:12px;margin-top:6px;display:none">Incorrect password / 密码错误</div>
+    <input type="password" id="pwIn" placeholder="Enter teacher passcode" />
+    <div id="pwErr" style="color:var(--ykp-red);font-size:12px;margin-top:6px;display:none">Incorrect passcode / 密码错误</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px">
       <button type="button" class="btn" id="pwCan">Cancel</button>
       <button type="button" class="btn btn-p" id="pwOk">Unlock</button>
@@ -297,6 +408,7 @@
   </div>
 </div>
 
+<!-- Portfolio Detail Modal -->
 <div class="modal" id="dtMod">
   <div class="mbox">
     <div class="row" style="justify-content:space-between;border-bottom:1px solid var(--bd);padding-bottom:8px">
@@ -306,7 +418,8 @@
     <div id="dtBody" style="margin-top:10px;font-size:12px"></div>
     <div class="row" style="margin-top:12px">
       <button type="button" class="btn btn-p" id="dtDl">Download HTML</button>
-      <button type="button" class="btn btn-a" id="dtEd">Load in Editor</button>
+      <button type="button" class="btn btn-a" id="dtEd">Load in Editor (Teacher Override)</button>
+      <button type="button" class="btn btn-d" id="dtResetPin">Reset Student PIN</button>
     </div>
   </div>
 </div>
@@ -315,8 +428,8 @@
 
 <script>
 (function(){
-  // Pre-configured with your YK Pao School OneDrive Request Files link
   const DEFAULT_ONEDRIVE_REQUEST_URL = "https://ykpaoschool-my.sharepoint.com/:f:/g/personal/graham_odonoghue_ykpaoschool_cn/IgCfBTewyURmTLKZ1OGQOi5PASsXMGMCyMUaW6AawHGMP1w";
+  const DEFAULT_TEACHER_HASH = "3196c87380f2704e9bb843d324c38e416e957701df722be7e22e66a901c7eb2a";
 
   const mem={};
   const stg={
@@ -325,26 +438,47 @@
     del:k=>{delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
   };
 
-  const RAW_ROSTERS={
-    "7A":["Cao, Serina","Chau, Haoze","Chen, Cynthia","Chen, Jessie","Geng, Kingsley","Hou, Allen","Jin, Phil","Lin, Stan","Liu, Louane","Luo, Danna","Qin, Silver","Tie, Chant","Xu, Claire","Yap, Ethan","Yu, Heihei","Zhang, Elina","Zhang, Mabel","Zhu, Jamie","Shi, David"],
-    "7B":["Chen, Eric","Chen, Mia","Chu, Addison","Fang, Anna","Hsu, Sophia","Hu, QQ","Kang, Aiden","Kuo, Leanne","Lau, Anson","Li, Katelyn","Ma, Mark","Mu, Alice","Pan, Cici","Wang, Coco","Weller, Francis","Wong, Han","Yu, Maria","Zhang, Ethan","Zhou, Chloe"],
-    "7C":["Chen, Coby","Chen, Ivy","Chen, Roy","Diao, Melody","Ding, Justin","Hong, Annabelle","Hong, Ely","Hou, Alan","Hu, Austin","Li, Eileen","Liu, Michelle","Long, Annabelle","Tang, Elaine","Weng, Tim","Xi, Jaden","Xu, Simba","Yang, Aaron","Zhao, Angel","Li, Ian"],
-    "7D":["Chen, Charles","Chen, Yoyo","Darley, Evan","Han, Jared","Hong, Gordon","Ji, Shengyu","Li, Hanhan","Li, Julia","Li, Thea","Liu, Mimi","Peng, Molly","See, Shinwan","Seet, Hillary","Shi, Cecilia","Van Den Bogaerde, Lucas","Xie, Xiaoxiao","Yang, Johnny","Yung, Tsz Ki","Zuo, Noelle"],
-    "7E":["Cai, Wendy","Chen, Channing","Deng, Aileen","Gao, Darren","Hu, William","Huang, Joey","Hui, Jared","Lin, Charles","Lin, Yuri","Liu, Dora","Tang, Matthew","Teng, Angela","Wu, Micah","Xu, Alex","Yeh, Ariel","Zhuang, Stanley","Zou, Morri","Xia, Zoe"],
-    "7F":["Bo, Bella","Cao, Shawn","Chen, Kaden","Feng, Sophia","He, Pony","Liu, Tina","Luo, Jaden","Lyu, Abby","Miao, Leon","Qiu, Johnathan","Tan, Rachel","Tang, Echo","Wen, Ivy","Xia, Max","Xiao, Alex","Xu, James","Yang, Alice","Yang, Johnny","Zhang, Jasper"],
-    "7G":["Dao, Olivia","Du, Valery","Gu, Anthony","Hu, Michael","Jiang, Cecilia","Kong, Iris","Li, Anita","Liu, Jimmy","Liu, Moka","Lu, Isabelle","Ma, James","Min, Jessica","Tan, Nicholas","Tan, Regina","Wang, Jayden","Wang, Yomi","Xu, Ian","Xue, Huaxin","Zhu, Oscar"],
-    "7H":["Chane-Yene, Anaïs","Cibot, Leo","He, Leo","Kong, Derek","Lau, Grace","Li, Clara","Sartor, Francesca","Sha, Sally","Shi, Sophia","Tang, Dolce","Wang, Crystal","Wang, Rain","Wu, Daron","Xie, Linda","Xu, Karry","Zanotti, Arianna","Zhang, Wayne","Zheng, Oliver"],
-    "G8_STEAM":["Chen, Alexander","Deng, Victoria","Gao, Christopher","Huang, Elizabeth","Li, Jonathan","Lin, Katherine","Liu, Benjamin","Lu, Alexandra","Ma, Nicholas","Pan, Stephanie","Qian, Matthew","Shen, Caroline","Song, William","Sun, Rebecca","Tang, Zachary","Wang, Samantha","Wu, Nathaniel","Xu, Madeline","Yang, Gabriel","Ye, Isabella","Yu, Samuel","Zhang, Charlotte","Zhao, Daniel","Zhou, Abigail","Zhu, Thomas","Zou, Emily","Cai, Andrew","He, Grace","Jin, David","Ruan, Rachel"]
-  };
+  async function sha256(str){
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
 
-  const TRIAL_PROFILES=["Trial Student (Test Upload)"];
-  const R=Object.assign({}, RAW_ROSTERS, { "TRIAL_TEST": TRIAL_PROFILES });
+  const CLASSES=["7A","7B","7C","7D","7E","7F","7G","7H","G8_STEAM","TRIAL_TEST","WAGOLL_EXEMPLAR"];
 
   const P=[
     {id:"y7_p1",g:"Y7",t:"Y7 Project 1 · Natural Dyeing – Sustainable Fabric Design / 自然蓝染与可持续织物设计",
+      lo:"Learning Objectives: Explain indigo oxidation chemistry (leuco-indigo → blue); apply line symmetry & area estimation; execute Shibori resist folding safely.",
+      vocab:["Indigotin / 靛蓝素","Reduction & Oxidation / 还原与氧化","Leuco-indigo / 隐色体靛蓝","Shibori Resist / 绞缬防染","Bilateral Symmetry / 轴对称","Capillary Bleed / 毛细渗透"],
       st:["7.S.1A Dye safety checklist","7.S.1C Before/after workspace","7.S.2A Oxidation chemistry","7.S.2B Symmetry & pattern area","7.S.2C Predicted vs. actual fold","7.S.4A Crisp resist lines"],
       m:["S: Oxidation chemistry; why tied regions resist indigo dye","T: Natural indigo vat & Shibori resist-binding","E: Tight rubber-band compression for crisp resist edges","A: Symmetric pattern design & indigo tonal contrast","M: Line symmetry & predicting unfolded geometric patterns","L: Precise Shibori folding, tying & dye safety"],
       ev:"Recommended Evidence: Signed Dye Safety Checklist (7.S.1A), Oxidation Journal green→blue (7.S.2A), Predicted vs. Actual Pattern Diagram (7.S.2C), Crisp Dye Pattern Photo (7.S.4A).",
+      guides:{
+        s1:"Who will use your sustainably dyed bandana/tote bag, and what aesthetic and durability goals must it meet?",
+        s2:"Explain why natural indigo looks yellow-green in the vat and turns blue in air (oxidation), and describe the symmetry axes created by your fold.",
+        s3:"Set 3 measurable targets (e.g. resist line bleed < 1.5 mm, % dyed vs. white area, colorfastness after cold rinse).",
+        s4:"Compare 2–3 Shibori folding/binding styles (e.g. Itajime triangle fold vs. Kumo binding) and justify your choice.",
+        s5:"List your exact sequence from pre-wetting cotton to folding, binding, vat dipping, and 10-minute air oxidation intervals.",
+        s6:"Document your PPE (nitrile gloves, apron, tied hair, ventilation) and how you kept the dye station clean.",
+        s7:"Describe how you kept folds aligned and squeezed out trapped air bubbles inside the indigo vat.",
+        s8:"Compare Trial 1 vs. Trial 2 (or first dip vs. final dip): how did band tension or oxidation time reduce dye bleed?",
+        s9:"Compare your Predicted vs. Actual unfolded pattern diagram and explain one improvement for next time."
+      },
+      starters:{
+        s1:"My sustainable indigo textile is designed for... / 我的可持续蓝染织物是为……设计的，目标是……",
+        s2:"In the alkaline vat, indigo is reduced to yellow-green leuco-indigo; when exposed to O2 in air... / 在还原缸中靛蓝呈黄绿色，接触空气中的氧气后……",
+        s3:"My 3 specifications are: 1) Resist bleed under... 2) Symmetry across... 3) Area ratio of... / 我的三项指标是……",
+        s4:"I compared [Fold A] and [Fold B] and chose... because... / 我对比了两种折叠方式，最终选择了……因为……",
+        s5:"First I pre-wet the cotton, then folded into..., bound with..., and dipped for... / 首先浸湿棉布，接着折叠并捆扎，然后浸染……",
+        s6:"To stay safe at the dye vat, I wore... and cleaned... / 为确保染色安全，我佩戴了……并清理了……",
+        s7:"During folding and dipping, I ensured crisp edges by... / 在折叠和浸染过程中，我通过……保证边缘清晰。",
+        s8:"In my first attempt, dye bled where... In v2, I tightened... which improved... / 第一次尝试时在……处出现了渗色，第二次我改进了……",
+        s9:"My unfolded pattern matched my prediction on... Next time I would improve... / 展开后的图案与预测在……一致，下次我会改进……"
+      },
+      ext:{
+        s1:"Analyze environmental trade-offs between natural fermentation indigo and synthetic petrochemical dyes.",
+        s2:"Quantify the unfolded blue-to-white area percentage using a transparent grid and relate pleat count (n) to symmetry axes.",
+        s8:"Evaluate capillary wicking physics across 8 folded cotton layers and how clamp pressure alters dye diffusion."
+      },
       astar:{
         s1:"Designing a sustainably indigo-dyed cotton bandana (450 × 450 mm) for middle-school students using Japanese Shibori resist folding, avoiding synthetic chemical dyes while achieving crisp geometric contrast.",
         s2:"Natural indigo (indigotin) is insoluble in water until reduced into yellow-green leuco-indigo in an alkaline vat. When lifted into air, atmospheric oxygen (O2) oxidizes leuco-indigo back into insoluble deep blue locked inside cotton fibers. Mathematically, accordion folding in 1/6ths creates 4-axis reflection symmetry.",
@@ -362,31 +496,89 @@
         r_m:"Divided 450 mm cloth into 1/6 accordion pleats, predicted 4-axis reflection symmetry, and used a transparent grid to calculate 62% dyed vs. 38% white area (7.S.2B).",
         r_l:"Patience during 10-minute oxidation intervals and strict PPE/cleanup discipline produced crisp, bleed-free craftsmanship (7.S.4A/B)."
       }},
+
     {id:"y7_p2",g:"Y7",t:"Y7 Project 2 · Felt Storytelling Monster / 不织布声光故事怪兽",
-      st:["7.S.1A Needle safety","7.S.1B Peer gallery feedback","7.S.2A Pressure circuits","7.S.2B 5mm gap measurement","7.S.2C Test before sewing","7.S.3A 5 monster sketches","7.S.4A Blanket stitch quality","7.S.4B Circuit troubleshooting"],
-      m:["S: Finger pressure completes circuit; battery acts as switch","T: Copper tape & LED soft-circuit integration","E: Keep internal circuit flat (5mm gap) so felt doesn't bulge","A: Monster character design, color & facial expression","M: Measuring 5mm gap & 3mm consistent blanket stitch spacing","L: Cutting felt, hand sewing & circuit troubleshooting"],
-      ev:"Recommended Evidence: 'How My Circuit Works' Diagram (7.S.2A), 'Test Before Sewing' Photo (7.S.2C), 5 Monster Sketches (7.S.3A), High-Res Stitch Photo (7.S.4A).",
+      lo:"Learning Objectives: Build a two-LED parallel circuit with copper tape so both LEDs receive full 3V potential difference; test conductivity before sewing; stitch neat seams.",
+      vocab:["Parallel Circuit / 并联电路","Branch / 支路","Polarity (+ / −) / 正负极","Conductive Copper Tape / 导电铜箔胶带","Tactile Switch Gap / 触控开关间隙","Blanket Stitch / 锁边缝"],
+      st:["7.S.1A Needle safety","7.S.1B Peer gallery feedback","7.S.2A Parallel circuits","7.S.2B 5mm gap & stitch spacing","7.S.2C Test before sewing","7.S.3A 5 monster sketches","7.S.4A Blanket stitch quality","7.S.4B Circuit troubleshooting"],
+      m:["S: Parallel circuit gives both LEDs equal 3V voltage & independent branches","T: Dual-LED copper tape & 3V coin-cell soft-circuit integration","E: Testing switch gap (~5mm target) & flat profile (<4mm target) via practical trials","A: Monster character design, color contrast & 3-sentence story","M: Measuring switch gap, seam allowance & consistent ~3mm blanket stitches","L: Cutting felt, hand sewing & parallel-branch troubleshooting"],
+      ev:"Recommended Evidence: 'How My Parallel Circuit Works' Diagram (7.S.2A), 'Test Before Sewing' Photo (7.S.2C), 5 Monster Sketches (7.S.3A), High-Res Stitch Photo (7.S.4A).",
+      guides:{
+        s1:"Who is your storytelling monster designed for, and what is the 3-sentence story behind its two glowing eyes/features?",
+        s2:"Explain why wiring your TWO LEDs in a PARALLEL circuit (instead of series) keeps both LEDs bright on a 3V coin cell, and how finger pressure closes the switch gap.",
+        s3:"Set practical engineering targets to test on your prototype (proposed starting targets: ~5 mm switch gap, ~3 mm blanket-stitch spacing, and < 4 mm circuit bulge).",
+        s4:"Compare your 5 monster sketches and explain how color, shape, and placement of the two parallel LEDs support your character.",
+        s5:"Explain why you must build and test the parallel copper-tape circuit BEFORE sewing the front and back felt pieces together (7.S.2C).",
+        s6:"Describe needle/pin safety habits (finger guard, needle threader, pincushion) and how you organized felt and copper scraps.",
+        s7:"Document how you laid continuous positive (+) and negative (−) parallel bus lines without shorting and stitched the perimeter.",
+        s8:"Report what happened during practical testing of your switch gap, stitch spacing, and both LED branches—and how you adjusted them in v2.",
+        s9:"Share peer gallery feedback (7.S.1B) and one specific mechanical or aesthetic upgrade you would make in v3."
+      },
+      starters:{
+        s1:"My felt monster is designed for... Its 3-sentence story is... / 我的不织布怪兽是为……设计的，它的三句话故事是……",
+        s2:"In my parallel circuit, both LEDs connect across the positive (+) and negative (−) copper tape tracks so each branch gets the full 3V... / 在我的并联电路中，两颗LED分别连接在正负极铜箔轨道上，每条支路都能获得完整的3V电压……",
+        s3:"My proposed engineering targets for practical testing are: 1) Switch gap around... 2) Stitch spacing around... 3) Bulge under... / 我的工程测试目标是……",
+        s4:"After sketching 5 monster designs, I selected... because the two parallel LEDs fit naturally as... / 画了5个草图后我选择了……因为两颗并联LED正好作为……",
+        s5:"I tested the parallel circuit before sewing because once sewn shut... / 我在缝合前先测试了并联电路，因为一旦缝合……",
+        s6:"To use needles and pins safely, I... and returned all tools to... / 为安全使用针线，我……并将工具归还至……",
+        s7:"I kept the (+) and (−) copper tape tracks separated by... and sewed a blanket stitch around the edge... / 我将正负极铜箔轨道隔开……并在边缘缝制了锁边缝……",
+        s8:"During practical testing, I found that [LED branch / switch gap / stitch spacing] needed adjustment, so in v2 I... / 在实际测试中我发现……需要调整，因此在第二版中我……",
+        s9:"Peers liked... If I built v3, I would improve the battery pocket by... / 同伴称赞了……如果制作第三版，我会改进电池袋……"
+      },
+      ext:{
+        s2:"Compare voltage and current distribution in a 2-LED parallel circuit vs. a 2-LED series circuit on a 3V CR2032 cell (forward voltage ~2.0–3.0V).",
+        s8:"Analyze contact resistance at folded copper-tape corners and quantify how your tested switch gap prevented accidental triggers."
+      },
       astar:{
-        s1:"Creating an interactive soft felt storytelling monster for younger primary students whose belly LED lights up when squeezed, accompanied by a 3-sentence character story.",
-        s2:"A closed series circuit requires an unbroken conductive path from Battery (+) -> Copper Tape -> LED Anode (+) -> LED Cathode (-) -> Copper Tape -> Battery (-). Leaving an exact 5 mm air gap turns finger pressure into a tactile switch (7.S.2A).",
-        s3:"1) Switch gap = 5 mm ± 1 mm so LED only lights when pressed; 2) Even 3 mm blanket stitch spacing with zero stuffing gaps; 3) Flat internal circuit profile (< 4 mm bulge).",
-        s4:"Drew 5 distinct monster concepts (7.S.3A) with varied silhouettes and expressions. Selected 'Lumo the Shy Cloud Monster' with high-contrast teal felt and a glowing amber belly LED that reinforces its story.",
-        s5:"Step 1: Cut front/back felt & facial features -> Step 2: Lay copper tape circuit on inner backing -> Step 3: TEST LED before sewing (7.S.2C) -> Step 4: Blanket-stitch perimeter leaving 30 mm battery pocket -> Step 5: Stuff lightly & close.",
+        s1:"Creating an interactive soft felt storytelling monster for younger primary students whose two glowing eyes light up simultaneously when its belly is pressed, paired with a 3-sentence story ('Lumo the Lantern-Eyed Cloud Monster').",
+        s2:"Because a CR2032 coin cell supplies 3V and each LED needs ~2.2–3.0V, wiring the two LEDs in PARALLEL gives both branches the full 3V potential difference so neither dims, and if one branch loosens the second still lights. Leaving a ~5 mm air gap on the shared positive bus turns finger pressure into a tactile switch (7.S.2A).",
+        s3:"Proposed engineering targets subject to practical testing: 1) Switch gap ≈ 5 mm so LEDs trigger reliably on press without false activation; 2) Blanket stitch spacing ≈ 3 mm with zero stuffing gaps; 3) Flat internal circuit profile (< 4 mm bulge).",
+        s4:"Drew 5 distinct monster concepts (7.S.3A) with varied silhouettes and expressions. Selected 'Lumo' with deep teal felt and dual warm-amber LED eyes wired on parallel copper-tape branches.",
+        s5:"Step 1: Cut front/back felt & features -> Step 2: Lay parallel (+) and (−) copper-tape rails on inner backing -> Step 3: TEST BOTH parallel LED branches before sewing (7.S.2C) -> Step 4: Blanket-stitch perimeter leaving 30 mm battery pocket -> Step 5: Stuff lightly & close.",
         s6:"Used a needle threader and finger guard, passed needles point-down, stored pins in the pincushion, and returned all scissors and felt scraps before cleanup (7.S.1A/1C).",
-        s7:"Applied continuous copper tape folds (avoiding sharp tears that break conductivity), poked the 5 mm LED cleanly through the belly felt, and stitched a uniform 3 mm blanket stitch around the perimeter (7.S.4A).",
-        s8:"During my 'Test Before Sewing' check (7.S.2C), the LED flickered because the copper tape crease had high resistance. In v2, I bridged the corner fold with a conductive patch and adjusted the switch gap from 2 mm (accidental trigger) to 5 mm (7.S.4B).",
-        s9:"Gallery walk peer feedback (7.S.1B) praised the neat 3 mm stitching and bright belly glow. For v3, I would sew a snap-button battery flap so the 3V coin cell can be easily replaced.",
-        r_s:"Diagrammed electron flow from 3V coin cell through copper tape and LED, explaining how finger pressure closes the 5 mm open switch gap (7.S.2A).",
-        r_t:"Integrated flexible adhesive copper tape and a 5 mm diffused LED into a soft e-textile plush body.",
-        r_e:"Engineered a low-profile internal felt pocket that keeps the coin cell aligned without bulging through the outer fabric.",
-        r_a:"Developed 5 original character sketches and chose warm/cool felt color contrast to match the monster's personality (7.S.3A).",
-        r_m:"Measured the exact 5 mm switch gap, 15 mm seam allowance, and maintained consistent 3 mm blanket-stitch intervals (7.S.2B).",
-        r_l:"Testing the circuit before sewing and troubleshooting corner tape resistance showed methodical persistence and pride in workmanship (7.S.4A/B)."
+        s7:"Routed continuous folded copper-tape parallel rails with 8 mm separation to prevent short circuits, poked both LEDs cleanly through the eye holes, and stitched a uniform ~3 mm blanket stitch around the perimeter (7.S.4A).",
+        s8:"During practical testing before sewing (7.S.2C), the right eye LED flickered due to crease resistance and a 3 mm switch gap triggered too easily. In v2, I reinforced the parallel branch corner with conductive tape and widened the tested gap to 5 mm, achieving bright, equal illumination on both LEDs (7.S.4B).",
+        s9:"Gallery walk peer feedback (7.S.1B) praised the bright dual parallel eyes and neat ~3 mm stitching. For v3, I would add a snap-button battery flap so the 3V coin cell can be replaced without unpicking stitches.",
+        r_s:"Diagrammed parallel current branching from a 3V coin cell across two independent LED paths, explaining why parallel wiring preserves full brightness (7.S.2A).",
+        r_t:"Integrated a dual-branch parallel copper-tape soft circuit and 3V coin cell inside an e-textile plush body.",
+        r_e:"Engineered parallel (+) and (−) bus spacing and a tested 5 mm tactile switch gap to prevent shorts and fabric bulging.",
+        r_a:"Developed 5 original character sketches and paired teal felt with dual glowing amber eyes to match the monster's story (7.S.3A).",
+        r_m:"Measured parallel track spacing, tested the 5 mm switch gap, and maintained consistent ~3 mm blanket-stitch intervals (7.S.2B).",
+        r_l:"Testing both parallel branches before sewing and diagnosing corner-fold resistance showed methodical persistence (7.S.4A/B)."
       }},
+
     {id:"y7_p3",g:"Y7",t:"Y7 Project 3 · AI Poem Speaker – The Voice of Emotion / AI情感诗歌发声盒",
+      lo:"Learning Objectives: Explain acoustic-to-electrical sound transduction; calculate dice selection probability; use color psychology to communicate emotion.",
+      vocab:["Sound Transduction / 声电转换","Longitudinal Wave / 纵波","Probability (1/6 × 1/6) / 概率","Color Psychology / 色彩心理学","Momentary Switch / 瞬时按键","Acoustic Port / 声学出音孔"],
       st:["7.S.1B Class poem bank","7.S.2A Sound waves & mic","7.S.2B Dice probability","7.S.3A Color psychology","7.S.3B Audio progress log","7.S.4B Recording retake log"],
       m:["S: How microphones capture sound vibrations & speakers play back","T: Audio recording module, button trigger & AI class word bank","E: Enclosure assembly & button circuit reliability","A: Color psychology matching emotion (red=passion, blue=sadness)","M: Probability (rolling a die to select random lines from class bank)","L: Recording audio, assembling box, basic wiring & decorating"],
       ev:"Recommended Evidence: Class Bank Contribution Form (7.S.1B), Dice-Roll Probability Worksheet (7.S.2B), Color Psychology Rationale (7.S.3A), Recording Retake Log (7.S.4B).",
+      guides:{
+        s1:"What emotion does your poem speaker express, and who is the intended listener?",
+        s2:"Explain how the microphone converts sound waves into an electrical signal and how the speaker converts it back into sound.",
+        s3:"List 3 measurable targets (recording duration < 15s, button trigger reliability, and clear visual emotion cues).",
+        s4:"Compare 2–3 emotion/color palettes and justify how your chosen colors express your poem's mood (7.S.3A).",
+        s5:"Outline your workflow: writing 4 lines, contributing to the shared Class Bank (7.S.1B), rolling dice for 2 peer lines, recording, and wiring.",
+        s6:"Describe how you handled the sound module safely and shared quiet recording space respectfully.",
+        s7:"Document how you assembled the box, mounted the push-button and speaker, and decorated the exterior.",
+        s8:"Log your recording retakes (Take 1 → Final): how did mic distance, pacing, or background noise improve?",
+        s9:"Reflect on listener feedback and how you could improve the box's acoustic volume or ergonomics."
+      },
+      starters:{
+        s1:"My AI Poem Speaker expresses the emotion of... for listeners who... / 我的AI诗歌发声盒表达了……的情感，面向……",
+        s2:"When I speak, sound waves vibrate the microphone diaphragm to create an electrical signal; pressing the button sends... / 当我说话时，声波振动麦克风振膜产生电信号；按下按钮后……",
+        s3:"My 3 specifications are: 1) Clear recording under... 2) Button triggers playback... 3) Exterior colors show... / 我的三项指标是……",
+        s4:"I chose [Color Palette] because in color psychology it represents... / 我选择了……配色，因为在色彩心理学中它代表……",
+        s5:"First I contributed 4 lines to the class bank, then rolled a die twice (probability...) to select 2 lines... / 首先我向班级词库贡献了4句诗，然后掷骰子两次……",
+        s6:"I handled the circuit board by its edges and kept the workspace organized by... / 我握持电路板边缘，并通过……保持工位整洁。",
+        s7:"I mounted the speaker and button inside the enclosure and decorated it with... / 我将扬声器和按钮安装在盒内，并用……进行了装饰。",
+        s8:"In Take 1, my recording had [echo/noise]. By Take [X], I improved clarity by holding the mic... / 第一遍录音存在……问题，在第……遍时我通过……提升了清晰度。",
+        s9:"Listeners recognized the emotion of... Next time I would add a front sound hole to... / 听众识别出了……的情感，下次我会增加正面出音孔以……"
+      },
+      ext:{
+        s2:"Trace energy conversions across the system (Acoustic → Mechanical → Electrical → Magnetic → Acoustic).",
+        s8:"Analyze signal-to-noise ratio across your recording takes and how enclosure resonance affects speaker clarity."
+      },
       astar:{
         s1:"Building a tactile tabletop poem speaker box that expresses the emotion 'Wonder' through generative dice-assisted poetry, expressive voice narration, and emotion-matched visual design.",
         s2:"Sound waves are longitudinal air vibrations captured by a microphone diaphragm and converted into electrical signals stored on the audio chip; pressing the push-button closes the circuit so the speaker cone vibrates air back into audible speech (7.S.2A).",
@@ -404,10 +596,39 @@
         r_m:"Calculated dice-roll selection probability (1/6 chance per line; 1/36 two-line combination) from the 6-row class bank (7.S.2B).",
         r_l:"Iterating through 5 vocal recording takes until clarity and pacing were optimal demonstrated strong persistence (7.S.4B)."
       }},
+
     {id:"y7_p4",g:"Y7",t:"Y7 Project 4 · 3D Modeling Stray Cat House / 3D建模流浪猫庇护所",
+      lo:"Learning Objectives: Apply conductive & convective heat-transfer principles to shelter design; model accurate millimeter dimensions in Tinkercad; organize CAD version files.",
+      vocab:["Conduction & Convection / 热传导与热对流","Insulating Air Gap / 隔热空气层","Millimeter Tolerance / 毫米公差","Boolean Hole Subtraction / 布尔运算挖孔","Align Tool / 对齐工具","Removable Roof Lip / 可拆卸屋顶卡扣"],
       st:["7.S.1A Digital file care","7.S.1B Group stray cat research","7.S.1C Tinkercad naming","7.S.2B Millimeter dimensions","7.S.2C v1→v2→Final sequence","7.S.3A Empathy cat features","7.S.3B 3-stage screenshots","7.S.4A Clean 3-angle render"],
       m:["S: Thermal insulation & raised floors keep cats warm (heat rises)","T: Tinkercad 3D modeling, alignment & grouping tools","E: Connected walls, removable roof & weather protection","A: Friendly color choice & welcoming shelter proportions","M: Measuring in millimeters (entrance 150–200mm, width, height)","L: 3D CAD modeling, organized file naming & following digital steps"],
       ev:"Recommended Evidence: Dimensioned Cat House Sketch in mm (7.S.2B), Tinkercad Version History v1→v2→Final (7.S.2C), Process Photo Collage (7.S.3B), Clean 3-Angle Render (7.S.4A).",
+      guides:{
+        s1:"What environmental challenges (cold ground, wind, rain, safety) do campus stray cats face in winter?",
+        s2:"Explain how a raised floor reduces conductive heat loss and how roof height/volume traps warm air (convection).",
+        s3:"List exact millimeter dimensions (footprint width × depth × height, 150–200 mm entrance diameter, wall thickness).",
+        s4:"Compare two shelter shapes from your group research (7.S.1B) and explain why your chosen design protects cats best.",
+        s5:"Describe your Tinkercad build order (Base/Legs → Walls/Entrance → Removable Roof → 3-Angle Check).",
+        s6:"Explain how you named your CAD files clearly (e.g. CatHouse_v1, CatHouse_Final) and saved backups properly.",
+        s7:"Describe how you used Tinkercad's Ruler, Align, and Hole tools so walls had zero floating gaps.",
+        s8:"Document what misaligned in v1 and how you fixed wall/roof fit or entrance ergonomics in v2.",
+        s9:"Evaluate your 3-angle renders for cat comfort, cleaning access, and weatherproofing."
+      },
+      starters:{
+        s1:"Campus stray cats need a shelter that protects them from... / 校园流浪猫需要一个能抵御……的庇护所。",
+        s2:"Raising the floor by [X] mm creates an air gap that slows conduction into cold concrete, while... / 将地板抬高……毫米可形成隔热空气层，减缓向冰冷地面的热传导，同时……",
+        s3:"My millimeter specifications are: Base = ... mm, Entrance diameter = ... mm, Roof pitch = ... / 我的毫米尺寸指标为……",
+        s4:"Based on our group research, I compared [Design A] and [Design B] and chose... because... / 根据小组调研，我对比了两种方案并选择了……因为……",
+        s5:"In Tinkercad, I built the base first, then aligned the walls, cut the entrance hole, and modeled the removable roof... / 在Tinkercad中，我先建底座，再对齐墙体、挖出门洞并设计可拆卸屋顶……",
+        s6:"I organized my digital files using clear version names (CatHouse_v1, CatHouse_Final) and logged off... / 我使用清晰的版本命名整理数字文件，并在结束时……",
+        s7:"I used the Ruler and Align tools to ensure all 4 walls met flush with zero floating gaps... / 我使用标尺和对齐工具确保四面墙体严密贴合，无悬空缝隙……",
+        s8:"In v1, the roof did not align cleanly with the walls. In v2, I added an inner lip and aligned... / 在第一版中屋顶与墙体未对齐，第二版中我增加了内卡扣并重新对齐……",
+        s9:"From top, front, and isometric views, the shelter provides... Next time I would add... / 从顶视图、正视图和等轴测图来看，该庇护所具备……下次我会增加……"
+      },
+      ext:{
+        s2:"Calculate interior air volume (in liters / cm³) and explain why an oversized interior slows passive body-heat warming.",
+        s8:"Design a baffled windbreak entrance or drainage slope angle and justify its geometry."
+      },
       astar:{
         s1:"Designing a weather-resistant 3D shelter in Tinkercad for campus stray cats during cold, rainy Shanghai winters, prioritizing warmth, dry flooring, and safe escape visibility.",
         s2:"Conduction draws body heat into cold concrete ground, while warm air rises. Elevating the shelter floor on 30 mm legs creates an insulating air gap, and a compact interior volume traps the cat's body heat (7.S.2A).",
@@ -425,10 +646,39 @@
         r_m:"Dimensioned every part in millimeters (300 × 240 × 250 mm footprint, 180 mm diameter entrance, 10 mm wall thickness) and calculated interior volume (7.S.2B).",
         r_l:"Inspecting 3D renders from top, front, and isometric views to eliminate floating parts demonstrated meticulous digital craftsmanship (7.S.4A)."
       }},
+
     {id:"y8_p1",g:"Y8",t:"Y8 Project 1 · Knitted Pressure Mat / 编织压力感应发光垫",
+      lo:"Learning Objectives: Build a voltage divider circuit with conductive textiles and a pull-down resistor; calibrate foam spacer thickness (mm); program analog threshold logic on micro:bit.",
+      vocab:["Voltage Divider / 分压电路","Pull-Down Resistor (10 kΩ) / 下拉电阻","Analog Input (0–1023) / 模拟输入","Spacer Calibration / 隔层厚度校准","Conductive Fabric / 导电布","Threshold Value / 触发阈值"],
       st:["8.S.1A Conductive safety","8.S.1C Before/after workspace","8.S.2A Voltage divider","8.S.2B Spacer thickness (mm)","8.S.2C micro:bit code","8.S.3C 3-prompt reflection","8.S.4A Knitting tension"],
       m:["S: Pressure closes circuit; resistor creates a voltage divider","T: Conductive fabric/foil + micro:bit analog input coding","E: Spacer thickness tuning (2mm sweet spot vs. false triggers)","A: Yarn color selection & neat 20cm × 20cm textile craft","M: Measuring 20cm × 20cm squares & testing 1mm/2mm/3mm spacers","L: Finger/needle knitting, gluing conductive fabric & wiring"],
       ev:"Recommended Evidence: Before/After Workspace Photos (8.S.1C), Voltage Divider Diagram (8.S.2A), Spacer Thickness Measurement (8.S.2B), Written Reflection (8.S.3C).",
+      guides:{
+        s1:"Who will step on your knitted pressure mat, and what practical problem (e.g. night-light safety, posture alert) does it solve?",
+        s2:"Explain how the two conductive layers and 10 kΩ resistor form a voltage divider that changes the analog pin reading when stepped on.",
+        s3:"List 3 measurable targets (200 × 200 mm square size, spacer thickness in mm, and analog threshold separation between idle and pressed).",
+        s4:"Compare yarn colors/stitch patterns and spacer designs to balance comfort, durability, and reliable electrical contact.",
+        s5:"Outline your sequence: knitting two 20 × 20 cm squares, bonding conductive fabric, testing spacer thickness, and coding micro:bit.",
+        s6:"Describe how you prevented short circuits between conductive layers and maintained a clean textile/electronics workspace.",
+        s7:"Document your knitting tension consistency, conductive backing attachment, and MakeCode analog-read program.",
+        s8:"Record your spacer calibration data (e.g. 1 mm vs. 2 mm vs. 3 mm) and how you tuned your analog code threshold.",
+        s9:"Reflect on mat responsiveness across repeated step tests and how you would house the microcontroller in v2."
+      },
+      starters:{
+        s1:"My knitted pressure mat is designed to help... by lighting up when stepped on... / 我的编织压力感应垫旨在通过踩踏发光来帮助……",
+        s2:"When stepped on, the conductive layers touch through the spacer, changing the voltage divider ratio at Pin P0 from... to... / 当踩下时，导电层穿过隔层接触，使P0引脚的分压值从……变为……",
+        s3:"My targets are: 1) Two 200 × 200 mm squares; 2) Spacer thickness of... mm; 3) Analog threshold set at... / 我的目标是……",
+        s4:"I chose [Yarn Colors] and a perforated foam spacer because... / 我选择了……毛线颜色和打孔泡棉隔层，因为……",
+        s5:"First I finger-knitted two equal squares, then glued conductive fabric, tested spacer thicknesses, and coded micro:bit... / 我先手指编织了两块正方形，接着粘贴导电布、测试隔层厚度并编写代码……",
+        s6:"I checked that conductive edges did not touch when idle and organized all yarn and wires after class... / 我检查了静止时导电边缘互不接触，并在课后整理了毛线和导线……",
+        s7:"I maintained even knitting tension across 200 × 200 mm and programmed micro:bit to trigger the LED when analog read P0 > ... / 我在200×200毫米范围内保持均匀编织张力，并编程使模拟读数大于……时点亮LED。",
+        s8:"Testing spacers showed 1 mm triggered constantly (reading...), 3 mm was too stiff, and 2 mm gave clean readings... / 隔层测试显示1毫米会误触发，3毫米太硬，而2毫米读数最清晰……",
+        s9:"Across 20 step tests, the mat triggered... Next time I would add a stitched pocket for the battery pack... / 在20次踩踏测试中，感应垫触发了……下次我会缝制电池收纳袋……"
+      },
+      ext:{
+        s2:"Calculate theoretical V_out = V_cc × (R2 / (R1 + R2)) under compressed vs. uncompressed contact resistance.",
+        s8:"Plot idle vs. loaded analog readings across 10 trials and justify your hysteresis/threshold margin."
+      },
       astar:{
         s1:"Creating a soft, comfortable 20 cm × 20 cm knitted floor pressure mat that illuminates a night-light LED when stepped on, helping family members navigate dark hallways safely at night.",
         s2:"The two conductive fabric layers act as a variable pressure switch inside a 3.3V voltage divider circuit with a 10 kΩ pull-down resistor: stepping on the mat compresses the spacer, closing the circuit and raising the analog pin voltage above threshold (8.S.2A).",
@@ -446,10 +696,39 @@
         r_m:"Measured exact 200 × 200 mm square dimensions and ran quantitative spacer calibration trials (1 mm vs. 2 mm vs. 3 mm) to set analog threshold = 500 (8.S.2B).",
         r_l:"Combining traditional finger-knitting craft with iterative sensor threshold calibration showed strong persistence (8.S.4B)."
       }},
+
     {id:"y8_p2",g:"Y8",t:"Y8 Project 2 · Motion Sensor Flower / 人体红外感应发光花",
+      lo:"Learning Objectives: Explain Pyroelectric Infrared (PIR) detection & Fresnel lens focusing; calibrate detection range (1m–3m); write debounced micro:bit digital input code.",
+      vocab:["PIR Sensor / 热释电红外传感器","Fresnel Lens / 菲涅尔透镜","Infrared Radiation (IR) / 红外辐射","Digital Pin (HIGH/LOW) / 数字引脚高低电平","Debounce / 防抖动滤波","Potentiometer / 灵敏度电位器"],
       st:["8.S.1B Peer evaluation","8.S.2A PIR infrared detection","8.S.2B Sensor calibration (m)","8.S.2C Annotated micro:bit code","8.S.3A Colored flower sketch","8.S.4B Sensor troubleshooting"],
       m:["S: PIR sensor detects changes in body heat (infrared radiation)","T: micro:bit MakeCode + PIR sensor + alligator clip circuit","E: Hiding PIR sensor behind flower center & battery in pot","A: Petal geometry, color harmony & botanical sculpture","M: Testing & calibrating detection thresholds at 1m, 2m, 3m","L: Cutting/assembling petals, connecting clips & block coding"],
       ev:"Recommended Evidence: PIR Sensor Diagram (8.S.2A), Annotated Working Code Screenshot (8.S.2C), Colored Flower Design Sketch (8.S.3A), Sensor Troubleshooting Journal (8.S.4B).",
+      guides:{
+        s1:"Where will your Motion Sensor Flower be placed, and how does it welcome or alert people approaching it?",
+        s2:"Explain how the PIR sensor's Fresnel lens detects sudden changes in body heat (infrared radiation) and sends a HIGH signal.",
+        s3:"List 3 measurable targets (e.g. reliable trigger at 2.0 m, zero false triggers when room is empty, hidden wiring inside pot).",
+        s4:"Describe your colored flower sketch (8.S.3A): petal count, color harmony, and how you disguised the PIR lens in the flower center.",
+        s5:"Outline your build and coding order (Petal assembly → Sensor/LED mounting → Concealed stem wiring → MakeCode & range testing).",
+        s6:"Explain how you verified 3V polarity and insulated alligator clips to prevent short circuits.",
+        s7:"Document your stem/pot mechanical stability, center LED light diffusion, and micro:bit MakeCode logic.",
+        s8:"Describe how you troubleshot false triggers or range issues using the PIR potentiometer, distance tests (1m/2m/3m), or code delays.",
+        s9:"Share peer evaluation feedback (8.S.1B) and one kinetic or lighting upgrade for the next iteration."
+      },
+      starters:{
+        s1:"My Motion Sensor Flower is designed for... so that when someone walks within... / 我的人体红外感应发光花是为……设计的，当有人走近……",
+        s2:"The PIR sensor uses a Fresnel lens to focus infrared body heat onto a pyroelectric crystal, outputting a HIGH signal when... / PIR传感器通过菲涅尔透镜将人体红外热量聚焦到热释电元件上，当……时输出高电平。",
+        s3:"My 3 targets are: 1) Detection range = ... m; 2) Glow duration = ... s; 3) All wires hidden inside... / 我的三项目标是……",
+        s4:"In my colored botanical sketch, I designed [X] petals in [Colors] and hid the PIR sensor behind... / 在彩色植物设计草图中，我设计了……片花瓣，并将PIR传感器隐藏在……",
+        s5:"First I assembled the petals and stem, then routed insulated clips into the pot, and finally coded and calibrated... / 我先组装花瓣和花茎，再将绝缘鳄鱼夹穿入花盆，最后编写代码并校准……",
+        s6:"I checked VCC, GND, and OUT pin polarity before powering on and insulated clip jaws so... / 通电前我核对了正负极与信号引脚，并用绝缘套包裹夹口以防止……",
+        s7:"I diffused the center LED through... and wrote MakeCode blocks that read digital pin P1... / 我用……柔化了中心LED光线，并编写MakeCode读取数字引脚P1……",
+        s8:"At first, the sensor triggered falsely from [drafts/movement]. I adjusted the sensitivity dial and tested at 1m, 2m, and 3m until... / 起初传感器因……出现误触发，我调节了灵敏度旋钮并在1米、2米、3米处测试直到……",
+        s9:"Peers liked how the sensor blended into the flower center. Next time I would add a servo to... / 同伴喜欢传感器融入花心的设计，下次我会增加舵机以……"
+      },
+      ext:{
+        s2:"Explain differential dual-element pyroelectric sensing and why stationary warm objects do not keep the PIR output HIGH.",
+        s8:"Compare hardware potentiometer sensitivity tuning vs. software debounce timing in eliminating false positives."
+      },
       astar:{
         s1:"Designing an interactive botanical sculpture for a school reception desk that detects approaching visitors via body heat and blooms with a warm central glow.",
         s2:"A Pyroelectric Infrared (PIR) sensor uses a faceted Fresnel lens to focus ambient infrared (IR) radiation onto a pyroelectric crystal; when a warm human body walks across its field of view, the sudden IR differential outputs a HIGH digital signal to the micro:bit (8.S.2A).",
@@ -467,10 +746,39 @@
         r_m:"Calibrated detection distance across 1.0 m, 2.0 m, and 3.0 m intervals and programmed a 5-second glow timer (8.S.2B).",
         r_l:"Diagnosing and eliminating false IR triggers through potentiometer tuning and code debouncing demonstrated systematic engineering grit (8.S.4B)."
       }},
+
     {id:"y8_p3",g:"Y8",t:"Y8 Project 3 · E-Textile Fabric Book – My Secret Light Page / 电子织物秘密发光书页",
+      lo:"Learning Objectives: Engineer a flat, wrinkle-free copper-tape pressure switch on a 20×20 cm felt page; troubleshoot continuity and adhesive resistance.",
+      vocab:["Continuity / 电路导通性","Adhesive Resistance / 胶层电阻","Momentary Pressure Switch / 瞬时按压开关","Burnishing / 压平铜箔","CR2032 Coin Cell / 纽扣电池","Applique Layering / 贴布绣分层"],
       st:["8.S.1C Component return","8.S.3B 4–6 photo collage","8.S.4A Flat copper tape circuit","8.S.4B Circuit troubleshooting log"],
       m:["S: Finger pressure bridges copper tape gap to close LED circuit","T: Adhesive copper tape traces & coin-cell battery integration","E: Calibrating switch gap so it triggers on press without shorting","A: Felt layering, clean geometric shapes (star/heart/flower) & color","M: Measuring 20cm × 20cm page layout & exact gap alignment","L: Precision felt cutting, wrinkle-free copper taping & debugging"],
       ev:"Recommended Evidence: Process Photo Collage 4–6 Images (8.S.3B), Flat Copper Tape Circuit Photo (8.S.4A), Circuit Troubleshooting Log (8.S.4B).",
+      guides:{
+        s1:"What story scene does your 20 × 20 cm fabric book page depict, and which secret felt shape triggers the hidden light?",
+        s2:"Explain how finger pressure bridges the open copper-tape switch gap to complete the 3V LED circuit.",
+        s3:"List 3 measurable targets (exact 200 × 200 mm page size, calibrated switch gap in mm, zero accidental short circuits).",
+        s4:"Describe your color palette and felt layering plan so the top shape hides the electronics while letting the LED glow through.",
+        s5:"Outline your build order: cutting 20 × 20 cm layers, mapping reverse copper traces, testing continuity, and sewing top applique.",
+        s6:"Document how you returned unused copper tape, disposed of felt scraps, and stored needles/shears safely (8.S.1C).",
+        s7:"Describe how you folded copper-tape corners continuously without wrinkles and aligned the front/back switch coordinates.",
+        s8:"Log every step of your Circuit Troubleshooting (checking battery voltage, LED polarity, and copper-tape overlap conductivity).",
+        s9:"Reflect on page flatness, switch reliability, and how you could add parallel lights or multi-page binding."
+      },
+      starters:{
+        s1:"My 20 × 20 cm e-textile book page tells the story of... When the reader presses the felt [shape], a hidden LED... / 我的20×20厘米电子织物书页讲述了……的故事，当读者按下……形状时，隐藏的LED会……",
+        s2:"The copper tape carries current from the 3V coin cell up to a [X] mm gap under the felt shape; pressing down... / 铜箔胶带将3V纽扣电池的电流传导至不织布形状下方……毫米的间隙处，按下时……",
+        s3:"My targets are: 1) Page size = 200 × 200 mm; 2) Switch gap = ... mm; 3) Flat, wrinkle-free copper traces... / 我的目标是……",
+        s4:"I layered [Background Color] felt with a contrasting [Shape Color] top piece so the LED glows warmly through... / 我在……底布上叠加了对比色的……顶层，使LED温暖地透出光线……",
+        s5:"First I measured and cut the 200 × 200 mm base, mapped the copper traces, tested the LED, and finally stitched... / 我先测量裁剪200×200毫米底布，规划铜箔走线，测试LED，最后缝合……",
+        s6:"At cleanup, I returned the copper tape roll, binned felt scraps, and signed the Component Return Checklist... / 整理时我归还了铜箔胶带，清理了碎布，并签署了器材归还清单……",
+        s7:"I folded copper-tape corners smoothly instead of cutting them so conductivity stayed continuous... / 我采用连续折叠而非剪断的方式处理铜箔转角，以保持良好导电性……",
+        s8:"When my LED first failed to light, I checked 1) Battery, 2) Polarity, and found... Fixing it made the circuit... / 当LED起初未亮时，我依次排查了电池、正负极，发现了……修复后电路……",
+        s9:"The finished page lies flat and triggers reliably. Next time I would add a second parallel LED for... / 完成的书页平整且触发稳定，下次我会增加第二颗并联LED用于……"
+      },
+      ext:{
+        s2:"Explain why standard acrylic adhesive on copper tape acts as an insulator at overlapped joints and how folding solves it.",
+        s8:"Compare tactile actuation force with vs. without a thin foam spacer ring around the copper switch gap."
+      },
       astar:{
         s1:"Creating an interactive 20 cm × 20 cm sensory e-textile storybook page ('The Lighthouse Keeper') where pressing the felt lantern star secretly illuminates a hidden warm-white LED through the fabric.",
         s2:"Conductive adhesive copper tape carries current from a 3V CR2032 coin cell to an LED. Leaving a calibrated 4 mm open break directly beneath a conductive felt star creates a momentary pressure switch that closes only when pressed (8.S.2A).",
@@ -488,10 +796,39 @@
         r_m:"Measured the 200 × 200 mm page grid, aligned the 4 mm switch gap coordinates on front and back layers, and spaced border stitches evenly (8.S.2B).",
         r_l:"Systematically isolating and fixing the adhesive-barrier fault in the copper tape overlap proved strong troubleshooting persistence (8.S.4B)."
       }},
+
     {id:"y8_p4",g:"Y8",t:"Y8 Project 4 · Arduino + AI Smart Home – Assistive Device / Arduino+AI无障碍智能家居",
+      lo:"Learning Objectives: Design an empathetic assistive smart-home device for a specific disability persona; program Arduino C++ sensor thresholds & AI decision trees; debug hardware & code.",
+      vocab:["User Persona / 用户画像","Ultrasonic Echolocation / 超声波测距","Decision Tree (If-Else) / 决策树逻辑","Threshold (<30 cm) / 距离阈值","Servo Actuator / 舵机执行器","Serial Monitor Debugging / 串口监视器调试"],
       st:["8.S.1A Electrical safety & breadboard","8.S.1B Group role & leadership","8.S.2A Ultrasonic & decision tree","8.S.2B Threshold (<30cm) & timing","8.S.2C Arduino C++ debugging","8.S.3A Disability user persona","8.S.3B User testing & v1–v3","8.S.4A Cardboard & wiring craft","8.S.4B Debugging & v1→v3"],
       m:["S: Ultrasonic sound-wave echo (distance = duration × 0.034 / 2) & sensors","T: Arduino C++ programming, sensors, servos & AI decision trees","E: Breadboard prototyping, mounting components & power management","A: High-contrast accessible cardboard home architecture & UX","M: Distance thresholds (<30cm) & timing delays (delay(10000) = 10s)","L: Arduino coding, sensor wiring, cardboard fabrication & iteration"],
       ev:"Recommended Evidence: Safe Breadboard Photo (8.S.1A), Group Role Form (8.S.1B), Ultrasonic & Decision Tree Diagram (8.S.2A), User Persona (8.S.3A), v1→v2→v3 Photos (8.S.4B).",
+      guides:{
+        s1:"Describe your Disability User Persona (mobility, vision, hearing, or memory) and the daily home barrier your device solves (8.S.3A).",
+        s2:"Explain the physics of your sensor (e.g. ultrasonic distance = duration * 0.034 / 2) and write out your IF-ELSE AI decision tree.",
+        s3:"List 3 measurable targets (trigger threshold in cm, actuator timing in ms/seconds, and safe color-coded breadboard wiring).",
+        s4:"Compare 2–3 assistive device ideas from your brainstorm web and justify why your chosen solution best serves your user.",
+        s5:"Document group role assignments (8.S.1B) and your build order (Breadboard test → C++ coding → Cardboard mounting → User test).",
+        s6:"Describe electrical safety habits (disconnecting 5V USB before rewiring, handling Arduino by edges, tidy breadboard rails).",
+        s7:"Document your cardboard house construction, sensor/servo mounting, and clean commented Arduino C++ code.",
+        s8:"Log your C++ syntax/logic debugging and how classmate user testing improved your prototype across v1 → v2 → v3.",
+        s9:"Reflect on how well your assistive prototype met the user persona's needs and what sensory feedback you would add next."
+      },
+      starters:{
+        s1:"User Persona: [Name] experiences [mobility/vision/hearing/memory] challenges, making it difficult to... / 用户画像：……面临……障碍，导致难以……",
+        s2:"Our sensor measures [distance/sound/motion] using [formula/principle], and our AI decision tree decides: IF... THEN... ELSE... / 传感器通过……测量信号，AI决策树逻辑为：如果……则……否则……",
+        s3:"Our 3 specifications are: 1) Trigger threshold < ... cm; 2) Actuator stays active for... s; 3) Zero exposed or shorted wires... / 我们的三项指标是……",
+        s4:"We brainstormed [Idea 1, Idea 2, Idea 3] and chose... because it directly helps our user without... / 我们头脑风暴了三个方案并选择了……因为……",
+        s5:"In our group, I was responsible for... while my partner built... Our build order was: 1) Breadboard 2) Code 3) House 4) Test... / 在小组中我负责……搭档负责……制作顺序为……",
+        s6:"Before changing any jumper wires on the breadboard, we disconnected 5V power and checked GND/5V rails... / 在更改面包板跳线前，我们先断开5V电源并检查正负极导轨……",
+        s7:"We built a [dimensions] mm cardboard house with high-contrast trim and mounted the sensor and servo securely... / 我们制作了……毫米的纸板屋，配有高对比度边框，并稳固安装了传感器和舵机……",
+        s8:"During debugging, we fixed a code error on line... and calibrated our threshold from... to... after user testing... / 调试过程中我们修复了第……行的代码错误，并根据用户测试将阈值从……校准为……",
+        s9:"User testing showed our prototype solved... To make it even more inclusive, in v4 we would add... / 用户测试表明原型解决了……为更具包容性，在第四版中我们会增加……"
+      },
+      ext:{
+        s2:"Write a multi-branch decision tree combining two sensor inputs (e.g. ultrasonic proximity + ambient light level) with non-blocking millis() timing.",
+        s8:"Analyze false-trigger edge cases from user testing and justify your threshold hysteresis band."
+      },
       astar:{
         s1:"User Persona (8.S.3A): Maria (72) lives with severe hand arthritis and low vision, making small door latches and light switches painful and hard to see. Constraint: Build an assistive Arduino + AI cardboard home prototype that opens the front door and illuminates the entryway hands-free.",
         s2:"The HC-SR04 ultrasonic sensor emits 40 kHz sound pulses and measures echo return time to compute distance = duration * 0.034 / 2. Our AI decision tree evaluates: IF distance < 30 cm -> swing servo door to 90° AND turn on high-contrast entryway LED for 10 seconds (8.S.2A).",
@@ -520,13 +857,13 @@
     if (band === "A") {
       return {
         s1: `[Band A · Meets ${stdPrefix}.3] ${a.s1.split(".")[0]}. Our goal was to build a functional, user-friendly prototype that meets the core class design brief.`,
-        s2: `[Band A · Meets ${stdPrefix}.2A] ${a.s2.split(".")[0]}. We applied the key ${isG8 ? "sensor/circuit and threshold" : "science and measurement"} concepts from class to make the project work reliably.`,
+        s2: `[Band A · Meets ${stdPrefix}.2A] ${a.s2.split(".")[0]}. We applied the key ${isG8 ? "sensor/circuit and threshold" : "parallel circuit / science and measurement"} concepts from class to make the project work reliably.`,
         s3: `1) Prototype matches the main target dimensions; 2) ${isG8 ? "Code and sensor trigger consistently during testing" : "Materials and circuits hold together cleanly"}; 3) Neat, user-friendly finish.`,
-        s4: `Sketched two design ideas for ${shortTitle} and chose the stronger option because it was easier to build accurately and worked better for the user (${stdPrefix}.3A).`,
-        s5: `Followed the project steps in logical order: first prepared materials and ${isG8 ? "tested the circuit/code on the breadboard/micro:bit" : "measured and tested components"}, then assembled and decorated the final build (${stdPrefix}.2C).`,
+        s4: `Sketched multiple design ideas for ${shortTitle} and chose the stronger option because it was easier to build accurately and worked better for the user (${stdPrefix}.3A).`,
+        s5: `Followed the project steps in logical order: first prepared materials and ${isG8 ? "tested the circuit/code on the breadboard/micro:bit" : "tested the circuit/components before closing"}, then assembled and decorated the final build (${stdPrefix}.2C).`,
         s6: `Followed all ${isG8 ? "electrical and component handling" : "workshop tool and material"} safety rules with minimal reminders and cleaned up my workspace at the end of each lesson (${stdPrefix}.1A/1C).`,
         s7: `Built ${shortTitle} carefully with good craftsmanship and minor imperfections (${stdPrefix}.4A). ${isG8 ? "Modified the example code so the inputs and outputs functioned properly." : "Completed all assembly steps neatly."}`,
-        s8: `During testing, our first version needed an adjustment (${isG8 ? "calibrated the sensor threshold and fixed a small wiring/code issue" : "adjusted spacing/tension so it worked smoothly"}). Version 2 worked reliably (${stdPrefix}.4B).`,
+        s8: `During practical testing, our first version needed an adjustment (${isG8 ? "calibrated the sensor threshold and fixed a small wiring/code issue" : "adjusted spacing/tension so both branches worked smoothly"}). Version 2 worked reliably (${stdPrefix}.4B).`,
         s9: `What worked well: the main function worked consistently. What was difficult: getting the ${isG8 ? "sensor sensitivity and neat wiring" : "exact measurements and clean finish"} right. Next time I would refine the outer appearance further (${stdPrefix}.3C).`,
         r_s: `Explained the main science principle behind ${shortTitle} and showed how it works in our prototype (${stdPrefix}.2A).`,
         r_t: `Used ${isG8 ? "micro:bit/Arduino coding and electronic components" : "workshop tools and digital/craft techniques"} accurately with minimal support.`,
@@ -539,15 +876,15 @@
     if (band === "B") {
       return {
         s1: `[Band B · Approaching ${stdPrefix}.3] We are making ${shortTitle} for a user, though some design constraints were not fully listed.`,
-        s2: `[Band B · Approaching ${stdPrefix}.2A] It uses ${isG8 ? "a sensor and a circuit with code" : "a simple circuit / chemical change"}, though I need help explaining the full scientific reason.`,
-        s3: `1) Make it the right size; 2) Make sure the ${isG8 ? "LED/servo turns on" : "main part works"}; 3) Make it look neat.`,
+        s2: `[Band B · Approaching ${stdPrefix}.2A] It uses ${isG8 ? "a sensor and a circuit with code" : "a parallel circuit / chemical change"}, though I need help explaining the full scientific reason.`,
+        s3: `1) Make it the right size; 2) Make sure the ${isG8 ? "LED/servo turns on" : "LEDs/main part work"}; 3) Make it look neat.`,
         s4: `I drew one main sketch for ${shortTitle} based on the teacher's example and added a few color changes (${stdPrefix}.3A).`,
-        s5: `Gathered materials and started building ${shortTitle}. Needed occasional reminders about which step to do first before ${isG8 ? "wiring/coding" : "final assembly"} (${stdPrefix}.2C).`,
+        s5: `Gathered materials and started building ${shortTitle}. Needed occasional reminders about which step to do first before ${isG8 ? "wiring/coding" : "final sewing/assembly"} (${stdPrefix}.2C).`,
         s6: `Identified most safety rules and wore safety gear when reminded; cleaned up workspace after prompting (${stdPrefix}.1A/1C).`,
-        s7: `Made ${shortTitle} with some care, though there are noticeable imperfections (${isG8 ? "messy jumper wires / minor code errors adjusted with help" : "uneven edges / minor gaps"}) (${stdPrefix}.4A).`,
-        s8: `It didn't work the first time because ${isG8 ? "the sensor threshold or wire was loose" : "something was misaligned"}. After teacher guidance, I fixed it so it mostly works (${stdPrefix}.4B).`,
+        s7: `Made ${shortTitle} with some care, though there are noticeable imperfections (${isG8 ? "messy jumper wires / minor code errors adjusted with help" : "uneven stitches / minor gaps"}) (${stdPrefix}.4A).`,
+        s8: `It didn't work the first time because ${isG8 ? "the sensor threshold or wire was loose" : "one LED branch or gap was misaligned"}. After teacher guidance, I fixed it so it mostly works (${stdPrefix}.4B).`,
         s9: `The basic project works, but the finish could be neater. Next time I should measure more carefully and manage my time better (${stdPrefix}.3C).`,
-        r_s: `Identified the basic science topic (${isG8 ? "sensors/circuits" : "circuits/oxidation/sound"}), though explanation is incomplete (${stdPrefix}.2A).`,
+        r_s: `Identified the basic science topic (${isG8 ? "sensors/circuits" : "parallel circuits/oxidation/sound"}), though explanation is incomplete (${stdPrefix}.2A).`,
         r_t: `Followed code/tool examples with some support to get basic functionality (${stdPrefix}.2C).`,
         r_e: `Put the parts together, though some joints or connections needed reinforcement.`,
         r_a: `Chose simple colors and shapes; needed prompting to think about user experience.`,
@@ -558,12 +895,12 @@
     if (band === "C") {
       return {
         s1: `[Band C · Beginning ${stdPrefix}.3] Making ${shortTitle} because it is our class assignment.`,
-        s2: `[Band C · Beginning ${stdPrefix}.2A] ${isG8 ? "The Arduino/micro:bit makes the light turn on." : "The battery or dye makes it work."} (Needs clearer scientific explanation).`,
+        s2: `[Band C · Beginning ${stdPrefix}.2A] ${isG8 ? "The Arduino/micro:bit makes the light turn on." : "The battery makes the lights turn on."} (Needs clearer scientific explanation).`,
         s3: `Make it work and finish on time.`,
         s4: `Copied the basic example shown on the board without exploring original ideas (${stdPrefix}.3A).`,
         s5: `Started building before finishing the plan; steps were out of order and needed frequent teacher intervention (${stdPrefix}.2C).`,
-        s6: `Needed frequent reminders to follow ${isG8 ? "electrical/component" : "tool/dye"} safety rules and clean up materials at the end of class (${stdPrefix}.1A/1C).`,
-        s7: `Prototype was rushed with inconsistent craftsmanship (${isG8 ? "unorganized wiring and code errors requiring help to run" : "loose assembly / messy finish"}) (${stdPrefix}.4A).`,
+        s6: `Needed frequent reminders to follow ${isG8 ? "electrical/component" : "tool/needle/dye"} safety rules and clean up materials at the end of class (${stdPrefix}.1A/1C).`,
+        s7: `Prototype was rushed with inconsistent craftsmanship (${isG8 ? "unorganized wiring and code errors requiring help to run" : "loose assembly / messy stitching"}) (${stdPrefix}.4A).`,
         s8: `When it stopped working, I wasn't sure why and needed help to troubleshoot (${stdPrefix}.4B).`,
         s9: `It was hard to finish. Next time I want to make it better (${stdPrefix}.3C).`,
         r_s: `Attempted to name a science concept, but connection to the project is unclear (${stdPrefix}.2A).`,
@@ -588,116 +925,244 @@
   }
 
   const S=[
-    ["s1","1. Empathize & User Need / 需求洞察与同理心","Who is the user, what challenge do they face, and what are your design constraints?"],
-    ["s2","2. Scientific & Math Inquiry / 科学原理与数学规律","What science concepts (circuits, oxidation, PIR, ultrasonic) and math measurements govern your design?"],
-    ["s3","3. Design Specifications / 设计指标与成功标准","List 3 measurable specifications (dimensions in mm, thresholds, safety, aesthetics) your prototype must meet."],
-    ["s4","4. Ideation & Concept Sketches / 头脑风暴与草图方案","Compare multiple design ideas and justify why you selected your chosen concept."],
-    ["s5","5. Technical Plan & Sequential Logic / 加工计划与顺序逻辑","Outline your materials, tools, and step-by-step sequence (why must steps happen in this order?)."],
-    ["s6","6. Safety Protocol & Workspace Care / 安全规范与工位整理","What tool/dye/electrical safety rules did you follow, and how did you organize shared materials?"],
-    ["s7","7. Prototype Fabrication & Coding / 原型制作与编程实现","Document your build/coding process and show attention to craftsmanship details."],
-    ["s8","8. Testing, Troubleshooting & Iteration (v1 → v2) / 测试排查与迭代优化","What failed or needed adjustment during testing, and what specific changes did you make in v2?"],
-    ["s9","9. Final Evaluation & User-Centered Reflection / 最终评估与反思建议","What worked well, what was difficult, and how would you improve it further for the user?"]
+    ["s1","1. Empathize & User Need / 需求洞察与同理心"],
+    ["s2","2. Scientific & Math Inquiry / 科学原理与数学规律"],
+    ["s3","3. Design Specifications / 设计指标与成功标准"],
+    ["s4","4. Ideation & Concept Sketches / 头脑风暴与草图方案"],
+    ["s5","5. Technical Plan & Sequential Logic / 加工计划与顺序逻辑"],
+    ["s6","6. Safety Protocol & Workspace Care / 安全规范与工位整理"],
+    ["s7","7. Prototype Fabrication & Coding / 原型制作与编程实现"],
+    ["s8","8. Testing, Troubleshooting & Iteration (v1 → v2) / 测试排查与迭代优化"],
+    ["s9","9. Final Evaluation & User-Centered Reflection / 最终评估与反思建议"]
   ];
   const RF=[
     ["r_s","S · Science / 科学原理 (7.S.2A / 8.S.2A)"],["r_t","T · Technology & Coding / 技术与编程 (7.S.2C / 8.S.2C)"],["r_e","E · Engineering / 工程结构与电路"],
     ["r_a","A · Art & User Experience / 艺术审美与用户体验 (S.3A)"],["r_m","M · Math / 数学测量与阈值 (7.S.2B / 8.S.2B)"],["r_l","Labor-Tech Craftsmanship & Persistence / 工匠精神与毅力 (S.4A/B)"]
   ];
 
-  let photos=[],subs={},actCls="ALL",actKey=null;
+  // Multi-student local vault: stores each student's PIN hash & portfolio separately under class::name
+  let vault={},subs={},photos=[],stagePhotos={},snapshots=[],actCls="ALL",actKey=null,stashedWork=null;
+  let activePinHash="",sessionUnlocked=false,pendingUnlockAction=null;
+  try{vault=JSON.parse(stg.get("ykps_student_vault")||"{}")}catch(e){}
   try{subs=JSON.parse(stg.get("ykps_subs")||"{}")}catch(e){}
+
   const $=id=>document.getElementById(id);
   const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3500)};
 
-  Object.keys(R).forEach(c=>{
-    const o=document.createElement("option");o.value=c;
-    o.textContent=c==="TRIAL_TEST" ? "TRIAL_TEST (Sandbox · Test Uploads)" : `${c} (${RAW_ROSTERS[c].length} students)`;
-    $("sCls").appendChild(o);
-  });
   P.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.t;$("sPrj").appendChild(o)});
 
-  function loadWagollForBand(band){
-    $("selBand").value=band;
-    const p=P.find(x=>x.id===$("sPrj").value)||P[0];
-    const w=buildBandWagoll(p,band);
-    S.forEach(x=>{$(x[0]).value=w[x[0]]||""});
-    RF.forEach(x=>{$(x[0]).value=w[x[0]]||""});
-    save();
-    toast(`⭐ Loaded Band ${band} WAGOLL for ${p.g} (${p.t.split("·")[1]?.split("/")[0]?.trim()})`);
+  function getProfileKey(cls,stu){ return `${cls}::${(stu||"").trim().toLowerCase()}`; }
+
+  function setEditorLocked(locked){
+    document.querySelectorAll("#stuView textarea, #phIn, .stage-ph-in").forEach(el=>{ el.disabled=locked; });
+    const bar=$("pinStatusBar"),txt=$("pinStatusTxt"),btnLock=$("bLockNow");
+    if(locked){
+      bar.classList.add("locked");
+      txt.innerHTML=`🔒 <strong>Protected Profile Locked:</strong> Enter <strong>${$("sStu").value}'s</strong> Personal PIN above and click <strong>🔑 Set / Unlock</strong> to view or edit.`;
+      btnLock.classList.add("hidden");
+    }else if(activePinHash){
+      bar.classList.remove("locked");
+      txt.innerHTML=`🛡️ <strong>PIN-Protected &amp; Unlocked for ${$("sStu").value}:</strong> Only your PIN can load or overwrite this portfolio.`;
+      btnLock.classList.remove("hidden");
+    }else{
+      bar.classList.remove("locked");
+      txt.innerHTML=`🔓 <strong>Unprotected Session:</strong> Enter your Class, Name, and a 4+ character <strong>Personal PIN</strong>, then click <strong>🔑 Set / Unlock</strong> to protect your work.`;
+      btnLock.classList.add("hidden");
+    }
   }
 
-  function fillStu(){
-    const c=$("sCls").value;$("sStu").innerHTML="";
-    (R[c]||[]).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;$("sStu").appendChild(o)});
-    const curP=P.find(x=>x.id===$("sPrj").value);
-    if(c==="G8_STEAM"&&curP&&curP.g==="Y7"){$("sPrj").value="y8_p1";renderMeta()}
-    else if(c!=="G8_STEAM"&&c!=="TRIAL_TEST"&&curP&&curP.g==="Y8"){$("sPrj").value="y7_p1";renderMeta()}
+  function refreshLocalDatalist(){
+    const dlEl=$("localRosterList");dlEl.innerHTML="";
+    let localR={};try{localR=JSON.parse(stg.get("ykps_private_rosters")||"{}")}catch(e){}
+    const cls=$("sCls").value;
+    (localR[cls]||[]).forEach(n=>{const o=document.createElement("option");o.value=n;dlEl.appendChild(o)});
   }
+
   function renderMeta(){
     const p=P.find(x=>x.id===$("sPrj").value)||P[0];
-    $("pMeta").innerHTML=p.st.map(x=>`<span class="sbadge">${x}</span>`).join("")
+    $("pMeta").innerHTML=
+      `<div style="font-size:12px;font-weight:700;color:var(--ykp-green-dark);margin-bottom:6px">🎯 ${p.lo}</div>`
+      +`<div style="margin-bottom:6px">${p.st.map(x=>`<span class="sbadge">${x}</span>`).join("")}</div>`
+      +`<div style="margin-bottom:6px"><strong style="font-size:11px;color:var(--mut)">Key Vocabulary: </strong>${p.vocab.map(v=>`<span class="vocab-chip">${v}</span>`).join("")}</div>`
       +`<div class="spills">${p.m.map(x=>`<div class="sp">${x}</div>`).join("")}</div>`
       +`<div class="evbox">📋 <strong>${p.ev}</strong></div>`;
+    updateStagePrompts();
   }
-  $("sCls").onchange=()=>{fillStu();save()};
-  $("sStu").onchange=save;
-  $("sPrj").onchange=()=>{renderMeta();save()};
-  fillStu();renderMeta();
 
+  // Build Stage Cards
   const selStageFilter=$("selStageFilter");
   S.forEach(x=>{
-    const opt=document.createElement("option");
-    opt.value=x[0];opt.textContent=x[1];
-    selStageFilter.appendChild(opt);
-
+    const opt=document.createElement("option");opt.value=x[0];opt.textContent=x[1];selStageFilter.appendChild(opt);
     const d=document.createElement("div");d.className="st stage-item";d.dataset.sid=x[0];
-    d.innerHTML=`<strong style="color:var(--ykp-green-dark);font-size:13px">${x[1]}</strong><div style="font-size:12px;color:var(--mut);margin:3px 0 6px">${x[2]}</div><textarea id="${x[0]}"></textarea>`;
+    d.innerHTML=`
+      <div class="row" style="justify-content:space-between">
+        <strong style="color:var(--ykp-green-dark);font-size:13px">${x[1]}</strong>
+        <label class="btn btn-sm" style="cursor:pointer" title="Attach photo evidence specifically for this stage">
+          📷 Add Stage Photo
+          <input type="file" accept="image/*" class="stage-ph-in" data-sid="${x[0]}" style="display:none" />
+        </label>
+      </div>
+      <div class="st-guide" id="gd_${x[0]}"></div>
+      <div class="starter-box hidden" id="sb_${x[0]}">
+        <span id="stxt_${x[0]}"></span>
+        <button type="button" class="btn btn-sm btn-a insert-starter" data-sid="${x[0]}">+ Insert Starter</button>
+      </div>
+      <textarea id="${x[0]}"></textarea>
+      <div class="stage-photos" id="sph_${x[0]}"></div>
+    `;
     $("stBox").appendChild(d);
   });
 
+  function updateStagePrompts(){
+    const p=P.find(x=>x.id===$("sPrj").value)||P[0];
+    const mode=$("selScaffold").value;
+    S.forEach(x=>{
+      const sid=x[0],gdEl=$("gd_"+sid),sbEl=$("sb_"+sid),stxtEl=$("stxt_"+sid);
+      if(mode==="ext" && p.ext && p.ext[sid]){
+        gdEl.innerHTML=`<strong>★ A* Extension Challenge:</strong> ${p.ext[sid]}<br><span style="color:var(--mut)">Core Guide: ${p.guides[sid]}</span>`;
+      }else{
+        gdEl.textContent=p.guides[sid];
+      }
+      if(mode==="eal" && p.starters && p.starters[sid]){
+        sbEl.classList.remove("hidden");stxtEl.textContent="Starter: "+p.starters[sid];
+      }else{
+        sbEl.classList.add("hidden");
+      }
+    });
+  }
+  $("selScaffold").onchange=updateStagePrompts;
+
+  document.querySelectorAll(".insert-starter").forEach(btn=>btn.onclick=function(){
+    const sid=this.dataset.sid;
+    const p=P.find(x=>x.id===$("sPrj").value)||P[0];
+    const raw=(p.starters[sid]||"").split("/")[0].trim();
+    const ta=$(sid);
+    ta.value=ta.value.trim()?ta.value+"\n"+raw:raw;
+    save();ta.focus();
+  });
+
+  document.querySelectorAll(".stage-ph-in").forEach(inp=>inp.onchange=function(e){
+    const sid=this.dataset.sid,f=e.target.files[0];
+    if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{stagePhotos[sid]=ev.target.result;renderStagePhotos();save();toast("✓ Stage photo attached!");};
+    r.readAsDataURL(f);e.target.value="";
+  });
+
+  function renderStagePhotos(){
+    S.forEach(x=>{
+      const sid=x[0],box=$("sph_"+sid);box.innerHTML="";
+      if(stagePhotos[sid]){
+        box.innerHTML=`<div style="position:relative;display:inline-block"><img src="${stagePhotos[sid]}" style="height:74px;border-radius:7px;border:1px solid var(--bd)"/><button type="button" data-sid="${sid}" class="del-sph" style="position:absolute;top:2px;right:2px;background:#231815;color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px">×</button></div><span style="font-size:11px;color:var(--ykp-green-dark);font-weight:600">✓ Stage evidence photo attached</span>`;
+        box.querySelector(".del-sph").onclick=function(){delete stagePhotos[this.dataset.sid];renderStagePhotos();save()};
+      }
+    });
+  }
+
   function applyStageFilter(){
     const val=selStageFilter.value;
-    document.querySelectorAll(".stage-item").forEach(el=>{
-      el.classList.toggle("hidden", val!=="ALL" && el.dataset.sid!==val);
-    });
+    document.querySelectorAll(".stage-item").forEach(el=>el.classList.toggle("hidden", val!=="ALL" && el.dataset.sid!==val));
   }
   selStageFilter.onchange=applyStageFilter;
   $("btnPrevSt").onclick=()=>{
     const cur=selStageFilter.value;
-    if(cur==="ALL"){selStageFilter.value="s1";}
+    if(cur==="ALL")selStageFilter.value="s1";
     else{const i=S.findIndex(x=>x[0]===cur);selStageFilter.value=i>0?S[i-1][0]:"ALL";}
     applyStageFilter();
   };
   $("btnNextSt").onclick=()=>{
     const cur=selStageFilter.value;
-    if(cur==="ALL"){selStageFilter.value="s1";}
+    if(cur==="ALL")selStageFilter.value="s1";
     else{const i=S.findIndex(x=>x[0]===cur);selStageFilter.value=i<S.length-1?S[i+1][0]:"ALL";}
     applyStageFilter();
   };
 
   const selRefFilter=$("selRefFilter");
   RF.forEach(x=>{
-    const opt=document.createElement("option");
-    opt.value=x[0];opt.textContent=x[1];
-    selRefFilter.appendChild(opt);
-
+    const opt=document.createElement("option");opt.value=x[0];opt.textContent=x[1];selRefFilter.appendChild(opt);
     const d=document.createElement("div");d.className="st ref-item";d.dataset.rid=x[0];d.style.margin=0;
     d.innerHTML=`<label class="lbl" for="${x[0]}">${x[1]}</label><textarea id="${x[0]}"></textarea>`;
     $("rfBox").appendChild(d);
   });
   selRefFilter.onchange=()=>{
     const val=selRefFilter.value;
-    document.querySelectorAll(".ref-item").forEach(el=>{
-      el.classList.toggle("hidden", val!=="ALL" && el.dataset.rid!==val);
-    });
+    document.querySelectorAll(".ref-item").forEach(el=>el.classList.toggle("hidden", val!=="ALL" && el.dataset.rid!==val));
   };
 
+  // Safe WAGOLL Preview
+  $("bWag").onclick=()=>{
+    const band=$("selBand").value;
+    const p=P.find(x=>x.id===$("sPrj").value)||P[0];
+    if($("sCls").value!=="WAGOLL_EXEMPLAR"){
+      stashedWork={data:getData(),pinHash:activePinHash,unlocked:sessionUnlocked};
+    }
+    $("sCls").value="WAGOLL_EXEMPLAR";
+    $("sStu").value=`Exemplar (${band})`;
+    $("sPin").value="";
+    $("demoBanner").style.display="flex";
+    setEditorLocked(false);
+    const w=buildBandWagoll(p,band);
+    S.forEach(x=>{$(x[0]).value=w[x[0]]||""});
+    RF.forEach(x=>{$(x[0]).value=w[x[0]]||""});
+    updCnt();
+    toast(`👀 Previewing Band ${band} WAGOLL in Demo Profile (Your work is safely stashed)`);
+  };
+
+  $("bExitDemo").onclick=()=>{
+    $("demoBanner").style.display="none";
+    if(stashedWork){
+      activePinHash=stashedWork.pinHash||"";
+      sessionUnlocked=stashedWork.unlocked||false;
+      setData(stashedWork.data);
+      setEditorLocked(Boolean(activePinHash && !sessionUnlocked));
+      stashedWork=null;
+    }else{
+      startBlankSession();
+    }
+    toast("↩ Returned to your working portfolio!");
+  };
+
+  function captureSnapshot(){
+    const d=getData();
+    const label=`v${snapshots.length+1} · ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} (${d.prj.toUpperCase()})`;
+    snapshots.push({label,at:new Date().toLocaleString(),st:Object.assign({},d.st),rf:Object.assign({},d.rf)});
+    renderSnapshots();save();toast(`📸 Saved Iteration Snapshot ${label}`);
+  }
+  $("bSnap").onclick=$("bSnap2").onclick=captureSnapshot;
+
+  function renderSnapshots(){
+    $("iterCountTxt").textContent=`Iteration Snapshots: ${snapshots.length}`;
+    const list=$("snapList");
+    if(!snapshots.length){
+      list.innerHTML=`<div style="font-size:12px;color:var(--mut)">No snapshots yet. Click <strong>📸 Save Iteration</strong> before making major v2 revisions to preserve your design history.</div>`;
+      return;
+    }
+    list.innerHTML=snapshots.map((sn,idx)=>`
+      <div class="snap-item">
+        <span><strong>${sn.label}</strong> <small style="color:var(--mut)">(${sn.at})</small></span>
+        <div class="row">
+          <button type="button" class="btn btn-sm restore-snap" data-idx="${idx}">Restore</button>
+          <button type="button" class="btn btn-sm btn-d del-snap" data-idx="${idx}">×</button>
+        </div>
+      </div>
+    `).join("");
+    list.querySelectorAll(".restore-snap").forEach(b=>b.onclick=function(){
+      const sn=snapshots[this.dataset.idx];
+      if(sn){S.forEach(x=>$(x[0]).value=sn.st[x[0]]||"");RF.forEach(x=>$(x[0]).value=sn.rf[x[0]]||"");save();toast(`Restored ${sn.label}`);}
+    });
+    list.querySelectorAll(".del-snap").forEach(b=>b.onclick=function(){
+      snapshots.splice(this.dataset.idx,1);renderSnapshots();save();
+    });
+  }
+
+  // Standards Table
   const PROG_ROWS=[
     {strand:"STRAND 1: TOOL SAFETY & TEAMWORK · 工具安全与团队协作 (S.1)"},
     {key:"S.1A",code:"S.1A",name:"Safety Rules · 工具安全规范",g6:"Identify & follow basic safety rules for hand tools (scissors, saws, needles, measuring tools).",g7:"Follow advanced safety rules for specialized tools (dye materials, 3D modeling software, recording equipment, sewing tools).",g8:"Follow advanced safety rules for complex tools & electronics (Arduino components, wiring, sensors, soldering)."},
     {key:"S.1B",code:"S.1B",name:"Teamwork · 团队协作与领导力",g6:"Work effectively as part of a team, sharing tasks, listening to others, and contributing equally.",g7:"Share tasks, listen, and contribute equally to group projects with growing leadership & conflict mediation.",g8:"Demonstrate full leadership, facilitate group discussion, respect diverse perspectives & guide problem-solving."},
     {key:"S.1C",code:"S.1C",name:"Workspace · 工位安全与整理",g6:"Maintain a safe and organized workspace, cleaning up materials and tools after each session.",g7:"Clean up materials and tools after each session with increasing independence & organize shared materials.",g8:"Maintain workspace with full independence and proactive attention to shared component resources."},
     {strand:"STRAND 2: STEM & CODING · 科学、数学与逻辑编程 (S.2)"},
-    {key:"S.2A",code:"S.2A",name:"Science Concepts · 科学原理应用",g6:"Identify & explain simple scientific concepts (circuits, energy, properties of materials).",g7:"Explain scientific concepts in projects (oxidation chemistry, pressure circuits, sound waves, thermal insulation).",g8:"Explain advanced scientific concepts (PIR infrared sensors, ultrasonic waves, voltage dividers, AI decision trees)."},
+    {key:"S.2A",code:"S.2A",name:"Science Concepts · 科学原理应用",g6:"Identify & explain simple scientific concepts (circuits, energy, properties of materials).",g7:"Explain scientific concepts in projects (oxidation chemistry, parallel circuits, sound waves, thermal insulation).",g8:"Explain advanced scientific concepts (PIR infrared sensors, ultrasonic waves, voltage dividers, AI decision trees)."},
     {key:"S.2B",code:"S.2B",name:"Math Skills · 数学测量与计算",g6:"Apply basic math skills (measuring, counting, calculating perimeter and area) accurately.",g7:"Apply math skills including perimeter, area, volume, millimeter dimensions, and probability (dice poetry).",g8:"Apply advanced math in coding contexts: sensor distance thresholds (<30cm) and timing (delay(10000))."},
     {key:"S.2C",code:"S.2C",name:"Thinking / Coding · 逻辑思维与编程",g6:"Identify and apply basic coding skills (e.g., C++ in Arduino) to complete a project accurately.",g7:"Follow multi-step instructions, apply sequential logic & algorithmic thinking (probability, folding patterns, CAD order).",g8:"Apply text-based coding (Arduino / micro:bit); read, modify, debug, and optimize code independently."},
     {strand:"STRAND 3: CREATIVITY & DESIGN THINKING · 创意与设计思维 (S.3)"},
@@ -711,175 +1176,42 @@
 
   const Y7_ROWS=[
     {strand:"STRAND 1: TOOL SAFETY & TEAMWORK · 工具安全与团队协作 (7.S.1)"},
-    {key:"S.1A",code:"7.S.1A",name:"Safety Rules · 工具安全规范",desc:"Follow safety rules for specialized tools (dyes, 3D software, recording gear, sewing tools) & use them responsibly.",
-      as:"Consistently follows all safety rules independently & educates peers; uses specialized tools with precision & care; anticipates hazards proactively.",
-      a:"Follows all safety rules consistently with minimal reminders; uses specialized tools correctly & responsibly; understands protocols for new equipment.",
-      b:"Identifies most safety rules & follows them with occasional reminders; uses tools mostly correctly; may need guidance on specialized gear.",
-      c:"Identifies some safety rules; needs frequent reminders; attempts to use tools but does not always use them correctly or responsibly.",
-      d:"Has not yet demonstrated safe tool use independently; requires substantial support to identify and follow safety rules.",
-      e:"No evidence submitted or insufficient participation to assess tool safety."},
-    {key:"S.1B",code:"7.S.1B",name:"Teamwork · 团队协作与领导力",desc:"Work effectively in a team, share tasks fairly, listen to teammates, and show growing leadership.",
-      as:"Actively contributes to teamwork; listens, shares tasks fairly, helps teammates, takes leadership when needed & mediates conflicts constructively.",
-      a:"Contributes to teamwork; listens to others, shares tasks, works well with teammates & participates in group decision-making.",
-      b:"Contributes to teamwork with some guidance; may need reminders to share tasks or listen to others; participates when prompted.",
-      c:"Attempts to work in a team but struggles to share tasks or listen to others; needs support to collaborate effectively.",
-      d:"Struggles significantly with collaboration; requires substantial support to work in a team.",
-      e:"No evidence submitted or insufficient group participation to assess teamwork."},
-    {key:"S.1C",code:"7.S.1C",name:"Workspace Care · 工位安全与整理",desc:"Maintain a safe, clean, and organized workspace and return shared tools after each session.",
-      as:"Maintains a clean, organized workspace consistently without reminders; proactively organizes shared materials & helps others keep order.",
-      a:"Maintains a clean, organized workspace with few reminders; takes responsibility for personal materials & joins cleanup routines.",
-      b:"Maintains workspace with some reminders needed; may need prompting to complete cleanup tasks.",
-      c:"Needs frequent reminders to clean and organize workspace; cleanup is incomplete without guidance.",
-      d:"Has not yet demonstrated workspace cleanup independently; requires additional support to maintain order.",
-      e:"No before/after workspace evidence submitted."},
+    {key:"S.1A",code:"7.S.1A",name:"Safety Rules · 工具安全规范",desc:"Follow safety rules for specialized tools (dyes, 3D software, recording gear, sewing tools) & use them responsibly.",as:"Consistently follows all safety rules independently & educates peers; uses specialized tools with precision & care; anticipates hazards proactively.",a:"Follows all safety rules consistently with minimal reminders; uses specialized tools correctly & responsibly; understands protocols for new equipment.",b:"Identifies most safety rules & follows them with occasional reminders; uses tools mostly correctly; may need guidance on specialized gear.",c:"Identifies some safety rules; needs frequent reminders; attempts to use tools but does not always use them correctly or responsibly.",d:"Has not yet demonstrated safe tool use independently; requires substantial support to identify and follow safety rules.",e:"No evidence submitted or insufficient participation to assess tool safety."},
+    {key:"S.1B",code:"7.S.1B",name:"Teamwork · 团队协作与领导力",desc:"Work effectively in a team, share tasks fairly, listen to teammates, and show growing leadership.",as:"Actively contributes to teamwork; listens, shares tasks fairly, helps teammates, takes leadership when needed & mediates conflicts constructively.",a:"Contributes to teamwork; listens to others, shares tasks, works well with teammates & participates in group decision-making.",b:"Contributes to teamwork with some guidance; may need reminders to share tasks or listen to others; participates when prompted.",c:"Attempts to work in a team but struggles to share tasks or listen to others; needs support to collaborate effectively.",d:"Struggles significantly with collaboration; requires substantial support to work in a team.",e:"No evidence submitted or insufficient group participation to assess teamwork."},
+    {key:"S.1C",code:"7.S.1C",name:"Workspace Care · 工位安全与整理",desc:"Maintain a safe, clean, and organized workspace and return shared tools after each session.",as:"Maintains a clean, organized workspace consistently without reminders; proactively organizes shared materials & helps others keep order.",a:"Maintains a clean, organized workspace with few reminders; takes responsibility for personal materials & joins cleanup routines.",b:"Maintains workspace with some reminders needed; may need prompting to complete cleanup tasks.",c:"Needs frequent reminders to clean and organize workspace; cleanup is incomplete without guidance.",d:"Has not yet demonstrated workspace cleanup independently; requires additional support to maintain order.",e:"No before/after workspace evidence submitted."},
     {strand:"STRAND 2: STEM CONCEPTS · 科学、数学与逻辑思维 (7.S.2)"},
-    {key:"S.2A",code:"7.S.2A",name:"Science Concepts · 科学原理应用",desc:"Identify and explain scientific concepts in projects (oxidation chemistry, pressure circuits, sound waves, thermal insulation).",
-      as:"Identifies & explains scientific concepts clearly and accurately; gives multiple examples, connects to project & hypothesizes before testing.",
-      a:"Identifies & explains scientific concepts; gives some examples, connects to project & shows understanding through application.",
-      b:"Identifies scientific concepts, but explanation is incomplete or connections are unclear; needs prompting to explain reasoning.",
-      c:"Attempts to identify scientific concepts, but explanation is unclear or inaccurate; relies on examples from others.",
-      d:"Has not yet demonstrated this standard independently; requires additional support to identify and explain science concepts.",
-      e:"No scientific explanation or diagram submitted."},
-    {key:"S.2B",code:"7.S.2B",name:"Math Skills · 数学测量与概率",desc:"Apply math skills accurately (measuring in mm, perimeter, area, volume, symmetry & dice probability).",
-      as:"Applies math skills independently & accurately; calculations/measurements are precise; explains mathematical reasoning behind design choices.",
-      a:"Applies math skills with minimal support; most calculations & measurements are correct; understands relevant math concepts.",
-      b:"Applies math skills with some support; calculations or measurements have minor errors; needs guidance to fix mistakes.",
-      c:"Attempts to apply math skills, but errors are significant; requires prompting to check work.",
-      d:"Has not yet demonstrated basic math application independently; requires additional support.",
-      e:"No measurements, probability worksheet, or calculations submitted."},
-    {key:"S.2C",code:"7.S.2C",name:"Sequential & Algorithmic Thinking · 顺序与算法逻辑",desc:"Follow multi-step instructions in logical order, predict patterns, and optimize build sequences (e.g. test before sewing).",
-      as:"Independently interprets complex multi-step instructions; anticipates next steps, optimizes order for efficiency & predicts pattern outcomes accurately.",
-      a:"Follows multi-step instructions with minimal support; applies sequential logic correctly & completes project in logical order.",
-      b:"Follows most steps with occasional guidance; may need reminders about step order; makes minor patterning errors corrected with prompting.",
-      c:"Struggles with sequence & needs frequent intervention; steps are out of order or unclear; significant patterning errors.",
-      d:"Requires substantial support to follow sequential instructions; cannot independently order steps or apply logical thinking.",
-      e:"No build sequence or pattern prediction evidence submitted."},
+    {key:"S.2A",code:"7.S.2A",name:"Science Concepts · 科学原理应用",desc:"Identify and explain scientific concepts in projects (oxidation chemistry, parallel circuits, sound waves, thermal insulation).",as:"Identifies & explains scientific concepts clearly and accurately; gives multiple examples, connects to project & hypothesizes before testing.",a:"Identifies & explains scientific concepts; gives some examples, connects to project & shows understanding through application.",b:"Identifies scientific concepts, but explanation is incomplete or connections are unclear; needs prompting to explain reasoning.",c:"Attempts to identify scientific concepts, but explanation is unclear or inaccurate; relies on examples from others.",d:"Has not yet demonstrated this standard independently; requires additional support to identify and explain science concepts.",e:"No scientific explanation or diagram submitted."},
+    {key:"S.2B",code:"7.S.2B",name:"Math Skills · 数学测量与概率",desc:"Apply math skills accurately (measuring in mm, perimeter, area, volume, symmetry & dice probability).",as:"Applies math skills independently & accurately; calculations/measurements are precise; explains mathematical reasoning behind design choices.",a:"Applies math skills with minimal support; most calculations & measurements are correct; understands relevant math concepts.",b:"Applies math skills with some support; calculations or measurements have minor errors; needs guidance to fix mistakes.",c:"Attempts to apply math skills, but errors are significant; requires prompting to check work.",d:"Has not yet demonstrated basic math application independently; requires additional support.",e:"No measurements, probability worksheet, or calculations submitted."},
+    {key:"S.2C",code:"7.S.2C",name:"Sequential & Algorithmic Thinking · 顺序与算法逻辑",desc:"Follow multi-step instructions in logical order, predict patterns, and optimize build sequences (e.g. test before sewing).",as:"Independently interprets complex multi-step instructions; anticipates next steps, optimizes order for efficiency & predicts pattern outcomes accurately.",a:"Follows multi-step instructions with minimal support; applies sequential logic correctly & completes project in logical order.",b:"Follows most steps with occasional guidance; may need reminders about step order; makes minor patterning errors corrected with prompting.",c:"Struggles with sequence & needs frequent intervention; steps are out of order or unclear; significant patterning errors.",d:"Requires substantial support to follow sequential instructions; cannot independently order steps or apply logical thinking.",e:"No build sequence or pattern prediction evidence submitted."},
     {strand:"STRAND 3: CREATIVITY & DESIGN THINKING · 创意与设计思维 (7.S.3)"},
-    {key:"S.3A",code:"7.S.3A",name:"Creative Ideas · 创意构思与用户体验",desc:"Generate original ideas and make thoughtful choices about color psychology, shape, design, and user experience.",
-      as:"Generates multiple original ideas; choices are intentional & creative; considers user needs & aesthetic impact; iterates from feedback.",
-      a:"Generates original ideas; design choices show creativity and intention; considers visual and functional aspects of design.",
-      b:"Generates ideas with some originality; choices may be simple or imitative; needs prompting to consider multiple possibilities.",
-      c:"Attempts to generate ideas, but they are unclear or heavily dependent on examples; struggles to develop original concepts.",
-      d:"Has not yet demonstrated original idea generation independently; requires additional support.",
-      e:"No concept sketches or creative rationale submitted."},
-    {key:"S.3B",code:"7.S.3B",name:"Documentation · 设计过程记录",desc:"Document the design process using sketches, notes, and photos to show thinking, progress, and user feedback.",
-      as:"Documents process thoroughly; includes detailed sketches, clear notes, evidence of testing/improvement & user feedback iterations.",
-      a:"Documents process; includes sketches and notes with some detail; shows clear evidence of design progression.",
-      b:"Documents process, but records may be incomplete or unclear; includes only basic sketches or brief notes.",
-      c:"Attempts to document, but notes are minimal or unclear; documentation lacks detail.",
-      d:"Has not yet documented the design process independently; requires additional support.",
-      e:"No process photos, sketches, or logbook notes submitted."},
-    {key:"S.3C",code:"7.S.3C",name:"Reflection · 过程反思与改进建议",desc:"Reflect honestly on what worked well, what was difficult, and specific ways to improve the project.",
-      as:"Reflects in depth; identifies successes, challenges & specific improvements with clear reasoning; considers user perspective & future uses.",
-      a:"Reflects on process; identifies successes, challenges & possible improvements; shows awareness of personal growth.",
-      b:"Reflects, but may miss key aspects or give vague suggestions; needs guidance to identify specific improvements.",
-      c:"Attempts to reflect, but comments are unclear or superficial; identifies only obvious successes or failures.",
-      d:"Has not yet demonstrated meaningful reflection independently; requires additional support.",
-      e:"No written or recorded reflection submitted."},
+    {key:"S.3A",code:"7.S.3A",name:"Creative Ideas · 创意构思与用户体验",desc:"Generate original ideas and make thoughtful choices about color psychology, shape, design, and user experience.",as:"Generates multiple original ideas; choices are intentional & creative; considers user needs & aesthetic impact; iterates from feedback.",a:"Generates original ideas; design choices show creativity and intention; considers visual and functional aspects of design.",b:"Generates ideas with some originality; choices may be simple or imitative; needs prompting to consider multiple possibilities.",c:"Attempts to generate ideas, but they are unclear or heavily dependent on examples; struggles to develop original concepts.",d:"Has not yet demonstrated original idea generation independently; requires additional support.",e:"No concept sketches or creative rationale submitted."},
+    {key:"S.3B",code:"7.S.3B",name:"Documentation · 设计过程记录",desc:"Document the design process using sketches, notes, and photos to show thinking, progress, and user feedback.",as:"Documents process thoroughly; includes detailed sketches, clear notes, evidence of testing/improvement & user feedback iterations.",a:"Documents process; includes sketches and notes with some detail; shows clear evidence of design progression.",b:"Documents process, but records may be incomplete or unclear; includes only basic sketches or brief notes.",c:"Attempts to document, but notes are minimal or unclear; documentation lacks detail.",d:"Has not yet documented the design process independently; requires additional support.",e:"No process photos, sketches, or logbook notes submitted."},
+    {key:"S.3C",code:"7.S.3C",name:"Reflection · 过程反思与改进建议",desc:"Reflect honestly on what worked well, what was difficult, and specific ways to improve the project.",as:"Reflects in depth; identifies successes, challenges & specific improvements with clear reasoning; considers user perspective & future uses.",a:"Reflects on process; identifies successes, challenges & possible improvements; shows awareness of personal growth.",b:"Reflects, but may miss key aspects or give vague suggestions; needs guidance to identify specific improvements.",c:"Attempts to reflect, but comments are unclear or superficial; identifies only obvious successes or failures.",d:"Has not yet demonstrated meaningful reflection independently; requires additional support.",e:"No written or recorded reflection submitted."},
     {strand:"STRAND 4: CRAFTSMANSHIP & PERSISTENCE · 工匠精神与毅力 (7.S.4)"},
-    {key:"S.4A",code:"7.S.4A",name:"Craftsmanship · 工艺品质与细节",desc:"Complete projects with care and attention to detail (neat stitching, crisp dye lines, aligned 3D renders).",
-      as:"Completes projects with exceptional care; attention to every detail; polished, professional finish & thoughtful user-centered design.",
-      a:"Completes projects with care; shows attention to most details; craftsmanship is good with only minor imperfections.",
-      b:"Completes projects with some care; work has noticeable imperfections; needs reminders to attend to details.",
-      c:"Completes projects, but work is rushed or messy; lacks attention to detail; craftsmanship is inconsistent.",
-      d:"Does not complete projects or work shows significant lack of effort.",
-      e:"No final prototype photos or craftsmanship evidence submitted."},
-    {key:"S.4B",code:"7.S.4B",name:"Persistence · 毅力与问题排查",desc:"Show resilience when facing challenges, troubleshoot mistakes, and try different strategies rather than giving up.",
-      as:"Shows strong persistence; actively seeks solutions, tries multiple strategies when stuck, learns from mistakes & maintains positive attitude.",
-      a:"Shows persistence; tries different approaches when challenges arise; demonstrates resilience when facing difficulty.",
-      b:"Shows some persistence, but needs encouragement to continue when stuck; attempts basic problem-solving.",
-      c:"Shows limited persistence; begins trying a strategy but gives up when difficulty increases; needs frequent encouragement.",
-      d:"Does not show persistence when facing challenges; gives up quickly or avoids tasks when difficulties arise.",
-      e:"No troubleshooting or iteration evidence submitted."}
+    {key:"S.4A",code:"7.S.4A",name:"Craftsmanship · 工艺品质与细节",desc:"Complete projects with care and attention to detail (neat stitching, crisp dye lines, aligned 3D renders).",as:"Completes projects with exceptional care; attention to every detail; polished, professional finish & thoughtful user-centered design.",a:"Completes projects with care; shows attention to most details; craftsmanship is good with only minor imperfections.",b:"Completes projects with some care; work has noticeable imperfections; needs reminders to attend to details.",c:"Completes projects, but work is rushed or messy; lacks attention to detail; craftsmanship is inconsistent.",d:"Does not complete projects or work shows significant lack of effort.",e:"No final prototype photos or craftsmanship evidence submitted."},
+    {key:"S.4B",code:"7.S.4B",name:"Persistence · 毅力与问题排查",desc:"Show resilience when facing challenges, troubleshoot mistakes, and try different strategies rather than giving up.",as:"Shows strong persistence; actively seeks solutions, tries multiple strategies when stuck, learns from mistakes & maintains positive attitude.",a:"Shows persistence; tries different approaches when challenges arise; demonstrates resilience when facing difficulty.",b:"Shows some persistence, but needs encouragement to continue when stuck; attempts basic problem-solving.",c:"Shows limited persistence; begins trying a strategy but gives up when difficulty increases; needs frequent encouragement.",d:"Does not show persistence when facing challenges; gives up quickly or avoids tasks when difficulties arise.",e:"No troubleshooting or iteration evidence submitted."}
   ];
 
   const Y8_ROWS=[
     {strand:"STRAND 1: TOOL SAFETY & TEAMWORK · 工具安全与团队协作 (8.S.1)"},
-    {key:"S.1A",code:"8.S.1A",name:"Electrical & Tool Safety · 电子与设备安全",desc:"Follow safety rules for complex tools & electronics (Arduino boards, breadboard wiring, sensors, soldering).",
-      as:"Follows all safety rules independently & actively reminds others; handles complex electronics with precision & understands electrical safety.",
-      a:"Follows all safety rules consistently with minimal reminders; uses complex tools responsibly & follows electronics/wiring safety protocols.",
-      b:"Identifies most safety rules & follows with occasional reminders; uses tools mostly correctly; needs guidance caring for electronic parts.",
-      c:"Identifies some safety rules; needs frequent reminders; does not always handle electronic tools/components responsibly.",
-      d:"Has not yet demonstrated electrical/tool safety independently; requires substantial support.",
-      e:"No electrical safety checklist or wiring evidence submitted."},
-    {key:"S.1B",code:"8.S.1B",name:"Teamwork & Leadership · 团队协作与领导力",desc:"Share tasks equally, listen to diverse ideas, and demonstrate leadership in group problem-solving.",
-      as:"Actively contributes; listens, shares tasks fairly, helps teammates, takes leadership, facilitates group discussion & guides problem-solving.",
-      a:"Contributes to teamwork; listens, shares tasks well, participates in group decision-making & shares responsibilities.",
-      b:"Contributes with some guidance; needs reminders to share tasks or listen; participates when prompted.",
-      c:"Attempts teamwork but struggles to share tasks or listen to others; needs support to collaborate effectively.",
-      d:"Struggles significantly with collaboration; requires substantial support to work in a group.",
-      e:"No group role or peer collaboration evidence submitted."},
-    {key:"S.1C",code:"8.S.1C",name:"Workspace & Shared Resources · 工位与公共资源管理",desc:"Maintain a clean workspace with full independence and organize shared electronic/craft resources.",
-      as:"Maintains spotless workspace consistently without reminders; proactively organizes shared component trays & helps others keep order.",
-      a:"Maintains clean workspace with few reminders; takes responsibility for personal materials & helps clean shared spaces.",
-      b:"Maintains workspace with some reminders; may need prompting to finish cleanup or return small components.",
-      c:"Needs frequent reminders to clean workspace; cleanup is incomplete without guidance; lacks care for shared resources.",
-      d:"Has not yet demonstrated workspace organization independently; requires additional support.",
-      e:"No workspace cleanup or component return evidence submitted."},
+    {key:"S.1A",code:"8.S.1A",name:"Electrical & Tool Safety · 电子与设备安全",desc:"Follow safety rules for complex tools & electronics (Arduino boards, breadboard wiring, sensors, soldering).",as:"Follows all safety rules independently & actively reminds others; handles complex electronics with precision & understands electrical safety.",a:"Follows all safety rules consistently with minimal reminders; uses complex tools responsibly & follows electronics/wiring safety protocols.",b:"Identifies most safety rules & follows with occasional reminders; uses tools mostly correctly; needs guidance caring for electronic parts.",c:"Identifies some safety rules; needs frequent reminders; does not always handle electronic tools/components responsibly.",d:"Has not yet demonstrated electrical/tool safety independently; requires substantial support.",e:"No electrical safety checklist or wiring evidence submitted."},
+    {key:"S.1B",code:"8.S.1B",name:"Teamwork & Leadership · 团队协作与领导力",desc:"Share tasks equally, listen to diverse ideas, and demonstrate leadership in group problem-solving.",as:"Actively contributes; listens, shares tasks fairly, helps teammates, takes leadership, facilitates group discussion & guides problem-solving.",a:"Contributes to teamwork; listens, shares tasks well, participates in group decision-making & shares responsibilities.",b:"Contributes with some guidance; needs reminders to share tasks or listen; participates when prompted.",c:"Attempts teamwork but struggles to share tasks or listen to others; needs support to collaborate effectively.",d:"Struggles significantly with collaboration; requires substantial support to work in a group.",e:"No group role or peer collaboration evidence submitted."},
+    {key:"S.1C",code:"8.S.1C",name:"Workspace & Shared Resources · 工位与公共资源管理",desc:"Maintain a clean workspace with full independence and organize shared electronic/craft resources.",as:"Maintains spotless workspace consistently without reminders; proactively organizes shared component trays & helps others keep order.",a:"Maintains clean workspace with few reminders; takes responsibility for personal materials & helps clean shared spaces.",b:"Maintains workspace with some reminders; may need prompting to finish cleanup or return small components.",c:"Needs frequent reminders to clean workspace; cleanup is incomplete without guidance; lacks care for shared resources.",d:"Has not yet demonstrated workspace organization independently; requires additional support.",e:"No workspace cleanup or component return evidence submitted."},
     {strand:"STRAND 2: STEM & CODING · 科学、数学与编程 (8.S.2)"},
-    {key:"S.2A",code:"8.S.2A",name:"Science Concepts · 传感器与电路科学",desc:"Explain advanced scientific concepts (voltage dividers, PIR infrared detection, ultrasonic sound waves, AI decision trees).",
-      as:"Explains scientific concepts clearly & accurately; gives multiple examples, connects to project, hypothesizes & designs tests.",
-      a:"Identifies & explains scientific concepts; gives examples, connects to project & demonstrates understanding through application.",
-      b:"Identifies scientific concepts, but explanation is incomplete or connections are unclear; needs prompting to explain.",
-      c:"Attempts to identify scientific concepts, but explanation is unclear or inaccurate; relies on examples from others.",
-      d:"Has not yet demonstrated science explanation independently; requires substantial support.",
-      e:"No sensor/circuit science diagram or explanation submitted."},
-    {key:"S.2B",code:"8.S.2B",name:"Math & Thresholds · 数学测量与阈值校准",desc:"Apply advanced math skills (millimeter tolerances, spacer calibration, distance thresholds <30cm & timing delays).",
-      as:"Applies math skills independently & accurately; measurements/thresholds are precise; explains math reasoning & applies to new cases.",
-      a:"Applies math skills with minimal support; most threshold/timing calculations are correct & applied well to the project.",
-      b:"Applies math skills with some support; minor measurement or threshold errors; needs guidance to fix mistakes.",
-      c:"Attempts to apply math skills, but errors are significant; requires prompting to check numbers.",
-      d:"Has not yet demonstrated threshold/measurement math independently; requires substantial support.",
-      e:"No calibration measurements or threshold math submitted."},
-    {key:"S.2C",code:"8.S.2C",name:"Coding & Debugging · 编程与代码调试",desc:"Write, read, modify, and debug Arduino C++ or micro:bit code so sensors and outputs work accurately.",
-      as:"Demonstrates clear programming logic; independently writes, debugs & optimizes code for diverse tasks and explains code clearly.",
-      a:"Applies coding skills with minimal support; code functions correctly, meets requirements & student can modify/debug issues.",
-      b:"Applies coding skills with some support; minor bugs remain or code runs after basic adjustments to teacher examples.",
-      c:"Attempts coding, but significant syntax/logic errors prevent running without heavy teacher intervention.",
-      d:"Requires substantial support to understand code logic or write basic commands.",
-      e:"No working code screenshot, explanation, or debugging log submitted."},
+    {key:"S.2A",code:"8.S.2A",name:"Science Concepts · 传感器与电路科学",desc:"Explain advanced scientific concepts (voltage dividers, PIR infrared detection, ultrasonic sound waves, AI decision trees).",as:"Explains scientific concepts clearly & accurately; gives multiple examples, connects to project, hypothesizes & designs tests.",a:"Identifies & explains scientific concepts; gives examples, connects to project & demonstrates understanding through application.",b:"Identifies scientific concepts, but explanation is incomplete or connections are unclear; needs prompting to explain.",c:"Attempts to identify scientific concepts, but explanation is unclear or inaccurate; relies on examples from others.",d:"Has not yet demonstrated science explanation independently; requires substantial support.",e:"No sensor/circuit science diagram or explanation submitted."},
+    {key:"S.2B",code:"8.S.2B",name:"Math & Thresholds · 数学测量与阈值校准",desc:"Apply advanced math skills (millimeter tolerances, spacer calibration, distance thresholds <30cm & timing delays).",as:"Applies math skills independently & accurately; measurements/thresholds are precise; explains math reasoning & applies to new cases.",a:"Applies math skills with minimal support; most threshold/timing calculations are correct & applied well to the project.",b:"Applies math skills with some support; minor measurement or threshold errors; needs guidance to fix mistakes.",c:"Attempts to apply math skills, but errors are significant; requires prompting to check numbers.",d:"Has not yet demonstrated threshold/measurement math independently; requires substantial support.",e:"No calibration measurements or threshold math submitted."},
+    {key:"S.2C",code:"8.S.2C",name:"Coding & Debugging · 编程与代码调试",desc:"Write, read, modify, and debug Arduino C++ or micro:bit code so sensors and outputs work accurately.",as:"Demonstrates clear programming logic; independently writes, debugs & optimizes code for diverse tasks and explains code clearly.",a:"Applies coding skills with minimal support; code functions correctly, meets requirements & student can modify/debug issues.",b:"Applies coding skills with some support; minor bugs remain or code runs after basic adjustments to teacher examples.",c:"Attempts coding, but significant syntax/logic errors prevent running without heavy teacher intervention.",d:"Requires substantial support to understand code logic or write basic commands.",e:"No working code screenshot, explanation, or debugging log submitted."},
     {strand:"STRAND 3: CREATIVITY & DESIGN THINKING · 创意与设计思维 (8.S.3)"},
-    {key:"S.3A",code:"8.S.3A",name:"Empathetic Creative Design · 同理心与创意设计",desc:"Generate original ideas considering color, form, user experience, and diverse user needs (e.g. disabilities).",
-      as:"Generates multiple original ideas; choices are intentional & creative; deeply considers diverse user needs & iterates from testing.",
-      a:"Generates original ideas; design choices show creativity and intention; considers visual, functional & user needs.",
-      b:"Generates ideas with some originality; choices are simple or imitative; needs prompting to consider user needs.",
-      c:"Ideas are unclear or heavily copied from examples; struggles to develop original user-centered concepts.",
-      d:"Has not yet demonstrated user-centered creative ideation independently; requires additional support.",
-      e:"No user persona, brainstorm web, or design sketch submitted."},
-    {key:"S.3B",code:"8.S.3B",name:"Iterative Documentation · 迭代过程记录",desc:"Document design thinking using sketches, journals, user testing feedback, and v1 → v2 → v3 version history.",
-      as:"Documents thoroughly; includes detailed sketches, clear notes, user testing feedback & analyzed v1→v3 design iterations.",
-      a:"Documents process; includes sketches, notes & evidence of design progression and user considerations.",
-      b:"Documents process, but records are incomplete or unclear; includes basic sketches or brief notes.",
-      c:"Attempts to document, but notes are minimal or unclear; documentation lacks iteration detail.",
-      d:"Has not yet documented iterations independently; requires additional support.",
-      e:"No design journal, version history, or process photos submitted."},
-    {key:"S.3C",code:"8.S.3C",name:"User-Centered Reflection · 以用户为中心的反思",desc:"Reflect honestly on successes, challenges, and specific improvements grounded in how well the prototype serves the user.",
-      as:"Reflects in depth; identifies successes, challenges & specific improvements with clear user-centered reasoning & broader applications.",
-      a:"Reflects on process; identifies successes, challenges & improvements; shows awareness of personal growth and user needs.",
-      b:"Reflects, but misses key aspects or gives vague suggestions; needs guidance to connect improvements to the user.",
-      c:"Comments are unclear or superficial; identifies only obvious successes or failures.",
-      d:"Has not yet demonstrated meaningful reflection independently; requires additional support.",
-      e:"No user-centered reflection submitted."},
+    {key:"S.3A",code:"8.S.3A",name:"Empathetic Creative Design · 同理心与创意设计",desc:"Generate original ideas considering color, form, user experience, and diverse user needs (e.g. disabilities).",as:"Generates multiple original ideas; choices are intentional & creative; deeply considers diverse user needs & iterates from testing.",a:"Generates original ideas; design choices show creativity and intention; considers visual, functional & user needs.",b:"Generates ideas with some originality; choices are simple or imitative; needs prompting to consider user needs.",c:"Ideas are unclear or heavily copied from examples; struggles to develop original user-centered concepts.",d:"Has not yet demonstrated user-centered creative ideation independently; requires additional support.",e:"No user persona, brainstorm web, or design sketch submitted."},
+    {key:"S.3B",code:"8.S.3B",name:"Iterative Documentation · 迭代过程记录",desc:"Document design thinking using sketches, journals, user testing feedback, and v1 → v2 → v3 version history.",as:"Documents thoroughly; includes detailed sketches, clear notes, user testing feedback & analyzed v1→v3 design iterations.",a:"Documents process; includes sketches, notes & evidence of design progression and user considerations.",b:"Documents process, but records are incomplete or unclear; includes basic sketches or brief notes.",c:"Attempts to document, but notes are minimal or unclear; documentation lacks iteration detail.",d:"Has not yet documented iterations independently; requires additional support.",e:"No design journal, version history, or process photos submitted."},
+    {key:"S.3C",code:"8.S.3C",name:"User-Centered Reflection · 以用户为中心的反思",desc:"Reflect honestly on successes, challenges, and specific improvements grounded in how well the prototype serves the user.",as:"Reflects in depth; identifies successes, challenges & specific improvements with clear user-centered reasoning & broader applications.",a:"Reflects on process; identifies successes, challenges & improvements; shows awareness of personal growth and user needs.",b:"Reflects, but misses key aspects or gives vague suggestions; needs guidance to connect improvements to the user.",c:"Comments are unclear or superficial; identifies only obvious successes or failures.",d:"Has not yet demonstrated meaningful reflection independently; requires additional support.",e:"No user-centered reflection submitted."},
     {strand:"STRAND 4: CRAFTSMANSHIP & PERSISTENCE · 工匠精神与毅力 (8.S.4)"},
-    {key:"S.4A",code:"8.S.4A",name:"Craftsmanship · 精密工艺与布线品质",desc:"Complete prototypes with care and precision (tidy breadboard wiring, flat copper tape, clean knitting & cardboard joints).",
-      as:"Exceptional care & attention to every detail; polished, professional finish & thoughtful execution that meets user needs.",
-      a:"Completes projects with care; good craftsmanship with minor imperfections; design considers user needs.",
-      b:"Completes projects with some care; noticeable imperfections; needs reminders to attend to construction/wiring neatness.",
-      c:"Work is rushed or messy; lacks attention to detail; wiring or construction craftsmanship is inconsistent.",
-      d:"Does not complete prototype or work shows significant lack of effort.",
-      e:"No final prototype or craftsmanship photo submitted."},
-    {key:"S.4B",code:"8.S.4B",name:"Persistence & Debugging Grit · 毅力与系统排查",desc:"Overcome technical challenges by testing multiple debugging strategies, learning from mistakes, and iterating from feedback.",
-      as:"Shows strong persistence; tries multiple debugging strategies, learns from mistakes, encourages peers & iterates from user feedback.",
-      a:"Shows persistence; tries different debugging approaches when stuck, shows resilience & improves prototype from feedback.",
-      b:"Shows some persistence, but needs encouragement when stuck; makes limited improvements based on feedback.",
-      c:"Shows limited persistence; gives up when coding or circuit difficulty increases; needs frequent encouragement.",
-      d:"Does not show persistence; gives up quickly or avoids debugging challenges.",
-      e:"No troubleshooting or debugging log submitted."}
+    {key:"S.4A",code:"8.S.4A",name:"Craftsmanship · 精密工艺与布线品质",desc:"Complete prototypes with care and precision (tidy breadboard wiring, flat copper tape, clean knitting & cardboard joints).",as:"Exceptional care & attention to every detail; polished, professional finish & thoughtful execution that meets user needs.",a:"Completes projects with care; good craftsmanship with minor imperfections; design considers user needs.",b:"Completes projects with some care; noticeable imperfections; needs reminders to attend to construction/wiring neatness.",c:"Work is rushed or messy; lacks attention to detail; wiring or construction craftsmanship is inconsistent.",d:"Does not complete prototype or work shows significant lack of effort.",e:"No final prototype or craftsmanship photo submitted."},
+    {key:"S.4B",code:"8.S.4B",name:"Persistence & Debugging Grit · 毅力与系统排查",desc:"Overcome technical challenges by testing multiple debugging strategies, learning from mistakes, and iterating from feedback.",as:"Shows strong persistence; tries multiple debugging strategies, learns from mistakes, encourages peers & iterates from user feedback.",a:"Shows persistence; tries different debugging approaches when stuck, shows resilience & improves prototype from feedback.",b:"Shows some persistence, but needs encouragement when stuck; makes limited improvements based on feedback.",c:"Shows limited persistence; gives up when coding or circuit difficulty increases; needs frequent encouragement.",d:"Does not show persistence; gives up quickly or avoids debugging challenges.",e:"No troubleshooting or debugging log submitted."}
   ];
 
   function renderScaleTable(){
-    const view=$("selScaleView").value;
-    const std=$("selStdFilter").value;
+    const view=$("selScaleView").value,std=$("selStdFilter").value;
     if(view==="prog"){
       const rows=PROG_ROWS.filter(r=> std==="ALL" ? true : r.key===std);
       $("scaleContent").innerHTML=`<div class="twrap"><table>
@@ -890,25 +1222,18 @@
         ).join("")}</tbody>
       </table></div>`;
     } else {
-      const src=view==="y7"?Y7_ROWS:Y8_ROWS;
-      const lbl=view==="y7"?"Year 7 (7.S)":"Year 8 (8.S)";
+      const src=view==="y7"?Y7_ROWS:Y8_ROWS,lbl=view==="y7"?"Year 7 (7.S)":"Year 8 (8.S)";
       const rows=src.filter(r=> std==="ALL" ? true : r.key===std);
       $("scaleContent").innerHTML=`<div class="twrap"><table>
         <thead><tr>
           <th style="min-width:210px">${lbl} Individual Standard &amp; Meaning</th>
-          <th class="band-as">A* (Exceeds / 卓越)</th>
-          <th class="band-a">A (Meets / 优秀)</th>
-          <th class="band-b">B (Approaching / 良好)</th>
-          <th class="band-c">C (Beginning / 起步)</th>
-          <th class="band-d">D (Not Yet / 待提升)</th>
-          <th class="band-e">E (Incomplete / 未完成)</th>
+          <th class="band-as">A* (Exceeds / 卓越)</th><th class="band-a">A (Meets / 优秀)</th><th class="band-b">B (Approaching / 良好)</th>
+          <th class="band-c">C (Beginning / 起步)</th><th class="band-d">D (Not Yet / 待提升)</th><th class="band-e">E (Incomplete / 未完成)</th>
         </tr></thead>
         <tbody>${rows.map(r=> r.strand
           ? `<tr class="strand-hdr"><td colspan="7">${r.strand}</td></tr>`
-          : `<tr>
-              <td class="std-col"><span class="std-tag">${r.code}</span><br><strong>${r.name}</strong><span class="std-desc">${r.desc}</span></td>
-              <td>${r.as}</td><td>${r.a}</td><td>${r.b}</td><td>${r.c}</td><td>${r.d}</td><td>${r.e}</td>
-            </tr>`
+          : `<tr><td class="std-col"><span class="std-tag">${r.code}</span><br><strong>${r.name}</strong><span class="std-desc">${r.desc}</span></td>
+              <td>${r.as}</td><td>${r.a}</td><td>${r.b}</td><td>${r.c}</td><td>${r.d}</td><td>${r.e}</td></tr>`
         ).join("")}</tbody>
       </table></div>`;
     }
@@ -918,26 +1243,138 @@
   renderScaleTable();
 
   function updCnt(){
-    $("c1").textContent=S.filter(x=>$(x[0]).value.trim().length>3).length+"/9";
-    $("c2").textContent=RF.filter(x=>$(x[0]).value.trim().length>3).length+"/6";
+    const c1=S.filter(x=>$(x[0]).value.trim().length>3).length;
+    const c2=RF.filter(x=>$(x[0]).value.trim().length>3).length;
+    const tot=c1+c2,pct=Math.round((tot/15)*100);
+    $("c1").textContent=c1+"/9";$("c2").textContent=c2+"/6";
+    $("progTxt").textContent=`${tot} / 15 Prompts Completed (${pct}%)`;
+    $("progFill").style.width=pct+"%";
   }
+
   function getData(){
     const st={},rf={};
     S.forEach(x=>st[x[0]]=$(x[0]).value);
     RF.forEach(x=>rf[x[0]]=$(x[0]).value);
-    return{cls:$("sCls").value,stu:$("sStu").value,prj:$("sPrj").value,prjT:$("sPrj").options[$("sPrj").selectedIndex]?.text||"",st,rf,photos,at:new Date().toLocaleString()};
+    return{cls:$("sCls").value,stu:$("sStu").value.trim(),prj:$("sPrj").value,prjT:$("sPrj").options[$("sPrj").selectedIndex]?.text||"",st,rf,photos,stagePhotos,snapshots,pinHash:activePinHash,at:new Date().toLocaleString()};
   }
+
   function setData(d){
     if(!d)return;
-    if(d.cls&&R[d.cls]){$("sCls").value=d.cls;fillStu()}
-    if(d.stu)$("sStu").value=d.stu;
+    if(d.cls)$("sCls").value=d.cls;
+    if(typeof d.stu==="string")$("sStu").value=d.stu;
     if(d.prj){$("sPrj").value=d.prj;renderMeta()}
     if(d.st)S.forEach(x=>$(x[0]).value=d.st[x[0]]||"");
     if(d.rf)RF.forEach(x=>$(x[0]).value=d.rf[x[0]]||"");
-    photos=Array.isArray(d.photos)?d.photos:[];renderPh();updCnt();
+    photos=Array.isArray(d.photos)?d.photos:[];
+    stagePhotos=d.stagePhotos&&typeof d.stagePhotos==="object"?d.stagePhotos:{};
+    snapshots=Array.isArray(d.snapshots)?d.snapshots:[];
+    activePinHash=d.pinHash||"";
+    renderPh();renderStagePhotos();renderSnapshots();updCnt();refreshLocalDatalist();
   }
-  function save(){updCnt();stg.set("ykps_draft",JSON.stringify(getData()))}
+
+  function startBlankSession(){
+    $("demoBanner").style.display="none";
+    $("sStu").value="";$("sPin").value="";
+    activePinHash="";sessionUnlocked=false;
+    S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
+    photos=[];stagePhotos={};snapshots=[];
+    renderPh();renderStagePhotos();renderSnapshots();updCnt();
+    setEditorLocked(false);
+    $("subBanner").style.display="none";
+  }
+
+  function save(){
+    updCnt();
+    const cls=$("sCls").value,stu=$("sStu").value.trim();
+    if(cls==="WAGOLL_EXEMPLAR" || !stu)return;
+    const k=getProfileKey(cls,stu);
+    // Prevent saving over a PIN-locked profile if not unlocked
+    if(vault[k] && vault[k].pinHash && !sessionUnlocked)return;
+    const payload=getData();
+    vault[k]=payload;
+    stg.set("ykps_student_vault",JSON.stringify(vault));
+    stg.set("ykps_active_key",k);
+    $("saveStatus").textContent=`Saved (${stu}) · `+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }
   document.querySelectorAll("textarea").forEach(e=>{e.oninput=save});
+
+  // Check if switching Class/Name hits an existing PIN-protected profile on this browser
+  function checkProfileProtection(){
+    const cls=$("sCls").value,stu=$("sStu").value.trim();
+    if(!stu || cls==="WAGOLL_EXEMPLAR")return;
+    const k=getProfileKey(cls,stu);
+    const existing=vault[k];
+    if(existing && existing.pinHash){
+      activePinHash=existing.pinHash;
+      sessionUnlocked=false;
+      // Clear visible fields while locked so another student cannot see or overwrite them
+      S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
+      photos=[];stagePhotos={};snapshots=[];
+      renderPh();renderStagePhotos();renderSnapshots();updCnt();
+      setEditorLocked(true);
+    }else if(existing && !existing.pinHash){
+      activePinHash="";sessionUnlocked=true;
+      setData(existing);setEditorLocked(false);
+    }else{
+      activePinHash="";sessionUnlocked=false;
+      setEditorLocked(false);
+    }
+  }
+
+  $("sStu").onchange=checkProfileProtection;
+  $("sCls").onchange=()=>{
+    const c=$("sCls").value;
+    const curP=P.find(x=>x.id===$("sPrj").value);
+    if(c==="G8_STEAM"&&curP&&curP.g==="Y7"){$("sPrj").value="y8_p1";renderMeta()}
+    else if(c!=="G8_STEAM"&&c!=="TRIAL_TEST"&&c!=="WAGOLL_EXEMPLAR"&&curP&&curP.g==="Y8"){$("sPrj").value="y7_p1";renderMeta()}
+    refreshLocalDatalist();
+    checkProfileProtection();
+  };
+  $("sPrj").onchange=()=>{renderMeta();save()};
+
+  // Set or Unlock Student PIN
+  $("bSetPin").onclick=async()=>{
+    const cls=$("sCls").value,stu=$("sStu").value.trim(),pin=$("sPin").value.trim();
+    if(!stu){toast("Enter your First Name + Last Initial first!");$("sStu").focus();return;}
+    if(pin.length<4){toast("Personal PIN must be at least 4 characters.");$("sPin").focus();return;}
+    const h=await sha256(pin);
+    const k=getProfileKey(cls,stu);
+    const existing=vault[k];
+
+    if(existing && existing.pinHash){
+      if(existing.pinHash===h){
+        sessionUnlocked=true;
+        setData(existing);
+        setEditorLocked(false);
+        $("sPin").value="";
+        toast(`🔓 Unlocked ${stu}'s portfolio!`);
+      }else{
+        toast("❌ Incorrect PIN for "+stu);
+      }
+    }else{
+      activePinHash=h;
+      sessionUnlocked=true;
+      $("sPin").value="";
+      setEditorLocked(false);
+      save();
+      toast(`🛡️ Personal PIN set for ${stu}! Your work is now protected.`);
+    }
+  };
+  $("sPin").onkeydown=e=>{if(e.key==="Enter")$("bSetPin").click()};
+
+  $("bLockNow").onclick=()=>{
+    sessionUnlocked=false;
+    S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
+    photos=[];stagePhotos={};snapshots=[];
+    renderPh();renderStagePhotos();renderSnapshots();updCnt();
+    setEditorLocked(true);
+    toast("🔒 Screen locked! Another student cannot view or overwrite your work.");
+  };
+
+  $("bNewStu").onclick=()=>{
+    startBlankSession();
+    toast("👤 Ready for new student! Enter your Class, Name, and Personal PIN.");
+  };
 
   document.querySelectorAll(".tab").forEach(b=>b.onclick=function(){
     document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
@@ -965,51 +1402,73 @@
     });
   }
 
-  $("bWag").onclick=()=>{ loadWagollForBand($("selBand").value); };
-  $("bRst").onclick=()=>{S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");photos=[];renderPh();stg.del("ykps_draft");updCnt();$("subBanner").style.display="none";toast("Cleared / 已清空")};
-
-  // Embed state JSON safely inside exported HTML so students or teacher can reload & edit anytime
   function mkHtml(d){
     const safeState=JSON.stringify(d).replace(/<\/script>/gi,"<\\/script>");
-    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${d.cls}_${d.stu}</title></head><body style="font-family:sans-serif;max-width:850px;margin:20px auto;padding:14px;color:#231815"><h2 style="color:#004405;border-bottom:3px solid #62A60A;padding-bottom:6px">${d.stu} (${d.cls}) · ${d.prjT}</h2><p>Saved / Updated: ${d.at}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;border-color:#e2dfd7">${S.map(x=>`<tr><th style="background:#f2f8ea;color:#004405;text-align:left;width:32%">${x[1]}</th><td>${(d.st[x[0]]||"—").replace(/\n/g,"<br>")}</td></tr>`).join("")}${RF.map(x=>`<tr><th style="background:#fef8e6;color:#231815;text-align:left;width:32%">${x[1]}</th><td>${(d.rf[x[0]]||"—").replace(/\n/g,"<br>")}</td></tr>`).join("")}</table>${(d.photos||[]).map(u=>`<img src="${u}" style="max-width:260px;margin:6px;border:1px solid #e2dfd7"/>`).join("")}<script id="ykps-portfolio-data" type="application/json">${safeState}<\/script></body></html>`;
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${d.cls}_${d.stu||"Student"}</title></head><body style="font-family:sans-serif;max-width:850px;margin:20px auto;padding:14px;color:#231815"><h2 style="color:#004405;border-bottom:3px solid #62A60A;padding-bottom:6px">${d.stu||"Student"} (${d.cls}) · ${d.prjT}</h2><p>Saved / Updated: ${d.at} ${d.pinHash?"· 🛡️ PIN-Protected":""}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;border-color:#e2dfd7">${S.map(x=>`<tr><th style="background:#f2f8ea;color:#004405;text-align:left;width:32%">${x[1]}</th><td>${(d.st[x[0]]||"—").replace(/\n/g,"<br>")}${d.stagePhotos&&d.stagePhotos[x[0]]?`<br><img src="${d.stagePhotos[x[0]]}" style="max-width:220px;margin-top:6px;border:1px solid #e2dfd7"/>`:""}</td></tr>`).join("")}${RF.map(x=>`<tr><th style="background:#fef8e6;color:#231815;text-align:left;width:32%">${x[1]}</th><td>${(d.rf[x[0]]||"—").replace(/\n/g,"<br>")}</td></tr>`).join("")}</table>${(d.snapshots&&d.snapshots.length)?`<h3>Iteration History (${d.snapshots.length})</h3><ul>${d.snapshots.map(sn=>`<li><strong>${sn.label}</strong> (${sn.at})</li>`).join("")}</ul>`:""}${(d.photos||[]).map(u=>`<img src="${u}" style="max-width:260px;margin:6px;border:1px solid #e2dfd7"/>`).join("")}<script id="ykps-portfolio-data" type="application/json">${safeState}<\/script></body></html>`;
   }
 
   function parseHtmlPortfolio(htmlText){
     const m=String(htmlText).match(/<script id="ykps-portfolio-data" type="application\/json">([\s\S]*?)<\/script>/i);
-    if(m&&m[1]){
-      return JSON.parse(m[1]);
-    }
-    return null;
+    return (m&&m[1]) ? JSON.parse(m[1]) : null;
   }
 
+  // Resume previous .html with Student PIN check if PIN-protected
   $("resumeHtmlIn").onchange=function(e){
-    const f=e.target.files[0];
-    if(!f)return;
+    const f=e.target.files[0];if(!f)return;
     const r=new FileReader();
     r.onload=ev=>{
       try{
         const parsed=parseHtmlPortfolio(ev.target.result);
-        if(parsed){
-          setData(parsed);
-          save();
-          toast(`✓ Loaded ${parsed.stu}'s portfolio! Edit and re-upload to OneDrive when ready.`);
+        if(!parsed){toast("Could not read portfolio data from that file.");return;}
+        if(parsed.pinHash){
+          pendingUnlockAction=parsed;
+          $("stuPinTitle").textContent=`🔒 Unlock ${parsed.stu}'s Portfolio File`;
+          $("stuPinDesc").textContent=`Enter ${parsed.stu}'s personal PIN to load this file and prevent accidental edits.`;
+          $("stuPinPromptIn").value="";
+          $("stuPinErr").style.display="none";
+          $("stuPinMod").classList.add("open");
+          $("stuPinPromptIn").focus();
         }else{
-          toast("Could not read portfolio data from that file.");
+          $("demoBanner").style.display="none";
+          sessionUnlocked=true;
+          setData(parsed);setEditorLocked(false);save();
+          toast(`✓ Loaded ${parsed.stu||"portfolio"}!`);
         }
       }catch(err){toast("Invalid portfolio HTML file.");}
     };
-    r.readAsText(f);
-    e.target.value="";
+    r.readAsText(f);e.target.value="";
   };
 
-  function dl(fn,txt,tp){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tp}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}
+  $("stuPinCancel").onclick=()=>{pendingUnlockAction=null;$("stuPinMod").classList.remove("open");};
+  $("stuPinConfirm").onclick=async()=>{
+    if(!pendingUnlockAction)return;
+    const h=await sha256($("stuPinPromptIn").value.trim());
+    if(h===pendingUnlockAction.pinHash){
+      const d=pendingUnlockAction;
+      pendingUnlockAction=null;
+      $("stuPinMod").classList.remove("open");
+      $("demoBanner").style.display="none";
+      sessionUnlocked=true;
+      setData(d);
+      setEditorLocked(false);
+      save();
+      toast(`🔓 Unlocked and loaded ${d.stu}'s portfolio!`);
+    }else{
+      $("stuPinErr").style.display="block";
+    }
+  };
+  $("stuPinPromptIn").onkeydown=e=>{if(e.key==="Enter")$("stuPinConfirm").click()};
 
-  function getOneDriveLink(){
-    return (stg.get("ykps_od_req_link") || DEFAULT_ONEDRIVE_REQUEST_URL || "").trim();
-  }
+  function dl(fn,txt,tp){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tp}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}
+  function getOneDriveLink(){return (stg.get("ykps_od_req_link") || DEFAULT_ONEDRIVE_REQUEST_URL || "").trim();}
 
   function doSub(){
     const d=getData();
+    if(d.cls==="WAGOLL_EXEMPLAR"){toast("Switch out of WAGOLL Demo mode before submitting!");return;}
+    if(!d.stu){toast("Please enter your First Name + Last Initial first!");$("sStu").focus();return;}
+    if(activePinHash && !sessionUnlocked){toast("🔒 Unlock your profile with your Personal PIN first!");$("sPin").focus();return;}
+    if(!activePinHash){toast("⚠️ Tip: Set a 4+ character Personal PIN in Box 3 so classmates can't overwrite your work!");}
+
     const safeStu=d.stu.replace(/[^a-zA-Z0-9_-]/g,"_");
     const safePrj=d.prj.replace(/[^a-zA-Z0-9_-]/g,"_");
     const dateTag=new Date().toISOString().slice(0,10);
@@ -1024,44 +1483,64 @@
     const bn=$("subBanner");
     bn.style.display="block";
     window.open(odUrl, "_blank", "noopener");
-    bn.innerHTML=`✓ <strong>Downloaded <code>${fileName}</code>!</strong> Drop that file into the YK Pao OneDrive upload tab that just opened (or <a href="${odUrl}" target="_blank" style="color:var(--ykp-green-dark);font-weight:800">click here to open OneDrive Upload</a>).`;
-    toast("✓ Portfolio downloaded & YK Pao OneDrive Upload opened!");
+    bn.innerHTML=`✓ <strong>Step 1 Complete — Downloaded <code>${fileName}</code>!</strong><br>👉 <strong>Step 2 (Required):</strong> Drag &amp; drop <code>${fileName}</code> into the YK Pao OneDrive upload tab that just opened (or <a href="${odUrl}" target="_blank" style="color:var(--ykp-green-dark);font-weight:800">click here to open OneDrive Upload</a>).`;
+    toast("✓ Downloaded! Now drop the file into the OneDrive tab.");
   }
   $("bSub1").onclick=$("bSub2").onclick=doSub;
 
+  // Teacher Portal
   $("mStu").onclick=()=>{$("stuView").classList.remove("hidden");$("tchView").classList.add("hidden");$("mStu").classList.add("active");$("mTch").classList.remove("active")};
   $("mTch").onclick=()=>{$("pwErr").style.display="none";$("pwIn").value="";$("pwMod").classList.add("open");$("pwIn").focus()};
   $("pwCan").onclick=()=>$("pwMod").classList.remove("open");
-  function unlock(){
-    if($("pwIn").value==="Graham1987"){$("pwMod").classList.remove("open");$("stuView").classList.add("hidden");$("tchView").classList.remove("hidden");$("mTch").classList.add("active");$("mStu").classList.remove("active");renderTch()}
-    else $("pwErr").style.display="block";
+
+  async function unlock(){
+    const enteredHash=await sha256($("pwIn").value);
+    const storedHash=stg.get("ykps_teacher_hash") || DEFAULT_TEACHER_HASH;
+    if(enteredHash===storedHash){
+      $("pwMod").classList.remove("open");$("stuView").classList.add("hidden");$("tchView").classList.remove("hidden");
+      $("mTch").classList.add("active");$("mStu").classList.remove("active");renderTch();
+    }else{
+      $("pwErr").style.display="block";
+    }
   }
   $("pwOk").onclick=unlock;$("pwIn").onkeydown=e=>{if(e.key==="Enter")unlock()};
   $("bLock").onclick=()=>$("mStu").click();
+
+  $("bSavePw").onclick=async()=>{
+    const np=$("newPwIn").value.trim();
+    if(np.length<6){toast("Passcode must be at least 6 characters.");return;}
+    stg.set("ykps_teacher_hash", await sha256(np));
+    $("newPwIn").value="";
+    toast("✓ Teacher passcode updated (saved as SHA-256 hash locally)!");
+  };
 
   $("odLink").value=getOneDriveLink();
   $("bOdOpen").href=getOneDriveLink();
   $("bOdSave").onclick=()=>{
     const val=$("odLink").value.trim() || DEFAULT_ONEDRIVE_REQUEST_URL;
-    stg.set("ykps_od_req_link",val);
-    $("odLink").value=val;
-    $("bOdOpen").href=val;
+    stg.set("ykps_od_req_link",val);$("odLink").value=val;$("bOdOpen").href=val;
     toast("✓ OneDrive Request Files link saved!");
   };
 
+  $("bSaveLocalRoster").onclick=()=>{
+    let localR={};try{localR=JSON.parse(stg.get("ykps_private_rosters")||"{}")}catch(e){}
+    const cls=$("rosterClsSel").value;
+    localR[cls]=$("localRosterInput").value.split(",").map(s=>s.trim()).filter(Boolean);
+    stg.set("ykps_private_rosters",JSON.stringify(localR));
+    refreshLocalDatalist();renderTch();
+    toast(`✓ Saved private local roster for ${cls} (${localR[cls].length} names)`);
+  };
+
   $("tchLoadHtmlIn").onchange=function(e){
-    const files=Array.from(e.target.files||[]);
-    let loaded=0;
+    const files=Array.from(e.target.files||[]);let loaded=0;
     files.forEach(f=>{
       const r=new FileReader();
       r.onload=ev=>{
         try{
           const parsed=parseHtmlPortfolio(ev.target.result);
-          if(parsed&&parsed.cls&&parsed.stu){
-            subs[parsed.cls+"::"+parsed.stu]=parsed;
-            stg.set("ykps_subs",JSON.stringify(subs));
-            loaded++;
-            renderTch();
+          if(parsed&&parsed.cls){
+            subs[parsed.cls+"::"+(parsed.stu||f.name)]=parsed;
+            stg.set("ykps_subs",JSON.stringify(subs));loaded++;renderTch();
             toast(`✓ Loaded ${loaded} student portfolio(s) into Teacher Portal!`);
           }
         }catch(err){}
@@ -1073,37 +1552,81 @@
 
   function renderTch(){
     const ks=Object.keys(subs);
-    const realSubs=ks.filter(k=>!k.startsWith("TRIAL_TEST::"));
-    $("stSub").textContent=realSubs.length;$("tChips").innerHTML="";
-    const ab=document.createElement("button");ab.className="pill"+(actCls==="ALL"?" active":"");ab.textContent=`All Enrolled (${realSubs.length}/180)`;ab.onclick=()=>{actCls="ALL";renderTch()};$("tChips").appendChild(ab);
-    Object.keys(RAW_ROSTERS).forEach(c=>{
-      const list=RAW_ROSTERS[c],cnt=list.filter(n=>subs[c+"::"+n]).length;
-      const b=document.createElement("button");b.className="pill"+(actCls===c?" active":"");b.textContent=`${c} (${cnt}/${list.length})`;b.onclick=()=>{actCls=c;renderTch()};$("tChips").appendChild(b);
+    $("stSub").textContent=ks.length;$("tChips").innerHTML="";
+    let localR={};try{localR=JSON.parse(stg.get("ykps_private_rosters")||"{}")}catch(e){}
+
+    const ab=document.createElement("button");ab.className="pill"+(actCls==="ALL"?" active":"");ab.textContent=`All Loaded (${ks.length})`;ab.onclick=()=>{actCls="ALL";renderTch()};$("tChips").appendChild(ab);
+    CLASSES.filter(c=>c!=="WAGOLL_EXEMPLAR").forEach(c=>{
+      const cnt=ks.filter(k=>k.startsWith(c+"::")).length;
+      const b=document.createElement("button");b.className="pill"+(actCls===c?" active":"");b.textContent=`${c} (${cnt})`;b.onclick=()=>{actCls=c;renderTch()};$("tChips").appendChild(b);
     });
-    const tb=document.createElement("button");tb.className="pill"+(actCls==="TRIAL_TEST"?" active":"");
-    const tCnt=TRIAL_PROFILES.filter(n=>subs["TRIAL_TEST::"+n]).length;
-    tb.textContent=`TRIAL_TEST (${tCnt})`;tb.onclick=()=>{actCls="TRIAL_TEST";renderTch()};$("tChips").appendChild(tb);
 
     $("tGrid").innerHTML="";
-    const classesToRender=actCls==="ALL"?Object.keys(RAW_ROSTERS):[actCls];
-    classesToRender.forEach(c=>(R[c]||[]).forEach(n=>{
-      const k=c+"::"+n,s=subs[k];
-      const t=document.createElement("div");t.className="tile"+(s?" done":"");
-      t.innerHTML=`<span><strong>${n}</strong> <small>(${c})</small></span><span>${s?"✓ Saved":"—"}</span>`;
-      if(s)t.onclick=()=>{
-        actKey=k;$("dtTitle").textContent=n+" ("+c+")";$("dtBody").innerHTML=mkHtml(s);
-        $("dtMod").classList.add("open");
-      };
+    const filteredKeys=ks.filter(k=> actCls==="ALL" ? true : k.startsWith(actCls+"::"));
+    filteredKeys.forEach(k=>{
+      const s=subs[k];
+      const t=document.createElement("div");t.className="tile done";
+      t.innerHTML=`<span><strong>${s.stu||"Student"}</strong> <small>(${s.cls})</small></span><span>${s.pinHash?"🛡️":"✓"} View</span>`;
+      t.onclick=()=>{actKey=k;$("dtTitle").textContent=(s.stu||"Student")+" ("+s.cls+")";$("dtBody").innerHTML=mkHtml(s);$("dtMod").classList.add("open");};
       $("tGrid").appendChild(t);
-    }));
+    });
+
+    if(actCls!=="ALL" && Array.isArray(localR[actCls])){
+      localR[actCls].forEach(name=>{
+        const k=actCls+"::"+name;
+        if(!subs[k]){
+          const t=document.createElement("div");t.className="tile";
+          t.innerHTML=`<span><strong>${name}</strong> <small>(${actCls})</small></span><span>—</span>`;
+          $("tGrid").appendChild(t);
+        }
+      });
+    }
   }
   $("dtCls").onclick=()=>$("dtMod").classList.remove("open");
-  $("dtDl").onclick=()=>{const s=subs[actKey];if(s)dl(s.cls+"_"+s.stu+".html",mkHtml(s),"text/html")};
-  $("dtEd").onclick=()=>{const s=subs[actKey];if(s){setData(s);$("dtMod").classList.remove("open");$("mStu").click()}};
+  $("dtDl").onclick=()=>{const s=subs[actKey];if(s)dl(s.cls+"_"+(s.stu||"Student")+".html",mkHtml(s),"text/html")};
+  $("dtEd").onclick=()=>{
+    const s=subs[actKey];
+    if(s){
+      $("demoBanner").style.display="none";
+      sessionUnlocked=true;
+      setData(s);setEditorLocked(false);
+      $("dtMod").classList.remove("open");$("mStu").click();
+      toast("Loaded into editor with Teacher Override.");
+    }
+  };
+  $("dtResetPin").onclick=()=>{
+    const s=subs[actKey];
+    if(s){
+      s.pinHash="";
+      const vk=getProfileKey(s.cls,s.stu);
+      if(vault[vk]){vault[vk].pinHash="";stg.set("ykps_student_vault",JSON.stringify(vault));}
+      stg.set("ykps_subs",JSON.stringify(subs));
+      renderTch();
+      toast(`✓ Reset PIN for ${s.stu}`);
+    }
+  };
   $("bExp").onclick=()=>dl("YKPS_STEAM_All.json",JSON.stringify(subs,null,2),"application/json");
 
-  try{setData(JSON.parse(stg.get("ykps_draft")||"null"))}catch(e){}
-  updCnt();
+  // Restore last active profile safely (locked if it has a PIN)
+  renderMeta();
+  const lastKey=stg.get("ykps_active_key");
+  if(lastKey && vault[lastKey]){
+    const savedProfile=vault[lastKey];
+    $("sCls").value=savedProfile.cls;
+    $("sStu").value=savedProfile.stu;
+    if(savedProfile.pinHash){
+      activePinHash=savedProfile.pinHash;
+      sessionUnlocked=false;
+      setEditorLocked(true);
+    }else{
+      sessionUnlocked=true;
+      setData(savedProfile);
+      setEditorLocked(false);
+    }
+  }else{
+    setEditorLocked(false);
+  }
+  updCnt();renderSnapshots();refreshLocalDatalist();
 })();
 </script>
 </body>
