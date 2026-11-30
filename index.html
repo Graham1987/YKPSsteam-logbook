@@ -118,6 +118,11 @@
 .nav-heading{margin:0 0 4px;color:var(--ykp-green-dark);font-size:17px}.nav-desc{font-size:12px;color:var(--mut);margin:0 0 12px}.nav-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nav-context{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.nav-context>div{flex:1;min-width:160px}.nav-context>.nav-project{flex:2;min-width:240px}.nav-identity{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}.nav-identity>div{flex:1;min-width:180px}.nav-summary{margin-top:10px;font-size:12px;color:var(--mut)}.nav-meta{margin-top:10px;border-top:1px solid var(--bd);padding-top:8px}.nav-meta summary{font-size:12px;font-weight:700;color:var(--ykp-green-dark);cursor:pointer}.nav-steps{margin:10px 0;padding-left:22px;font-size:13px}.nav-steps li{margin:6px 0}.nav-journal-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-journal-tabs .tab[data-p=p3]{display:none}.nav-note{font-size:12px;color:var(--mut);margin-top:8px}.nav-teacher-counts{padding:10px 0}.nav-shell button{min-width:0}.nav-advanced{margin-top:10px}.nav-advanced>summary{cursor:pointer;font-weight:700;color:var(--ykp-green-dark);font-size:13px;margin-bottom:8px}.nav-label{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.02em}.nav-settings{margin-left:auto}.nav-current{font-size:14px;font-weight:700;color:var(--ykp-green-dark)}
 @media(max-width:700px){.nav-shell{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-choice{min-height:76px}.nav-context>.nav-project{min-width:0;flex-basis:100%}.nav-settings{margin-left:0}.nav-identity>div{min-width:140px}.nav-journal-tabs .tab{padding:9px}.nav-journal-tabs .tab strong{font-size:12px}}
 
+#studentNavigation .nav-choice{min-height:0;padding:10px;align-items:center;text-align:center;justify-content:center}#studentNavigation .nav-choice small{display:none}#studentNavigation .nav-choice[aria-pressed=true]{padding:9px}#navJournal .nav-journal-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}#navJournal .tab{padding:9px 12px}#navJournal .tab strong{font-size:14px}#navJournal #p1,#navJournal #p2{padding:clamp(12px,2vw,24px)}
+.focus-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.focus-toolbar select{flex:1;min-width:0;width:auto;font-size:14px;font-weight:600}.focus-counter{font-size:12px;font-weight:700;color:var(--ykp-green-dark);flex-basis:100%}.focus-help{font-size:12px;color:var(--mut);margin:0 0 12px}.focus-help summary,.focus-showcase summary{cursor:pointer;color:var(--ykp-green-dark);font-weight:600}.focus-help select{width:auto;max-width:100%;min-width:0;margin:8px 0}.focus-help[open]{padding:9px 12px;border:1px solid var(--bd);border-radius:8px}.focus-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}.focus-bottom .btn{min-height:40px;font-size:13px}.focus-bottom .btn:disabled{opacity:.45;cursor:default}.focus-bottom .focus-next{background:var(--ykp-green-dark);color:white;border-color:var(--ykp-green-dark)}
+#navJournal .stage-item,#navJournal .ref-item{border:none;padding:4px 0;margin:0!important}#navJournal .stage-item>div:first-child strong,#navJournal .ref-item>.lbl{font-size:clamp(17px,2vw,21px);line-height:1.35}#navJournal .st-guide{font-size:14px;line-height:1.6;padding:11px 13px;margin:12px 0}#navJournal .stage-item textarea,#navJournal .ref-item textarea{min-height:200px;font-size:15px;line-height:1.6;padding:12px;margin-top:3px}#navJournal #rfBox{display:block;margin-top:0}.focus-photo-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.focus-photo-actions .btn{min-height:34px;font-size:12px}.focus-photo-actions .btn:has(input:disabled){opacity:.5}.focus-writing-label{display:block;margin:12px 0 4px;font-size:13px;font-weight:700;color:var(--ykp-green-dark)}.focus-showcase{margin-top:18px;padding-top:12px;border-top:1px solid var(--bd);font-size:13px}.focus-showcase>div{margin-top:10px!important}.focus-all #stBox .stage-item,.focus-all #rfBox .ref-item{border-bottom:1px solid var(--bd);padding:14px 0;margin-bottom:10px!important}.focus-all #stBox textarea,.focus-all #rfBox textarea{min-height:100px}.focus-edition{font-size:11px;color:var(--mut);font-weight:600;margin-left:6px}.focus-short-label{font-size:13px;font-weight:700;color:var(--ykp-green-dark)}
+@media(max-width:600px){.focus-toolbar select{flex-basis:100%}#navJournal .stage-item textarea,#navJournal .ref-item textarea{min-height:160px}}
+
 </style>
 </head>
 <body>
@@ -2050,6 +2055,38 @@
   // Teacher lock or student mode leaves the prior assessment data and autosave intact.
   $('mStu').addEventListener('click',()=>studentRoute('journal'));
   $('mTch').addEventListener('click',()=>teacherRoute('received'));
+})();
+</script>
+<script id="focusJournal">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), el=(tag,cls,id)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(id)x.id=id;return x;};
+const bi=(x,en,zh)=>{x.replaceChildren();for(const [l,t] of [['en',en],['zh',zh]]){const span=el('span',l);span.textContent=l==='zh'?' / '+t:t;x.append(span);}return x;};
+function init(){
+ if(!$('s9')||!$('r_l')||!$('selStageFilter').onchange||!$('selRefFilter').onchange)return false;
+ const version=el('span','focus-edition','focusVersion');version.textContent='· Focus Edition 1.1';$('saveStatus').after(version);
+ const stageTitles=['User & need / 用户与需求','Science & maths / 科学与数学','Success criteria / 成功标准','Design ideas / 设计构思','Plan / 制作计划','Safety / 安全','Make / 制作','Test & improve / 测试与改进','Evaluate / 评估'];
+ const refTitles=['Science / 科学','Technology / 技术','Engineering / 工程','Art / 艺术','Maths / 数学','Practical skills / 实践技能'];
+ function setup(panel,select,kind,titles,prev,next){
+  const isStage=kind==='stage', options=Array.from(select.options).filter(o=>o.value!=='ALL');
+  const old=$(panel).querySelector('.filter-bar'),bar=el('div','focus-toolbar'),count=el('div','focus-counter',kind+'FocusCount');bar.append(count);
+  const lab=el('label','focus-short-label');lab.htmlFor=select.id;bi(lab,isStage?'Choose stage':'Choose reflection',isStage?'选择阶段':'选择反思');bar.append(lab,select);
+  const all=el('button','btn',kind+'ShowAll');all.type='button';bar.append(all);old.before(bar);
+  select.querySelector('option[value=ALL]').textContent=isStage?'All stages / 全部阶段':'All reflections / 全部反思';options.forEach((o,i)=>o.textContent=(i+1)+'. '+titles[i]);
+  let last=options[0].value;
+  if(isStage){const help=el('details','focus-help','focusWritingHelp'),summary=el('summary');bi(summary,'Writing help','写作帮助');help.append(summary,$('selScaffold'));bar.after(help);$('selScaffold').setAttribute('aria-label','Writing support / 写作支架');$('selScaffold').addEventListener('change',()=>{if($('selScaffold').value!=='core')help.open=true;});}
+  const bottom=el('div','focus-bottom');prev=prev||el('button','btn','refPrev');next=next||el('button','btn','refNext');prev.type=next.type='button';next.classList.add('focus-next');bi(prev,'← Previous','上一步');bi(next,'Next →','下一步');bottom.append(prev,next);$(isStage?'stBox':'rfBox').after(bottom);old.remove();
+  function update(){const i=options.findIndex(o=>o.value===select.value),allMode=i<0;if(!allMode)last=options[i].value;$(panel).classList.toggle('focus-all',allMode);bi(count,allMode?'All '+options.length+' sections':(isStage?'Stage ':'Reflection ')+(i+1)+' of '+options.length,allMode?'全部 '+options.length+' 项':`第 ${i+1} / ${options.length} 项`);bi(all,allMode?'One at a time':'Show all',allMode?'逐项显示':'显示全部');bottom.classList.toggle('hidden',allMode);prev.disabled=i<=0;next.disabled=i===options.length-1;}
+  function go(v,scroll=false){select.value=v;select.dispatchEvent(new Event('change',{bubbles:true}));if(scroll)bar.scrollIntoView({block:'start'});}
+  all.onclick=()=>go(select.value==='ALL'?last:'ALL');prev.onclick=()=>{const i=options.findIndex(o=>o.value===select.value);if(i>0)go(options[i-1].value,true);};next.onclick=()=>{const i=options.findIndex(o=>o.value===select.value);if(i>=0&&i<options.length-1)go(options[i+1].value,true);};select.addEventListener('change',update);go(last);
+ }
+ setup('p1',$('selStageFilter'),'stage',stageTitles,$('btnPrevSt'),$('btnNextSt'));setup('p2',$('selRefFilter'),'ref',refTitles);
+ for(const row of document.querySelectorAll('.stage-item')){const id=row.dataset.sid,ta=$(id),actions=el('div','focus-photo-actions');const labels=Array.from(row.querySelectorAll('label:has(input[type=file])'));labels.forEach((label,i)=>{const inp=label.querySelector('input');bi(label,i?'＋ More photos':'＋ Add / replace photo',i?'更多照片':'添加或更换照片');label.append(inp);actions.append(label);});const label=el('label','focus-writing-label');label.htmlFor=id;bi(label,'My response','我的回答');ta.before(label);ta.placeholder='Write here / 在此填写';ta.after(actions);}
+ for(const row of document.querySelectorAll('.ref-item'))row.querySelector('textarea').placeholder='Write your reflection here / 在此填写反思';
+ const showcase=$('phIn').parentElement, details=el('details','focus-showcase','focusShowcase'),summary=el('summary');bi(summary,'Optional showcase photos','可选展示照片');showcase.before(details);details.append(summary,showcase);
+ bi(document.querySelector('[data-p=p1] strong'),'Design journal','设计日志');bi(document.querySelector('[data-p=p2] strong'),'STEAM reflection','STEAM 反思');return true;
+}
+if(!init()){const observer=new MutationObserver(()=>{if(init())observer.disconnect();});observer.observe($('stBox'),{childList:true});observer.observe($('rfBox'),{childList:true});}
 })();
 </script>
 </body>
