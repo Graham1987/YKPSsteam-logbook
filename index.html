@@ -93,9 +93,11 @@
   .band-c{background:var(--ykp-orange)!important;color:#fff;font-weight:800}
   .band-d{background:var(--ykp-red)!important;color:#fff;font-weight:800}
   .band-e{background:var(--ykp-charcoal)!important;color:#fff;font-weight:800}
-  .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
   .tile{border:1px solid var(--bd);border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
   .tile.done{border-color:var(--ykp-green);background:var(--ykp-green-tint);cursor:pointer}
+  .tile.ping{border-color:var(--ykp-navy);background:var(--ykp-navy-tint);cursor:pointer}
+  .tile.missing{border-color:#f3c6c6;background:#fdf2f2;color:var(--ykp-red)}
   .banner-ok{background:var(--ykp-navy-tint);border:1.5px solid var(--ykp-navy);color:var(--ykp-navy);padding:12px 14px;border-radius:10px;margin-top:10px;font-size:13px;display:none}
   .snap-item{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;font-size:12px;background:#fcfbf8}
   .modal{position:fixed;inset:0;background:rgba(35,24,21,.58);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
@@ -148,7 +150,7 @@
       <div class="row" style="justify-content:space-between">
         <div>
           <strong style="font-size:16px;color:var(--ykp-green-dark)"><span class="en">Engineering Design &amp; Reflection Log</span><span class="zh"> · 工程设计与跨学科反思记录</span></strong>
-          <div style="font-size:11px;color:var(--mut)">Personal PIN-Protected Portfolio · Prevents Accidental Overwrites on Shared Devices</div>
+          <div style="font-size:11px;color:var(--mut)">Personal PIN-Protected Portfolio · Day-1 Connection Check · OneDrive Drop</div>
         </div>
         <div class="row">
           <div class="wagoll-bar">
@@ -162,18 +164,21 @@
             </select>
             <button type="button" class="btn btn-a" id="bWag" style="border:none">⭐ Preview WAGOLL</button>
           </div>
+          <button type="button" class="btn btn-n" id="bTestPing" title="Download a tiny test check file and open OneDrive to verify you can upload">🧪 Send Test Check</button>
           <button type="button" class="btn btn-n" id="bSnap">📸 Save Iteration</button>
           <label class="btn btn-n" style="cursor:pointer" title="Reload a previously saved .html portfolio file (requires your personal PIN)">
             📂 Resume .html
             <input type="file" id="resumeHtmlIn" accept=".html,.htm" style="display:none" />
           </label>
           <button type="button" class="btn btn-d" id="bNewStu" title="Switch to a new blank student session without deleting the previous student's saved draft">👤 New Student</button>
+          <button type="button" class="btn btn-n" id="bBackup">⬇ Download Backup / 下载备份</button>
+          <button type="button" class="btn btn-n" id="bPortfolioPreview">Preview portfolio / 预览作品集</button>
           <button type="button" class="btn btn-p" id="bSub1">☁ Step 1: Download &amp; Open OneDrive</button>
         </div>
       </div>
 
       <div class="demo-alert" id="demoBanner">
-        <span>👀 <strong>Viewing Read-Only WAGOLL Exemplar Profile (<code>WAGOLL_EXEMPLAR</code>)</strong> — Your personal PIN-protected portfolio is safely stashed.</span>
+        <span>👀 <strong>Viewing Read-Only WAGOLL Exemplar Profile (<code>WAGOLL_EXEMPLAR</code>)</strong> — Your personal PIN-protected portfolio is safely stashed. Example data is illustrative, not measured teacher-prototype results. / 示例数据并非老师原型实测结果。</span>
         <button type="button" class="btn btn-p btn-sm" id="bExitDemo">↩ Return to My Working Portfolio</button>
       </div>
 
@@ -204,11 +209,21 @@
           </div>
         </div>
         <div>
-          <label class="lbl" for="sPrj"><span class="en">4. Project (4 G7 + 4 G8)</span><span class="zh"> / 选择课程项目</span></label>
+          <label class="lbl" for="sPrj"><span class="en">4. Project (Core, OTTO &amp; Extra)</span><span class="zh"> / 选择课程项目</span></label>
           <select id="sPrj"></select>
         </div>
       </div>
 
+      <div id="extraDetails" class="meta hidden">
+        <strong style="color:var(--ykp-green-dark)">Extra Project · Create your own project title / 额外项目 · 自定义项目名称</strong>
+        <p style="font-size:12px;margin:5px 0">Use this flexible portfolio for an additional class project. The same nine design stages, six reflections and year-group standards apply. / 用于记录额外的课堂项目，仍须遵循九个设计阶段、六项反思和本年级学习标准。</p>
+        <div class="g2" style="margin-top:6px">
+          <div><label class="lbl" for="extraNumber">Project number (optional) / 项目编号（选填）</label><input id="extraNumber" maxlength="30" placeholder="e.g. 2.5" /></div>
+          <div><label class="lbl" for="extraTitle">Your project title / 你的项目名称</label><input id="extraTitle" maxlength="120" placeholder="Enter your own project title / 输入项目名称" /></div>
+        </div>
+        <label class="lbl" for="extraBrief" style="margin-top:8px">Project brief (optional) / 项目简介（选填）</label><textarea id="extraBrief" maxlength="3000" placeholder="What are you learning or making? / 你正在学习或制作什么？"></textarea>
+        <small style="color:var(--muted)">Renaming does not create a new portfolio. These details are not counted in the 15 written prompts. / 修改名称不会创建新的学习档案。这些信息不计入15项书面任务。</small>
+      </div>
       <div class="lock-bar" id="pinStatusBar">
         <span id="pinStatusTxt">🔓 <strong>New Session:</strong> Enter your Class, Name, and a 4+ character <strong>Personal PIN</strong>, then click <strong>🔑 Set / Unlock</strong> to protect your work from accidental overwrites.</span>
         <button type="button" class="btn btn-sm hidden" id="bLockNow">🔒 Lock My Screen Before Leaving</button>
@@ -223,6 +238,12 @@
       </div>
 
       <div class="meta" id="pMeta"></div>
+      <div id="ottoEvidencePanel" class="meta hidden">
+        <strong>Project OTTO · Learning Journal Evidence / 学习日志证据</strong>
+        <p style="font-size:12px">Download your selected evidence in Mission Control, then import it here. Choose entries to append. Add your own explanation and reflection. / 在任务中心下载本人证据，再选择导入。请补充个人解释和反思。</p>
+        <label class="btn btn-n">Import OTTO evidence (.json) / 导入 OTTO 证据 <input id="ottoEvidenceIn" type="file" accept=".json,application/json" style="display:none"></label>
+        <div id="ottoImportPreview"></div>
+      </div>
       <div class="banner-ok" id="subBanner"></div>
     </div>
 
@@ -331,21 +352,25 @@
     </div>
   </div>
 
-  <!-- TEACHER PORTAL -->
+  <!-- TEACHER PORTAL WITH AUTO-POPULATING ONEDRIVE FOLDER SCANNER -->
   <div id="tchView" class="hidden">
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div>
-          <strong style="font-size:17px;color:var(--ykp-green-dark)">Educator Review Portal · YK Pao OneDrive 学生作品库</strong>
-          <div style="font-size:12px;color:var(--mut)">Portfolios loaded on this device: <strong id="stSub">0</strong> (Teacher bypasses student PINs)</div>
+          <strong style="font-size:17px;color:var(--ykp-green-dark)">Educator Review Portal · YK Pao OneDrive 实时核查清单</strong>
+          <div style="font-size:12px;color:var(--mut)">Verified in OneDrive: <strong id="stSub">0</strong> · Test Checks: <strong id="stPing">0</strong> · Missing (from local roster): <strong id="stMiss" style="color:var(--ykp-red)">0</strong></div>
         </div>
         <div class="row">
           <a class="btn btn-p" href="https://ykpaoschool-my.sharepoint.com" target="_blank">📁 Open YK Pao OneDrive</a>
-          <label class="btn btn-n" style="cursor:pointer">
-            ⬆ Load Student .html Files
+          <label class="btn btn-n" style="cursor:pointer" title="Select your synced OneDrive folder (or all .html files inside it) to auto-populate the incoming checklist">
+            📂 Scan OneDrive Folder (Auto-Checklist)
+            <input type="file" id="tchScanFolderIn" webkitdirectory directory multiple style="display:none" />
+          </label>
+          <label class="btn" style="cursor:pointer" title="Select individual .html files">
+            ⬆ Load .html Files
             <input type="file" id="tchLoadHtmlIn" accept=".html,.htm" multiple style="display:none" />
           </label>
-          <button type="button" class="btn btn-k" id="bExp">⬇ Export All (.json)</button>
+          <button type="button" class="btn btn-k" id="bExp">⬇ Export CSV/JSON</button>
           <button type="button" class="btn btn-d" id="bLock">🔒 Lock</button>
         </div>
       </div>
@@ -373,7 +398,7 @@
       </div>
 
       <div style="background:#f8f7f3;border:1px solid var(--bd);border-radius:11px;padding:12px;margin-top:10px">
-        <label class="lbl" for="localRosterInput">Private Local Class Roster (Stored ONLY in your browser — never committed to GitHub)</label>
+        <label class="lbl" for="localRosterInput">Private Local Class Roster (Paste names to highlight Missing / Non-Sends in Red — stored ONLY in your browser)</label>
         <div class="row">
           <select id="rosterClsSel" style="width:140px">
             <option value="7A">7A</option><option value="7B">7B</option><option value="7C">7C</option><option value="7D">7D</option>
@@ -385,7 +410,14 @@
         </div>
       </div>
 
-      <div id="tChips" class="row" style="margin-top:12px"></div>
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        <div id="tChips" class="row"></div>
+        <select id="tStatusFilter" style="width:auto;font-size:12px;font-weight:600">
+          <option value="ALL">Show All Students</option>
+          <option value="RECEIVED">✓ Received (Portfolio or Test Check)</option>
+          <option value="MISSING">⚠️ Missing / Not Yet Received</option>
+        </select>
+      </div>
       <div id="tGrid" class="rgrid"></div>
     </div>
   </div>
@@ -425,6 +457,7 @@
 </div>
 
 <!-- Portfolio Detail Modal -->
+<div class="modal" id="journalPreviewMod"><div class="mbox" style="max-width:1000px"><div class="row" style="justify-content:space-between"><strong id="journalPreviewTitle"></strong><button type="button" class="btn" id="journalPreviewClose">Close / 关闭</button></div><div id="journalPreviewBody"></div></div></div>
 <div class="modal" id="dtMod">
   <div class="mbox">
     <div class="row" style="justify-content:space-between;border-bottom:1px solid var(--bd);padding-bottom:8px">
@@ -443,15 +476,14 @@
 <div class="toast" id="toast"></div>
 
 <script>
-(function(){
+(async function(){
   const DEFAULT_ONEDRIVE_REQUEST_URL = "https://ykpaoschool-my.sharepoint.com/:f:/g/personal/graham_odonoghue_ykpaoschool_cn/IgCfBTewyURmTLKZ1OGQOi5PASsXMGMCyMUaW6AawHGMP1w";
-  // Verified SHA-256 hash of "Graham1987"
   const DEFAULT_TEACHER_HASH = "e69b13a86701a495c2947f0a69553d64d14a922d84f86b68191124f275a319c3";
 
   const mem={};
   const stg={
     get:k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},
-    set:(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}},
+    set:(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v);return true}catch(e){return false}},
     del:k=>{delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
   };
 
@@ -460,7 +492,6 @@
     return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
   }
 
-  // Show/Hide Eye Toggle for all password & PIN fields
   document.querySelectorAll(".eye-btn").forEach(btn=>btn.onclick=function(){
     const inp=document.getElementById(this.dataset.eye);
     if(!inp)return;
@@ -523,55 +554,191 @@
         r_l:"Patience during 10-minute oxidation intervals and strict PPE/cleanup discipline produced crisp, bleed-free craftsmanship (7.S.4A/B)."
       }},
 
-    {id:"y7_p2",g:"Y7",t:"Y7 Project 2 · Felt Storytelling Monster / 不织布声光故事怪兽",
-      lo:"Learning Objectives: Build a two-LED parallel circuit with copper tape so both LEDs receive full 3V potential difference; test conductivity before sewing; stitch neat seams.",
-      vocab:["Parallel Circuit / 并联电路","Branch / 支路","Polarity (+ / −) / 正负极","Conductive Copper Tape / 导电铜箔胶带","Tactile Switch Gap / 触控开关间隙","Blanket Stitch / 锁边缝"],
-      st:["7.S.1A Needle safety","7.S.1B Peer gallery feedback","7.S.2A Parallel circuits","7.S.2B 5mm gap & stitch spacing","7.S.2C Test before sewing","7.S.3A 5 monster sketches","7.S.4A Blanket stitch quality","7.S.4B Circuit troubleshooting"],
-      m:["S: Parallel circuit gives both LEDs equal 3V voltage & independent branches","T: Dual-LED copper tape & 3V coin-cell soft-circuit integration","E: Testing switch gap (~5mm target) & flat profile (<4mm target) via practical trials","A: Monster character design, color contrast & 3-sentence story","M: Measuring switch gap, seam allowance & consistent ~3mm blanket stitches","L: Cutting felt, hand sewing & parallel-branch troubleshooting"],
-      ev:"Recommended Evidence: 'How My Parallel Circuit Works' Diagram (7.S.2A), 'Test Before Sewing' Photo (7.S.2C), 5 Monster Sketches (7.S.3A), High-Res Stitch Photo (7.S.4A).",
-      guides:{
-        s1:"Who is your storytelling monster designed for, and what is the 3-sentence story behind its two glowing eyes/features?",
-        s2:"Explain why wiring your TWO LEDs in a PARALLEL circuit (instead of series) keeps both LEDs bright on a 3V coin cell, and how finger pressure closes the switch gap.",
-        s3:"Set practical engineering targets to test on your prototype (proposed starting targets: ~5 mm switch gap, ~3 mm blanket-stitch spacing, and < 4 mm circuit bulge).",
-        s4:"Compare your 5 monster sketches and explain how color, shape, and placement of the two parallel LEDs support your character.",
-        s5:"Explain why you must build and test the parallel copper-tape circuit BEFORE sewing the front and back felt pieces together (7.S.2C).",
-        s6:"Describe needle/pin safety habits (finger guard, needle threader, pincushion) and how you organized felt and copper scraps.",
-        s7:"Document how you laid continuous positive (+) and negative (−) parallel bus lines without shorting and stitched the perimeter.",
-        s8:"Report what happened during practical testing of your switch gap, stitch spacing, and both LED branches—and how you adjusted them in v2.",
-        s9:"Share peer gallery feedback (7.S.1B) and one specific mechanical or aesthetic upgrade you would make in v3."
-      },
-      starters:{
-        s1:"My felt monster is designed for... Its 3-sentence story is... / 我的不织布怪兽是为……设计的，它的三句话故事是……",
-        s2:"In my parallel circuit, both LEDs connect across the positive (+) and negative (−) copper tape tracks so each branch gets the full 3V... / 在我的并联电路中，两颗LED分别连接在正负极铜箔轨道上，每条支路都能获得完整的3V电压……",
-        s3:"My proposed engineering targets for practical testing are: 1) Switch gap around... 2) Stitch spacing around... 3) Bulge under... / 我的工程测试目标是……",
-        s4:"After sketching 5 monster designs, I selected... because the two parallel LEDs fit naturally as... / 画了5个草图后我选择了……因为两颗并联LED正好作为……",
-        s5:"I tested the parallel circuit before sewing because once sewn shut... / 我在缝合前先测试了并联电路，因为一旦缝合……",
-        s6:"To use needles and pins safely, I... and returned all tools to... / 为安全使用针线，我……并将工具归还至……",
-        s7:"I kept the (+) and (−) copper tape tracks separated by... and sewed a blanket stitch around the edge... / 我将正负极铜箔轨道隔开……并在边缘缝制了锁边缝……",
-        s8:"During practical testing, I found that [LED branch / switch gap / stitch spacing] needed adjustment, so in v2 I... / 在实际测试中我发现……需要调整，因此在第二版中我……",
-        s9:"Peers liked... If I built v3, I would improve the battery pocket by... / 同伴称赞了……如果制作第三版，我会改进电池袋……"
-      },
-      ext:{
-        s2:"Compare voltage and current distribution in a 2-LED parallel circuit vs. a 2-LED series circuit on a 3V CR2032 cell (forward voltage ~2.0–3.0V).",
-        s8:"Analyze contact resistance at folded copper-tape corners and quantify how your tested switch gap prevented accidental triggers."
-      },
-      astar:{
-        s1:"Creating an interactive soft felt storytelling monster for younger primary students whose two glowing eyes light up simultaneously when its belly is pressed, paired with a 3-sentence story ('Lumo the Lantern-Eyed Cloud Monster').",
-        s2:"Because a CR2032 coin cell supplies 3V and each LED needs ~2.2–3.0V, wiring the two LEDs in PARALLEL gives both branches the full 3V potential difference so neither dims, and if one branch loosens the second still lights. Leaving a ~5 mm air gap on the shared positive bus turns finger pressure into a tactile switch (7.S.2A).",
-        s3:"Proposed engineering targets subject to practical testing: 1) Switch gap ≈ 5 mm so LEDs trigger reliably on press without false activation; 2) Blanket stitch spacing ≈ 3 mm with zero stuffing gaps; 3) Flat internal circuit profile (< 4 mm bulge).",
-        s4:"Drew 5 distinct monster concepts (7.S.3A) with varied silhouettes and expressions. Selected 'Lumo' with deep teal felt and dual warm-amber LED eyes wired on parallel copper-tape branches.",
-        s5:"Step 1: Cut front/back felt & features -> Step 2: Lay parallel (+) and (−) copper-tape rails on inner backing -> Step 3: TEST BOTH parallel LED branches before sewing (7.S.2C) -> Step 4: Blanket-stitch perimeter leaving 30 mm battery pocket -> Step 5: Stuff lightly & close.",
-        s6:"Used a needle threader and finger guard, passed needles point-down, stored pins in the pincushion, and returned all scissors and felt scraps before cleanup (7.S.1A/1C).",
-        s7:"Routed continuous folded copper-tape parallel rails with 8 mm separation to prevent short circuits, poked both LEDs cleanly through the eye holes, and stitched a uniform ~3 mm blanket stitch around the perimeter (7.S.4A).",
-        s8:"During practical testing before sewing (7.S.2C), the right eye LED flickered due to crease resistance and a 3 mm switch gap triggered too easily. In v2, I reinforced the parallel branch corner with conductive tape and widened the tested gap to 5 mm, achieving bright, equal illumination on both LEDs (7.S.4B).",
-        s9:"Gallery walk peer feedback (7.S.1B) praised the bright dual parallel eyes and neat ~3 mm stitching. For v3, I would add a snap-button battery flap so the 3V coin cell can be replaced without unpicking stitches.",
-        r_s:"Diagrammed parallel current branching from a 3V coin cell across two independent LED paths, explaining why parallel wiring preserves full brightness (7.S.2A).",
-        r_t:"Integrated a dual-branch parallel copper-tape soft circuit and 3V coin cell inside an e-textile plush body.",
-        r_e:"Engineered parallel (+) and (−) bus spacing and a tested 5 mm tactile switch gap to prevent shorts and fabric bulging.",
-        r_a:"Developed 5 original character sketches and paired teal felt with dual glowing amber eyes to match the monster's story (7.S.3A).",
-        r_m:"Measured parallel track spacing, tested the 5 mm switch gap, and maintained consistent ~3 mm blanket-stitch intervals (7.S.2B).",
-        r_l:"Testing both parallel branches before sewing and diagnosing corner-fold resistance showed methodical persistence (7.S.4A/B)."
-      }},
+    {
+  "id": "y7_p2",
+  "g": "Y7",
+  "t": "Y7 Project 2 · Electronic Felt Monster – Engineering Improvement Challenge / 电子毛毡怪兽——工程改进挑战",
+  "lo": "Driving question: How is my final model better than Mr O’D’s prototype? / 我的最终作品在哪些方面比老师的原型更好？ Build and test two parallel LED branches; improve your design using evidence. / 制作与测试双LED并联支路，用证据改进设计。",
+  "vocab": [
+    "Parallel Circuit / 并联电路",
+    "Polarity / 极性",
+    "Conductive Trace / 导电线路",
+    "Design Constraint / 设计约束",
+    "Iteration / 迭代",
+    "Blanket Stitch / 锁边缝"
+  ],
+  "st": [
+    "7.S.1A Needle safety",
+    "7.S.1B Peer gallery feedback",
+    "7.S.2A Parallel circuits",
+    "7.S.2B Measurement",
+    "7.S.2C Test before sewing",
+    "7.S.3A 5 monster sketches",
+    "7.S.3B Process evidence",
+    "7.S.3C Comparative evaluation",
+    "7.S.4A Blanket stitch quality",
+    "7.S.4B Circuit troubleshooting"
+  ],
+  "m": [
+    "S: Parallel branches, polarity / 并联支路与极性",
+    "T: Copper tape and PhET / 铜箔与PhET",
+    "E: Electrical performance, thinness, durability / 电路性能、薄型化、耐用性",
+    "A: Originality, user experience or optional story / 原创性、用户体验或选做故事",
+    "M: Baseline, targets and fair tests / 基准、目标与公平测试",
+    "L: Safe construction and iterative troubleshooting / 安全制作与迭代排查"
+  ],
+  "ev": "Recommended evidence / 建议证据: teacher prototype baseline, 5 sketches, schematic, internal layout, test before sewing, stitch photo, V1/V2 comparative testing. Choose three priorities; at least one electrical or structural. Same standards for all. / 老师原型基准、五个草图、原理图、内部布局、缝合前测试、针脚照片、版本对比测试。选择三项重点，至少一项电路或结构；统一评价标准。",
+  "guides": {
+    "s1": "Who is your monster for? Observe Mr O’D’s prototype, identify limitations and choose three improvement priorities (at least one electrical or structural). A character story is optional. / 你的怪兽面向谁？观察老师的原型，指出局限并选择三项改进重点（至少一项与电路或结构有关）。故事为选做。",
+    "s2": "Explain why two LED branches are connected in parallel rather than series, how polarity and insulation matter, and how a pressure switch closes the circuit. / 解释两个LED支路为何并联而非串联，极性和绝缘为何重要，以及按压开关如何闭合电路。",
+    "s3": "Set three measurable targets based on your priorities. Record baseline observations and how you will test each target. Suggested starting targets: ~5 mm switch gap, ~3 mm stitch spacing, <4 mm circuit bulge; adapt after testing. / 根据改进重点制定三项可测量的目标，记录基准观察及测试方法。建议起始目标：开关间隙约5毫米、针距约3毫米、电路凸起小于4毫米；根据测试调整。",
+    "s4": "Compare five original monster sketches. Explain how shape, colour, circuit space and user needs influence your selection. Keep rejected ideas. / 比较五个原创怪兽草图，解释形状、颜色、电路空间和用户需求如何影响选择。保留未选方案。",
+    "s5": "Plan materials, tools and construction order. Draw a circuit schematic and physical layout. Explain why you must test before sewing. / 规划材料、工具与制作顺序。绘制电路原理图及实际布局图，解释为何必须在缝合前测试。",
+    "s6": "Record actual needle, scissors and battery safety, and workspace care. / 记录实际采取的针线、剪刀、电池安全措施及工位整理。",
+    "s7": "Describe how you built your circuit and monster, insulated connections and improved craftsmanship. / 描述电路与怪兽的制作过程、连接绝缘及工艺改进。",
+    "s8": "Record your actual test, problem, change, result and next step. Save each iteration and its evidence. / 记录实际测试、问题、改进、结果及下一步。保存每个版本及证据。",
+    "s9": "How is your final model better than Mr O’D’s prototype? Compare against your chosen targets using actual evidence, peer feedback and remaining limitations. / 你的最终作品在哪些方面比老师的原型更好？用真实证据、同伴反馈及仍存在的局限对照目标进行评价。"
+  },
+  "starters": {
+    "s1": "My intended user is... The teacher prototype could be improved by... / 我的目标用户是……老师的原型可以通过……改进。",
+    "s2": "I chose parallel branches because... Pressing the switch... / 我选择并联支路，因为……按压开关时……",
+    "s3": "My baseline observation is... My target is... I will test it by... / 我的基准观察是……目标是……测试方法是……",
+    "s4": "I selected concept... because... I rejected... because... / 我选择方案……因为……未选……因为……",
+    "s5": "First I will... I will test before sewing because... / 首先我会……缝合前测试是因为……",
+    "s6": "I worked safely by... / 我通过……确保安全。",
+    "s7": "I constructed... and improved... / 我制作了……并改进了……",
+    "s8": "In V1 I observed... I changed... In V2 I observed... / 第一版中我观察到……我改进了……第二版中我观察到……",
+    "s9": "Compared with the teacher prototype... My evidence is... A remaining limitation is... / 与老师原型相比……我的证据是……仍存在的局限是……"
+  },
+  "ext": {
+    "s2": "Compare current and voltage in series and parallel; explain current limiting. / 比较串并联电流与电压，解释限流。",
+    "s3": "Design a fair comparison with baseline and repeat tests. / 设计含基准与重复测试的公平对比。",
+    "s4": "Compare trade-offs across five concepts. / 比较五个方案的权衡。",
+    "s8": "Explain how your changes affect reliability and thickness; report uncertainty. / 解释改进对可靠性和厚度的影响，并报告不确定性。",
+    "s9": "Evaluate trade-offs and justify next steps with evidence. / 评价权衡并用证据说明下一步。"
+  },
+  "astar": {
+    "s1": "I am designing for a classmate who wants a comfortable interactive toy. I would inspect the teacher prototype for bulk, switch reliability and stitch quality, then prioritise those three features. / 我为喜欢舒适互动玩偶的同学设计。我会检查老师原型的厚度、开关可靠性和针脚质量，并将这三项作为重点。",
+    "s2": "Each LED and its suitable resistor form a separate parallel branch across the supply. A shared switch controls both. Opening one branch need not interrupt the other. The LED voltage depends on its characteristics and resistor; equal brightness is not guaranteed. / 每个LED及适用电阻组成独立并联支路，共用开关控制两支路。断开一条支路不一定影响另一条。LED电压取决于元件特性及电阻，亮度不一定相同。",
+    "s3": "Illustrative targets: 10 successful presses out of 10, less than 4 mm bulge, stitch spacing near 3 mm. I would measure both models using identical methods before claiming improvement. / 示例目标：10次按压成功10次，凸起小于4毫米，针距约3毫米。用相同方法测量两种作品后再判断改进。",
+    "s4": "I would compare five silhouettes for wiring space, comfort and stitch difficulty. A wider body offers more routing space but uses more felt; I would retain rejected sketches to show the trade-off. / 我会比较五种轮廓的布线空间、舒适度与缝制难度。宽身体增加布线空间但耗费更多毛毡；保留未选草图以展示权衡。",
+    "s5": "I would draw the schematic and full-size layout, secure the battery in a suitable holder, test each branch and the shared switch, insulate contacts, then sew and retest. / 我会绘制原理图和等比例布局，使用合适电池座固定电池，测试两支路和共用开关、绝缘后缝合并复测。",
+    "s6": "I would disconnect power before changing connections, account for needles and pins, and keep coin cells secured and supervised. / 修改连接前断电，清点针具，并在监督下安全固定纽扣电池。",
+    "s7": "I would route flat copper tape away from seams and reinforce weak contacts without creating unnecessary layers. / 我会将平整铜箔线路避开缝份，并加固薄弱连接而不增加多余层数。",
+    "s8": "Illustrative result: V1 switch worked 6/10 times; after changing the contact alignment, V2 worked 9/10. I would repeat the test after sewing to check durability. / 示例结果：第一版开关成功6/10次，调整接触位置后第二版成功9/10次。我会在缝合后重复测试耐用性。",
+    "s9": "Illustrative comparison: teacher prototype 6/10 successful presses, my final model 9/10 under the same procedure. This supports improved reliability, not perfection. I would still investigate the failed press and check thickness. / 示例对比：相同测试方法下老师原型成功6/10次，我的成品9/10次。这支持可靠性改进但不代表完美。我还会调查失败原因并检查厚度。",
+    "r_s": "Parallel branches and a shared switch explain the two independent light paths. / 并联支路和共用开关解释两条独立发光路径。",
+    "r_t": "I used PhET to predict behaviour and physical copper tape tests to verify it. / 我用PhET预测并通过铜箔实测验证。",
+    "r_e": "I balanced thinness against secure connections and compared versions. / 我权衡厚度与连接可靠性并比较版本。",
+    "r_a": "I chose colour contrast and eye placement to make interaction clear; a story is optional. / 我选择颜色对比与眼睛位置，使互动清晰；故事可选。",
+    "r_m": "I used consistent millimetre measurements and repeated press counts. / 我用一致的毫米测量和重复按压次数进行比较。",
+    "r_l": "I retained failed attempts, corrected contacts and checked stitches. / 我保留失败尝试、修正接触点并检查针脚。"
+  },
+  "bands": {
+    "A*": {
+      "s1": "I am designing for a classmate who wants a comfortable interactive toy. I would inspect the teacher prototype for bulk, switch reliability and stitch quality, then prioritise those three features. / 我为喜欢舒适互动玩偶的同学设计。我会检查老师原型的厚度、开关可靠性和针脚质量，并将这三项作为重点。",
+      "s2": "Each LED and its suitable resistor form a separate parallel branch across the supply. A shared switch controls both. Opening one branch need not interrupt the other. The LED voltage depends on its characteristics and resistor; equal brightness is not guaranteed. / 每个LED及适用电阻组成独立并联支路，共用开关控制两支路。断开一条支路不一定影响另一条。LED电压取决于元件特性及电阻，亮度不一定相同。",
+      "s3": "Illustrative targets: 10 successful presses out of 10, less than 4 mm bulge, stitch spacing near 3 mm. I would measure both models using identical methods before claiming improvement. / 示例目标：10次按压成功10次，凸起小于4毫米，针距约3毫米。用相同方法测量两种作品后再判断改进。",
+      "s4": "I would compare five silhouettes for wiring space, comfort and stitch difficulty. A wider body offers more routing space but uses more felt; I would retain rejected sketches to show the trade-off. / 我会比较五种轮廓的布线空间、舒适度与缝制难度。宽身体增加布线空间但耗费更多毛毡；保留未选草图以展示权衡。",
+      "s5": "I would draw the schematic and full-size layout, secure the battery in a suitable holder, test each branch and the shared switch, insulate contacts, then sew and retest. / 我会绘制原理图和等比例布局，使用合适电池座固定电池，测试两支路和共用开关、绝缘后缝合并复测。",
+      "s6": "I would disconnect power before changing connections, account for needles and pins, and keep coin cells secured and supervised. / 修改连接前断电，清点针具，并在监督下安全固定纽扣电池。",
+      "s7": "I would route flat copper tape away from seams and reinforce weak contacts without creating unnecessary layers. / 我会将平整铜箔线路避开缝份，并加固薄弱连接而不增加多余层数。",
+      "s8": "Illustrative result: V1 switch worked 6/10 times; after changing the contact alignment, V2 worked 9/10. I would repeat the test after sewing to check durability. / 示例结果：第一版开关成功6/10次，调整接触位置后第二版成功9/10次。我会在缝合后重复测试耐用性。",
+      "s9": "Illustrative comparison: teacher prototype 6/10 successful presses, my final model 9/10 under the same procedure. This supports improved reliability, not perfection. I would still investigate the failed press and check thickness. / 示例对比：相同测试方法下老师原型成功6/10次，我的成品9/10次。这支持可靠性改进但不代表完美。我还会调查失败原因并检查厚度。",
+      "r_s": "Parallel branches and a shared switch explain the two independent light paths. / 并联支路和共用开关解释两条独立发光路径。",
+      "r_t": "I used PhET to predict behaviour and physical copper tape tests to verify it. / 我用PhET预测并通过铜箔实测验证。",
+      "r_e": "I balanced thinness against secure connections and compared versions. / 我权衡厚度与连接可靠性并比较版本。",
+      "r_a": "I chose colour contrast and eye placement to make interaction clear; a story is optional. / 我选择颜色对比与眼睛位置，使互动清晰；故事可选。",
+      "r_m": "I used consistent millimetre measurements and repeated press counts. / 我用一致的毫米测量和重复按压次数进行比较。",
+      "r_l": "I retained failed attempts, corrected contacts and checked stitches. / 我保留失败尝试、修正接触点并检查针脚。"
+    },
+    "A": {
+      "s1": "My monster is for a classmate. I want to improve the teacher model’s circuit concealment, switch and stitching. / 我的怪兽面向同学。我想改进老师原型的电路隐藏、开关和针脚。",
+      "s2": "Two LED branches are parallel so each has a supply path; a shared switch closes both paths. I will check polarity and insulation. / 两个LED支路并联，各有供电路径；共用开关闭合两条路径。我会检查极性与绝缘。",
+      "s3": "My targets are two working LEDs, a low bulge and regular stitches. I will count presses and measure the bulge and stitch gaps. / 我的目标是两个LED正常工作、凸起小、针脚均匀。我会统计按压并测量凸起和针距。",
+      "s4": "I compare five designs and select the one with space for two eyes and the switch. / 我比较五个方案，选择有足够空间放置双眼与开关的方案。",
+      "s5": "Draw both diagrams, build and test the circuit, insulate it, then sew and test again. / 绘制两种图，制作并测试电路，绝缘后缝合并复测。",
+      "s6": "I disconnect the battery before changes and store needles safely. / 修改前断电并安全收纳针具。",
+      "s7": "I keep copper tracks separate and stitch around the edge. / 我将铜箔线路分开并沿边缘缝制。",
+      "s8": "Illustrative result: moving a loose contact improved repeated switch tests from 6/10 to 9/10. / 示例结果：调整松动接触点后按压测试从6/10提高到9/10。",
+      "s9": "Illustrative comparison: my switch works more often than the teacher’s in the same test, but the battery holder still needs improvement. / 示例对比：相同测试下我的开关成功次数更多，但电池座仍需改进。",
+      "r_s": "Parallel branches let one LED work if the other branch opens. / 并联支路中一条断开时另一颗LED仍可工作。",
+      "r_t": "I used PhET and copper tape to build a working circuit. / 我用PhET与铜箔制作电路。",
+      "r_e": "I planned a flat circuit layout. / 我规划了薄型电路布局。",
+      "r_a": "I chose colours and shapes for my user. / 我为用户选择颜色与形状。",
+      "r_m": "I measured gaps and counted successful presses. / 我测量间隙并统计成功按压。",
+      "r_l": "I fixed a connection and checked my stitching. / 我修复连接并检查针脚。"
+    },
+    "B": {
+      "s1": "I want the teacher model to be thinner and easier to press. My user is a classmate. / 我想让老师原型更薄、更易按压。用户是同学。",
+      "s2": "Parallel has two paths. The switch turns the lights on. I need to explain why. / 并联有两条路径。开关控制灯。我还需要解释原因。",
+      "s3": "I want two lights, a thinner circuit and neat stitches, but I have not set measurements. / 我想要双灯、较薄电路和整齐针脚，但还没有设定测量指标。",
+      "s4": "I have several sketches and chose a wider one for the circuit. / 我画了几个草图，选择较宽的方案放置电路。",
+      "s5": "I will build the circuit and sew the body after testing. / 我会制作电路，测试后缝合身体。",
+      "s6": "I put needles away and ask for help with the battery. / 我收好针具并在电池操作时寻求帮助。",
+      "s7": "I made copper tracks and needed help with an LED. / 我制作了铜箔线路，在LED连接上需要帮助。",
+      "s8": "One light did not work; I adjusted its connection but did not record repeat results. / 一颗灯不亮；我调整了连接但未记录复测结果。",
+      "s9": "My design hides more of the circuit, but I have not measured the teacher model. / 我的设计隐藏了更多电路，但未测量老师原型。",
+      "r_s": "I know parallel has more than one path. / 我知道并联有多条路径。",
+      "r_t": "I followed the copper tape template. / 我按照铜箔模板制作。",
+      "r_e": "I tried to fit the battery inside. / 我尝试把电池放在内部。",
+      "r_a": "I chose a different shape. / 我选择不同形状。",
+      "r_m": "I measured some parts. / 我测量了部分元件。",
+      "r_l": "I tried again with help. / 我在帮助下再次尝试。"
+    },
+    "C": {
+      "s1": "I want my monster to look different. / 我想让怪兽外形不同。",
+      "s2": "The battery lights the LEDs. / 电池让LED发光。",
+      "s3": "Make it thin and neat. / 做得薄而整齐。",
+      "s4": "I drew one idea. / 我画了一个方案。",
+      "s5": "I will make the body and circuit. / 我会制作身体和电路。",
+      "s6": "I need reminders to put tools away. / 我需要提醒来收纳工具。",
+      "s7": "I started building. / 我开始制作。",
+      "s8": "One light did not work; I have not checked why. / 一颗灯不亮，我还未检查原因。",
+      "s9": "It looks different, but I have no comparison test. / 外形不同，但我没有对比测试。",
+      "r_s": "The lights use a battery. / 灯使用电池。",
+      "r_t": "I used tape. / 我使用胶带。",
+      "r_e": "I put parts together. / 我组合元件。",
+      "r_a": "I chose colours. / 我选择颜色。",
+      "r_m": "I used a ruler. / 我使用尺子。",
+      "r_l": "I needed help. / 我需要帮助。"
+    },
+    "D": {
+      "s1": "A monster for class. / 课堂怪兽。",
+      "s2": "I am not sure how the circuit works. / 我不确定电路如何工作。",
+      "s3": "",
+      "s4": "I have an unfinished sketch. / 我的草图未完成。",
+      "s5": "",
+      "s6": "I need support to use tools safely. / 我需要帮助以安全使用工具。",
+      "s7": "My prototype is incomplete. / 原型未完成。",
+      "s8": "",
+      "s9": "",
+      "r_s": "",
+      "r_t": "",
+      "r_e": "",
+      "r_a": "",
+      "r_m": "",
+      "r_l": ""
+    },
+    "E": {
+      "s1": "",
+      "s2": "",
+      "s3": "",
+      "s4": "",
+      "s5": "",
+      "s6": "",
+      "s7": "",
+      "s8": "",
+      "s9": "",
+      "r_s": "",
+      "r_t": "",
+      "r_e": "",
+      "r_a": "",
+      "r_m": "",
+      "r_l": ""
+    }
+  }
+},
 
     {id:"y7_p3",g:"Y7",t:"Y7 Project 3 · AI Poem Speaker – The Voice of Emotion / AI情感诗歌发声盒",
       lo:"Learning Objectives: Explain acoustic-to-electrical sound transduction; calculate dice selection probability; use color psychology to communicate emotion.",
@@ -874,7 +1041,16 @@
       }}
   ];
 
+  const EXTRA_TEMPLATE = {"lo": "Set your own learning goals, apply relevant STEAM knowledge, document your process and evaluate your evidence. / 自定学习目标，应用相关STEAM知识，记录过程并评价证据。", "vocab": ["Design brief / 设计任务书", "Success criteria / 成功标准", "Evidence / 证据", "Iteration / 迭代", "Evaluation / 评价"], "m": ["S: Relevant science / 相关科学原理", "T: Tools, technology or code / 工具、技术或编程", "E: Design and problem-solving / 设计与解决问题", "A: Creativity and experience / 创意与体验", "M: Measurement, logic or calculation / 测量、逻辑或计算", "L: Craftsmanship, safety and persistence / 工艺、安全与毅力"], "ev": "Evidence: your own sketches, circuit or code screenshots, notes, test results, photos and iterations as applicable. If a requirement does not fit, explain why and identify equivalent evidence. / 证据：根据项目提交草图、电路或代码截图、笔记、测试结果、照片和迭代。若某项不适用，请说明原因及替代证据。", "guides": {"s1": "What is the task or problem? Who benefits from it? If this is a skills investigation rather than a product, explain your learning goal. / 你的任务或问题是什么？谁会受益？如果是技能探究而非产品设计，请说明你的学习目标。", "s2": "Explain the science, mathematics or logic that helps you understand this project. Use an example from your own work. / 解释本项目涉及的科学、数学或逻辑原理，并结合自己的实例。", "s3": "Set at least three relevant, testable goals or success criteria. Explain how you will check them. / 设定至少三项可测试的目标或成功标准，并解释如何检查。", "s4": "Explore different ideas, approaches, diagrams or code solutions. Compare them and justify your choice. / 探索不同的创意、方法、图示或代码方案，比较并说明选择理由。", "s5": "Plan your materials, tools and sequence of actions. Include wiring, algorithms or diagrams where relevant. / 规划材料、工具和操作顺序；适用时加入接线图、算法或示意图。", "s6": "Describe the safety, teamwork and workspace practices you actually used. / 描述你实际采用的安全规范、团队合作及工位整理方法。", "s7": "Explain what you made, coded or investigated, what techniques you used and how you developed your skills. / 解释你制作、编程或探究的内容、使用的技术以及技能发展。", "s8": "Record a real test, problem, change and result. Compare attempts and retain unsuccessful evidence. / 记录真实的测试、问题、改进及结果，比较不同尝试并保留失败证据。", "s9": "Evaluate your work against your goals. Use evidence, feedback and a specific next step. / 根据目标评价成果，使用证据、反馈并提出具体的下一步。"}, "starters": {"s1": "My project investigates... My learning goal is... / 我的项目探究……我的学习目标是……", "s2": "The principle behind my work is... I applied it by... / 我的作品涉及的原理是……我通过……应用它。", "s3": "My three testable goals are... I will check them by... / 我的三项可测试目标是……我将通过……检查。", "s4": "I compared... and... I chose... because... / 我比较了……和……我选择……因为……", "s5": "First I will... Then... I need to test... before... / 首先我将……然后……我需要在……之前测试……", "s6": "I worked safely by... I organised... / 我通过……安全操作。我整理了……", "s7": "I created or investigated... The technique I used was... / 我制作或探究了……我使用的技术是……", "s8": "My first attempt... I changed... After testing... / 我的第一次尝试……我改进了……测试后……", "s9": "My evidence shows... I met... Next time I would... / 我的证据表明……我达到了……下次我会……"}, "ext": {"s1": "Explain how the goal responds to a need or builds a transferable skill. / 解释目标如何回应需求或发展可迁移技能。", "s2": "Use a diagram, calculation or prediction to explain the mechanism and compare it with evidence. / 用图示、计算或预测解释原理，并与证据比较。", "s3": "Justify your numerical thresholds or observable criteria and how to make testing fair. / 说明数值阈值或可观察标准的理由，以及如何保证测试公平。", "s4": "Compare alternatives against the same criteria and explain a trade-off. / 用相同标准比较备选方案，并解释取舍。", "s5": "Explain dependencies, potential failures and the logic behind your sequence. / 解释步骤之间的依赖关系、潜在故障及顺序逻辑。", "s6": "Identify a specific risk and justify your preventive measure. / 识别具体风险并说明预防措施的理由。", "s7": "Explain a technique or code modification and how it affected performance. / 解释某项技术或代码修改及其对性能的影响。", "s8": "Change one variable at a time, compare results and justify your next iteration. / 每次改变一个变量，比较结果并说明下一次迭代的理由。", "s9": "Evaluate trade-offs, limitations of evidence and a justified next investigation. / 评价取舍、证据局限及有依据的下一步探究。"}, "bands": {"A*": {"s1": "Illustrative example (Arduino LED investigation) — use your own project evidence. / 示例（Arduino LED探究）——请使用自己的项目证据。\nI investigated a timed LED output as a stepping stone to responsive devices. I wanted to predict and verify the effect of changing code independently. / 我探究定时LED输出，为响应式装置打基础，并希望独立预测和验证代码修改的效果。", "s2": "HIGH and LOW control output voltage. A suitable resistor limits LED current. With two 500 ms delays, I predicted a 1 s period, excluding small execution overhead. / HIGH和LOW控制输出电压，合适的电阻限制LED电流。两次500毫秒延时预计形成1秒周期，不计少量执行开销。", "s3": "I aimed for a 500 ms on-time and 500 ms off-time, correct LED polarity and ten consistent cycles. / 我的目标是亮500毫秒、灭500毫秒、LED极性正确且连续十次稳定闪烁。", "s4": "I compared a steady light with a timed blinking light and chose blinking to demonstrate sequence. / 我比较了常亮和定时闪烁，选择闪烁来展示顺序。", "s5": "I drew the circuit, disconnected USB to wire the LED and resistor, uploaded Blink and tested changes one at a time. / 我绘制电路图，断开USB后连接LED和电阻，上传Blink并逐项测试修改。", "s6": "I disconnected power before rewiring, checked the connections and returned shared components. / 我在重新接线前断电，检查连接，并归还共用元件。", "s7": "I built the circuit and changed both delay values in the loop. I labelled the output pin in my notes. / 我搭建电路并修改循环中的两个delay值，在笔记中标注输出引脚。", "s8": "In this illustrative test, 1000 ms on/off gave about a 2 s period; changing only the delays to 500 ms gave about 1 s. Ten cycles matched my prediction. I would use timestamped measurements for greater accuracy. / 在此示例测试中，亮灭各1000毫秒约为2秒周期；仅将延时改为500毫秒后约为1秒。十次循环符合预测。我会使用时间戳提高测量精度。", "s9": "The example meets its goals, but delay blocks other tasks and visual timing is imprecise. A non-blocking millis-based iteration and logged timestamps would test responsiveness and accuracy. / 此示例达到目标，但delay阻塞其他任务，目测计时不够准确。下一版采用非阻塞millis和时间戳，检验响应性和准确性。", "r_s": "I explained current flow through the LED and resistor and the role of HIGH and LOW. / 我解释了LED与电阻中的电流及HIGH和LOW的作用。", "r_t": "I used Arduino IDE to upload and modify C++ code. / 我使用Arduino IDE上传并修改C++代码。", "r_e": "I checked the circuit before changing the program. / 我在修改程序之前检查电路。", "r_a": "I selected a visible blink pattern for the intended demonstration. / 我选择了容易观察的闪烁模式。", "r_m": "Period = 500 + 500 = 1000 ms; frequency ≈ 1 Hz and duty cycle = 50%. I would compare measured and predicted periods. / 周期=500+500=1000毫秒，频率约1赫兹，占空比50%。我会比较测量周期和预测周期。", "r_l": "I organised wires and retested after changes. / 我整理导线并在修改后重新测试。"}, "A": {"s1": "Illustrative example (Arduino LED investigation) — use your own project evidence. / 示例（Arduino LED探究）——请使用自己的项目证据。\nI investigated how an Arduino can control an LED. My goal was to understand sequence and timing before building a more complex device. / 我探究Arduino如何控制LED，目标是在制作更复杂装置前理解顺序和时间控制。", "s2": "The output pin changes between HIGH and LOW. Current flows through the LED and a suitable resistor when the circuit is correctly connected. / 输出引脚在HIGH与LOW之间切换。正确接线时，电流经过LED和合适的电阻。", "s3": "I aimed for a 500 ms on-time and 500 ms off-time, correct LED polarity and ten consistent cycles. / 我的目标是亮500毫秒、灭500毫秒、LED极性正确且连续十次稳定闪烁。", "s4": "I compared a steady light with a timed blinking light and chose blinking to demonstrate sequence. / 我比较了常亮和定时闪烁，选择闪烁来展示顺序。", "s5": "I drew the circuit, disconnected USB to wire the LED and resistor, uploaded Blink and tested changes one at a time. / 我绘制电路图，断开USB后连接LED和电阻，上传Blink并逐项测试修改。", "s6": "I disconnected power before rewiring, checked the connections and returned shared components. / 我在重新接线前断电，检查连接，并归还共用元件。", "s7": "I built the circuit and changed both delay values in the loop. I labelled the output pin in my notes. / 我搭建电路并修改循环中的两个delay值，在笔记中标注输出引脚。", "s8": "The first blink was too slow for my goal. I changed both delays from 1000 ms to 500 ms and observed ten consistent cycles. / 第一次闪烁太慢，我把两个延时从1000毫秒改为500毫秒，并观察到十次稳定循环。", "s9": "My circuit met the timing and polarity goals. Next I would replace delay with millis to allow other tasks to run. / 我的电路达到时间与极性目标。下一步我会尝试用millis替代delay，以便同时处理其他任务。", "r_s": "I explained current flow through the LED and resistor and the role of HIGH and LOW. / 我解释了LED与电阻中的电流及HIGH和LOW的作用。", "r_t": "I used Arduino IDE to upload and modify C++ code. / 我使用Arduino IDE上传并修改C++代码。", "r_e": "I checked the circuit before changing the program. / 我在修改程序之前检查电路。", "r_a": "I selected a visible blink pattern for the intended demonstration. / 我选择了容易观察的闪烁模式。", "r_m": "500 ms on plus 500 ms off gives a period of 1 second. / 亮500毫秒加灭500毫秒，周期为1秒。", "r_l": "I organised wires and retested after changes. / 我整理导线并在修改后重新测试。"}, "B": {"s1": "Illustrative example (Arduino LED investigation) — use your own project evidence. / 示例（Arduino LED探究）——请使用自己的项目证据。\nI want to learn to blink an LED. / 我想学习让LED闪烁。", "s2": "The Arduino changes the output and the resistor limits current. / Arduino改变输出，电阻限制电流。", "s3": "I want a working blink, neat wires and a faster flash. / 我希望LED闪烁、接线整齐并提高闪烁速度。", "s4": "I tried steady light and blinking. I liked blinking more. / 我尝试常亮和闪烁，更喜欢闪烁。", "s5": "I wired the circuit then uploaded the example with help. / 我接好电路，在帮助下上传示例。", "s6": "I disconnected power when reminded. / 在提醒下我断开电源。", "s7": "I changed the delay values. / 我修改了延时值。", "s8": "The light was slow, so I reduced delay. It looked faster. / 灯闪得慢，所以我缩短延时，它看起来更快了。", "s9": "It blinked. I should time the flashes next time. / 灯闪烁了，下次应测量时间。", "r_s": "The output controls the LED. / 输出控制LED。", "r_t": "I edited code with help. / 我在帮助下修改代码。", "r_e": "I connected parts to make the circuit. / 我连接元件组成电路。", "r_a": "I chose a blinking pattern. / 我选择闪烁模式。", "r_m": "I changed a delay number. / 我修改了一个延时数值。", "r_l": "I kept trying when it failed. / 失败时我继续尝试。"}, "C": {"s1": "Illustrative example (Arduino LED investigation) — use your own project evidence. / 示例（Arduino LED探究）——请使用自己的项目证据。\nI made an LED project. / 我制作了LED项目。", "s2": "The LED lights up. / LED亮了。", "s3": "Make it work. / 让它工作。", "s4": "I used the example. / 我使用了示例。", "s5": "I followed the steps with help. / 我在帮助下按照步骤操作。", "s6": "I needed reminders. / 我需要提醒。", "s7": "I connected wires. / 我连接了导线。", "s8": "I needed help when it stopped. / 停止工作时我需要帮助。", "s9": "I want to make it better. / 我想改进它。", "r_s": "It uses electricity. / 它使用电。", "r_t": "I used Arduino. / 我使用了Arduino。", "r_e": "I put parts together. / 我组装了元件。", "r_a": "I chose an LED. / 我选择了LED。", "r_m": "There were numbers in the code. / 代码中有数字。", "r_l": "I tried again with help. / 我在帮助下再次尝试。"}, "D": {"s1": "Illustrative example (Arduino LED investigation) — use your own project evidence. / 示例（Arduino LED探究）——请使用自己的项目证据。\nI started the LED task. / 我开始了LED任务。", "s2": "It uses a light. / 它使用灯。", "s3": "Finish it. / 完成它。", "s4": "I have one idea. / 我有一个想法。", "s5": "I need a plan. / 我需要计划。", "s6": "I need safety reminders. / 我需要安全提醒。", "s7": "I began wiring. / 我开始接线。", "s8": "It did not work yet. / 它还没有工作。", "s9": "I need more testing. / 我需要更多测试。", "r_s": "LED. / LED。", "r_t": "Arduino. / Arduino。", "r_e": "Wires. / 导线。", "r_a": "Light. / 灯。", "r_m": "Timing. / 时间。", "r_l": "I need help. / 我需要帮助。"}, "E": {"s1": "", "s2": "", "s3": "", "s4": "", "s5": "", "s6": "", "s7": "", "s8": "", "s9": "", "r_s": "", "r_t": "", "r_e": "", "r_a": "", "r_m": "", "r_l": ""}}, "astar": {"s1": "Illustrative example (Arduino LED investigation) — use your own project evidence. / 示例（Arduino LED探究）——请使用自己的项目证据。\nI investigated a timed LED output as a stepping stone to responsive devices. I wanted to predict and verify the effect of changing code independently. / 我探究定时LED输出，为响应式装置打基础，并希望独立预测和验证代码修改的效果。", "s2": "HIGH and LOW control output voltage. A suitable resistor limits LED current. With two 500 ms delays, I predicted a 1 s period, excluding small execution overhead. / HIGH和LOW控制输出电压，合适的电阻限制LED电流。两次500毫秒延时预计形成1秒周期，不计少量执行开销。", "s3": "I aimed for a 500 ms on-time and 500 ms off-time, correct LED polarity and ten consistent cycles. / 我的目标是亮500毫秒、灭500毫秒、LED极性正确且连续十次稳定闪烁。", "s4": "I compared a steady light with a timed blinking light and chose blinking to demonstrate sequence. / 我比较了常亮和定时闪烁，选择闪烁来展示顺序。", "s5": "I drew the circuit, disconnected USB to wire the LED and resistor, uploaded Blink and tested changes one at a time. / 我绘制电路图，断开USB后连接LED和电阻，上传Blink并逐项测试修改。", "s6": "I disconnected power before rewiring, checked the connections and returned shared components. / 我在重新接线前断电，检查连接，并归还共用元件。", "s7": "I built the circuit and changed both delay values in the loop. I labelled the output pin in my notes. / 我搭建电路并修改循环中的两个delay值，在笔记中标注输出引脚。", "s8": "In this illustrative test, 1000 ms on/off gave about a 2 s period; changing only the delays to 500 ms gave about 1 s. Ten cycles matched my prediction. I would use timestamped measurements for greater accuracy. / 在此示例测试中，亮灭各1000毫秒约为2秒周期；仅将延时改为500毫秒后约为1秒。十次循环符合预测。我会使用时间戳提高测量精度。", "s9": "The example meets its goals, but delay blocks other tasks and visual timing is imprecise. A non-blocking millis-based iteration and logged timestamps would test responsiveness and accuracy. / 此示例达到目标，但delay阻塞其他任务，目测计时不够准确。下一版采用非阻塞millis和时间戳，检验响应性和准确性。", "r_s": "I explained current flow through the LED and resistor and the role of HIGH and LOW. / 我解释了LED与电阻中的电流及HIGH和LOW的作用。", "r_t": "I used Arduino IDE to upload and modify C++ code. / 我使用Arduino IDE上传并修改C++代码。", "r_e": "I checked the circuit before changing the program. / 我在修改程序之前检查电路。", "r_a": "I selected a visible blink pattern for the intended demonstration. / 我选择了容易观察的闪烁模式。", "r_m": "Period = 500 + 500 = 1000 ms; frequency ≈ 1 Hz and duty cycle = 50%. I would compare measured and predicted periods. / 周期=500+500=1000毫秒，频率约1赫兹，占空比50%。我会比较测量周期和预测周期。", "r_l": "I organised wires and retested after changes. / 我整理导线并在修改后重新测试。"}};
+  for(const grade of ["Y7","Y8"]){
+    const prefix=grade==="Y7"?"7.S":"8.S";
+    P.splice(P.findIndex(x=>x.id===(grade==="Y7"?"y7_p4":"y8_p2"))+1,0,{...EXTRA_TEMPLATE,id:grade.toLowerCase()+"_extra",g:grade,t:grade+" · Extra Project / 额外项目",st:["1A Safety / 安全","1B Teamwork / 合作","1C Workspace / 工位","2A Science / 科学","2B Math / 数学","2C Logic / 逻辑","3A Creativity / 创意","3B Documentation / 记录","3C Reflection / 反思","4A Craftsmanship / 工艺","4B Persistence / 毅力"].map(v=>prefix+"."+v)});
+  }
+  const OTTO_PROJECT = {"id": "y8_otto", "g": "Y8", "t": "Y8 Project 2.5 · Project OTTO: Arduino Fundamentals / OTTO计划：Arduino基础", "lo": "Learning Objectives: Apply PRIMM to Arduino C++ inputs, outputs, timing, sensors and decisions; test and explain your own modifications; prepare for Smart Home. / 学习目标：运用PRIMM学习Arduino C++输入、输出、时序、传感器和判断；测试并解释自己的修改，为智能家居做准备。", "vocab": ["PRIMM: Predict, Run, Investigate, Modify, Make / 预测、运行、探究、修改、创造", "Digital input/output / 数字输入与输出", "Variable / 变量", "Threshold / 阈值", "Conditional / 条件判断", "Debugging / 调试", "Iteration / 迭代", "Serial communication / 串口通信"], "st": ["8.S.1A Safe wiring / 安全接线", "8.S.1B Collaboration / 协作", "8.S.1C Workspace care / 工位整理", "8.S.2A Sensors & circuits / 传感器与电路", "8.S.2B Timing & thresholds / 时序与阈值", "8.S.2C C++ logic / C++逻辑", "8.S.3A User feedback / 用户反馈", "8.S.3B Evidence & iteration / 证据与迭代", "8.S.3C Reflection / 反思", "8.S.4A Craftsmanship / 工艺", "8.S.4B Debugging / 调试"], "m": ["S: Digital states, sensors and physical principles / 数字状态、传感器与物理原理", "T: Arduino Uno, Keyestudio, C++ and IDE / Arduino与编程", "E: Wiring, control and debugging / 接线、控制与调试", "A: Clear signal and user feedback / 清晰信号与用户反馈", "M: Timing, counts, thresholds and mapping / 时序、计数、阈值与映射", "L: Safe wiring, persistence and independent testing / 安全接线、毅力与独立测试"], "ev": "Mission pathway (record only missions you actually attempted): System Reboot 系统重启 (LED timing); Critical Countdown 倒计时行动 (button counts); Colour Engineering 色彩工程 (RGB); The Vault 保险柜破解 (encoder and tolerance); Dead Frequency 密电追踪 (analogue input and mapping); The Last Stand 最后的防线 (ultrasonic sensing). Assessment Parts I and II only after release; robot construction is a later project. Recommended Evidence: Actual mission names, annotated own code, PRIMM responses, wiring/flowchart, hardware or labelled simulation results, before/after debugging. XP and rank are not grades. Example WAGOLL results are illustrative, not actual measurements. / 建议证据：实际任务名、本人代码标注、PRIMM回答、接线图或流程图、实物或标注的模拟结果及调试前后证据。经验值与等级不是成绩；范例数据仅供示范。", "guides": {"s1": "What engineering problem did your chosen OTTO missions ask you to solve? Identify the intended user and explain how these skills prepare you for Smart Home. / 你选择的OTTO任务要求解决什么工程问题？说明使用者和这些技能如何为智能家居项目做准备。", "s2": "Explain a digital input or output and one sensor or control principle from a mission. Use your Predict and Investigate evidence; distinguish simulation from physical tests. / 解释数字输入或输出以及一个传感器或控制原理。引用预测和探究证据，区分模拟与实物测试。", "s3": "Set measurable success criteria for your selected missions, such as blink timing, button counts or a distance threshold; explain how you will test them. / 为所选任务制定可测量的指标，例如闪烁时序、按键计数或距离阈值，并说明测试方法。", "s4": "Compare two possible code or circuit approaches. Explain what you changed during Modify and why. Include pseudocode or a flowchart if useful. / 比较两种代码或电路方案，解释修改阶段的改动及原因，可附伪代码或流程图。", "s5": "Plan your wiring and program sequence: check equipment, disconnect power to wire, predict, upload, run, investigate, modify, make and retest. Label input/output pins using the actual mission card. / 规划接线与编程顺序：检查设备、断电接线、预测、上传、运行、探究、修改、创造和复测；根据实际任务卡标注引脚。", "s6": "Record safe handling of your Arduino Uno and Keyestudio shield, checking S/V/G and module voltage, unplugging before rewiring, and workspace care. / 记录Arduino Uno和Keyestudio扩展板的安全使用：核对S/V/G及模块电压、断电改线和整理工位。", "s7": "Name the missions you actually attempted. Describe your own code changes, wiring and Make evidence; explain key lines rather than copying the starter sketch. Mark simulation or hardware. / 列出实际尝试的任务，描述自己的代码改动、接线和创造证据，解释关键代码而非复制起始程序；标明模拟或实物。", "s8": "Record a prediction, observed result, fault or limitation, change and retest. Retain old versions and distinguish actual hardware observations from simulation or student-supplied game reports. / 记录预测、观察结果、故障或局限、改动和复测，保留旧版本并区分实物观察、模拟与学生自报游戏结果。", "s9": "Evaluate your mission evidence against your targets. What can you now explain or build independently? What remains to practise before Smart Home? Do not use XP or rank as an academic grade. / 对照目标评价任务证据：你现在能独立解释或制作什么？智能家居前还需要练习什么？经验值与等级不是学业成绩。"}, "starters": {"s1": "I chose the mission… because… It prepares me for… / 我选择……任务，因为……它为……做准备。", "s2": "I predicted… The input/output works because… / 我预测……输入/输出的原理是……", "s3": "My measurable target is… I will test it by… / 我的可测目标是……我将通过……测试。", "s4": "I compared… and… I changed… because… / 我比较了……和……我改动……因为……", "s5": "First I will… then… before testing I will… / 首先我将……接着……测试前我会……", "s6": "I checked… and disconnected power before… / 我检查了……并在……之前断电。", "s7": "In [mission], I modified… The code line… means… / 在……任务中，我修改了……代码行……的含义是……", "s8": "I predicted… observed… changed… and retested… / 我预测……观察到……改动……并复测……", "s9": "My evidence shows… My next learning target is… / 我的证据表明……下一步学习目标是……"}, "ext": {"s1": "Compare the needs of two users of a future automated device. / 比较未来自动化设备两类使用者的需求。", "s2": "Explain pulse time versus distance, or compare digital and analogue signals with evidence. / 结合证据解释脉冲时间与距离，或比较数字与模拟信号。", "s3": "Choose boundary test values and justify the tolerance. / 选择边界测试值并解释容差。", "s4": "Compare delay-based and non-blocking timing; justify a choice for responsive input. / 比较延时与非阻塞计时，并解释响应输入的选择。", "s5": "Trace a decision flowchart including an unexpected input. / 跟踪含异常输入的决策流程图。", "s6": "Explain how safe power and ground connections prevent faults. / 解释安全供电与接地如何预防故障。", "s7": "Explain how a function or variable makes your code reusable. / 解释函数或变量如何提高代码复用性。", "s8": "Run repeated boundary tests; separate wiring, logic and measurement errors. / 进行重复边界测试，区分接线、逻辑与测量错误。", "s9": "Justify a trade-off and propose an unseen Smart Home test. / 论证设计取舍并提出一个新的智能家居测试。"}, "refGuides": {"r_s": "Explain a physical or electronic principle from a mission, with evidence. / 结合证据解释任务中的物理或电子原理。", "r_t": "Explain your own Arduino C++ modifications and how you used the IDE. / 解释自己的Arduino C++修改及IDE使用。", "r_e": "Describe how wiring, code and testing solved the mission problem. / 描述接线、代码和测试如何解决任务问题。", "r_a": "Explain how signals, colour or feedback help a user understand the system. / 解释信号、颜色或反馈如何帮助使用者理解系统。", "r_m": "Show timing, counts, thresholds or mapping with units and actual observations. / 展示时序、计数、阈值或映射，注明单位与实际观察。", "r_l": "Explain safe, careful construction and how you persisted through debugging. / 解释安全细致的制作及调试中的坚持。"}, "bands": {"A*": {"s1": "I selected System Reboot and Critical Countdown to investigate reliable signals and button input before Smart Home. A user needs clear feedback even when pressing repeatedly. / 我选择系统重启和倒计时行动，探究可靠信号和按键输入，为智能家居做准备。使用者连续按键时也需要清晰反馈。", "s2": "Digital output HIGH/LOW controls the LED. A pull-up input reads HIGH when idle and LOW when pressed on the tested active-low button. I predicted a held button would repeat a level-based count; edge detection counts a transition instead. / 数字输出HIGH/LOW控制LED。所测低电平有效按键使用上拉输入，松开为HIGH、按下为LOW。我预测持续按键会使电平计数重复，边沿检测则计数状态变化。", "s3": "Targets: 500 ms on and 500 ms off; count one event per deliberate press; four presses reach the target. Test a held press and rapid repeated presses as well as ordinary presses. / 目标：亮500毫秒、灭500毫秒；每次有意按键计数一次；四次达到目标。除普通按键外，还测试长按与快速重复按键。", "s4": "I compared level-based counting with previous-state edge detection. I selected edge detection plus debounce because a held or bouncing switch may otherwise count repeatedly. Non-blocking timing is a future improvement. / 我比较了电平计数与前一状态边沿检测，选择边沿检测加消抖，因为长按或触点抖动可能导致重复计数。非阻塞计时是下一步改进。", "s5": "I drew a flowchart: read input, compare previous state, check debounce interval, update count and output, then repeat. I checked the actual pin card before uploading and tested before changing another variable. / 我绘制流程图：读输入、比较前一状态、检查消抖间隔、更新计数和输出、循环。上传前核对实际引脚卡，每次只改变一个变量并测试。", "s6": "I unplugged USB before moving wires, checked S/V/G and voltage markings, used the correct Uno port, and kept cables tidy. I shared equipment without connecting another student’s board to my session. / 移动导线前拔掉USB，核对S/V/G和电压标记，选择正确Uno端口，整理线缆；共享设备时不将同学的板连接到我的会话。", "s7": "In Reboot I changed the timing variable; in Countdown I changed the target to four and compared the current and previous button states. My annotated code explains when the count changes. I labelled simulator and physical evidence separately. / 在系统重启中修改时序变量；在倒计时中将目标改为四并比较按键当前与前一状态。代码注释解释计数何时变化，并分别标记模拟与实物证据。", "s8": "Illustrative hardware results: v1 counted 7 events from 4 presses including a held press; v2 counted 4 after edge detection and debounce. I retained both versions and repeated the held-press test. Rapid presses still need investigation because debounce can ignore genuine input. / 示例实物数据：第一版四次按键（含长按）计数7次；第二版加入边沿检测与消抖后计数4次。我保留两个版本并复测长按。快速按键仍需探究，因为消抖可能忽略真实输入。", "s9": "The example results support the count target but do not prove every press speed is reliable. I can now explain a state transition and test a boundary. For Smart Home I would test a sensor threshold on both sides and avoid blocking an urgent input. / 示例结果支持计数目标，但不能证明所有按键速度均可靠。我能解释状态转换与边界测试。智能家居中我将测试阈值两侧并避免阻塞紧急输入。", "r_s": "I linked electrical logic levels to input readings and explained mechanical switch bounce. / 我将电气逻辑电平与输入读数关联，并解释机械开关抖动。", "r_t": "I annotated setup(), loop(), digitalRead(), digitalWrite() and my modified variables; I distinguished my changes from supplied code. / 我标注setup()、loop()、digitalRead()、digitalWrite()及修改的变量，并区分自己的改动和给定代码。", "r_e": "I improved counting by combining wiring checks, state logic and a repeatable test rather than changing everything at once. / 我结合接线检查、状态逻辑和可重复测试改进计数，而非一次改变所有因素。", "r_a": "Clear LED feedback lets a user recognise a state change without reading the code; I would also consider accessible non-colour cues. / 清晰的LED反馈让使用者无需阅读代码即可识别状态变化，我也会考虑非颜色的无障碍提示。", "r_m": "500 ms + 500 ms makes a 1000 ms period, or 1 Hz. I compared expected and recorded counts and tested the boundary of four. / 亮500毫秒加灭500毫秒构成1000毫秒周期，即1赫兹。我比较预期与记录计数并测试四次的边界。", "r_l": "I preserved failed attempts, checked one cause at a time, and recorded what the retest did and did not establish. / 我保留失败尝试，逐一检查原因，记录复测能证明和不能证明的内容。"}, "A": {"s1": "I used System Reboot and Critical Countdown to learn LED control and reliable button counting for Smart Home. / 我通过系统重启和倒计时学习LED控制及可靠按键计数，为智能家居做准备。", "s2": "HIGH and LOW change the LED state. The tested pull-up button reads LOW when pressed; comparing the previous state detects a new press. / HIGH和LOW改变LED状态。所测上拉按键按下时为LOW；比较前一状态可检测新按键。", "s3": "I aim for 500 ms on and off and one count per press until four. I will test ordinary and held presses. / 目标为亮灭各500毫秒，每次按键计一次，计至四。我将测试普通按键和长按。", "s4": "I compared counting every LOW reading with counting a change from HIGH to LOW; I chose the second to avoid repeat counts. / 我比较每次LOW读数计数和HIGH到LOW变化计数，选择后者以避免重复。", "s5": "Check wiring with power off, upload, predict, run, modify one value, then retest and record the result. / 断电检查接线，上传、预测、运行、修改一个值，再复测并记录。", "s6": "I checked pin labels and voltage and unplugged USB before changing wires. I returned the equipment. / 我核对引脚和电压，改线前拔掉USB，并归还设备。", "s7": "I modified the blink delay and the count target in the starter sketch and explained the changed lines. / 我修改起始程序的闪烁延时和计数目标，并解释改动的代码行。", "s8": "Illustrative results: holding the button produced extra counts in v1. In v2 I used a state-change check; four ordinary presses gave four counts in the retest. / 示例结果：第一版长按导致额外计数。第二版检查状态变化，复测四次普通按键得到四次计数。", "s9": "My example test met the ordinary press target. I still need to test quick presses before using this logic in Smart Home. / 示例测试达到普通按键目标；在智能家居应用前仍需测试快速按键。", "r_s": "I explained digital input and output states. / 我解释了数字输入和输出状态。", "r_t": "I used Arduino IDE and explained the lines I modified. / 我使用Arduino IDE并解释修改的代码。", "r_e": "I tested the wiring and corrected the count logic. / 我测试接线并修正计数逻辑。", "r_a": "I used LED feedback to make the state clear. / 我用LED反馈清楚显示状态。", "r_m": "A 500 ms on/off cycle lasts 1000 ms; I compared expected and observed counts. / 亮灭各500毫秒的周期为1000毫秒，我比较了预期与观察计数。", "r_l": "I kept the first attempt and retested my improvement. / 我保留第一次尝试并复测改进。"}, "B": {"s1": "I worked on Reboot and Countdown to learn Arduino. / 我完成系统重启和倒计时来学习Arduino。", "s2": "HIGH turns my LED on and LOW turns it off. I need help explaining the button input. / HIGH点亮我的LED，LOW关闭。我仍需帮助解释按键输入。", "s3": "I want four presses to give four counts, but have not planned a held-press test. / 我希望按四次计四次，但尚未计划长按测试。", "s4": "I tried changing a timing variable; I have not compared another approach. / 我尝试修改时序变量，但尚未比较其他方案。", "s5": "I wired, uploaded and ran the sketch with reminders about order. / 在顺序提醒下接线、上传并运行程序。", "s6": "I unplugged the board when reminded and checked the pin labels. / 在提醒下断电并核对引脚标记。", "s7": "I changed the target to four but need to explain the counting code more clearly. / 我将目标改为四，但需更清楚解释计数代码。", "s8": "Illustrative observation: the count was too high; with guidance I changed the code, but did not record a second count. / 示例观察：计数过多；在指导下修改代码，但没有记录第二次计数。", "s9": "My LED worked, but I need more evidence that my button counts reliably. / LED能工作，但还需证据证明按键计数可靠。", "r_s": "I identified HIGH and LOW but did not explain input logic fully. / 我识别HIGH和LOW，但未完整解释输入逻辑。", "r_t": "I changed a variable with help. / 我在帮助下修改变量。", "r_e": "I connected the board and checked the output. / 我连接电路板并检查输出。", "r_a": "I chose an LED colour but did not explain why. / 我选择LED颜色，但未解释原因。", "r_m": "I changed 500 ms but did not calculate a full cycle. / 我修改500毫秒，但未计算完整周期。", "r_l": "I tried again after a reminder. / 我在提醒后再次尝试。"}, "C": {"s1": "I tried the blinking light mission. / 我尝试了闪灯任务。", "s2": "The Arduino controls the light. / Arduino控制灯。", "s3": "I want the light to blink. / 我希望灯闪烁。", "s4": "I used the example code. / 我使用示例代码。", "s5": "I connected the parts and uploaded. / 我连接元件并上传。", "s6": "I tried to follow the safety rules. / 我尝试遵守安全规则。", "s7": "I changed a number but cannot explain it yet. / 我改了一个数字，但还不能解释。", "s8": "The light did not work at first. No retest result recorded. / 灯起初不工作，未记录复测结果。", "s9": "I need to practise coding and testing. / 我需要练习编程和测试。", "r_s": "The LED lights up. / LED亮了。", "r_t": "I used Arduino IDE. / 我使用Arduino IDE。", "r_e": "I joined the parts. / 我连接了元件。", "r_a": "I chose a colour. / 我选择了颜色。", "r_m": "There was a delay number. / 有一个延时数字。", "r_l": "I needed help. / 我需要帮助。"}, "D": {"s1": "I started a mission. / 我开始一个任务。", "s2": "It uses an Arduino. / 它使用Arduino。", "s3": "Make it work. / 让它工作。", "s4": "I followed the example. / 我跟随示例。", "s5": "I started connecting parts. / 我开始连接元件。", "s6": "I need reminders to work safely. / 我需要安全操作提醒。", "s7": "I opened the code but have not explained a change. / 我打开代码，但未解释改动。", "s8": "I have not identified the fault. / 我尚未找出故障。", "s9": "I have more work to do. / 我还有工作未完成。", "r_s": "There is a light. / 有一盏灯。", "r_t": "I opened the IDE. / 我打开IDE。", "r_e": "Some parts are connected. / 部分元件已连接。", "r_a": "No design reason recorded. / 未记录设计理由。", "r_m": "No measurement recorded. / 未记录测量。", "r_l": "I need support to continue. / 我需要帮助继续。"}, "E": {"s1": "Started; purpose not recorded. / 已开始，未记录目的。", "s2": "Not explained. / 未解释。", "s3": "No target recorded. / 未记录目标。", "s4": "No alternative recorded. / 未记录替代方案。", "s5": "No plan recorded. / 未记录计划。", "s6": "No safety evidence recorded. / 未记录安全证据。", "s7": "No code or construction evidence recorded. / 未记录代码或制作证据。", "s8": "No test evidence recorded. / 未记录测试证据。", "s9": "Not evaluated. / 未评价。", "r_s": "Not recorded. / 未记录。", "r_t": "Not recorded. / 未记录。", "r_e": "Not recorded. / 未记录。", "r_a": "Not recorded. / 未记录。", "r_m": "Not recorded. / 未记录。", "r_l": "Not recorded. / 未记录。"}}, "astar": {"s1": "I selected System Reboot and Critical Countdown to investigate reliable signals and button input before Smart Home. A user needs clear feedback even when pressing repeatedly. / 我选择系统重启和倒计时行动，探究可靠信号和按键输入，为智能家居做准备。使用者连续按键时也需要清晰反馈。", "s2": "Digital output HIGH/LOW controls the LED. A pull-up input reads HIGH when idle and LOW when pressed on the tested active-low button. I predicted a held button would repeat a level-based count; edge detection counts a transition instead. / 数字输出HIGH/LOW控制LED。所测低电平有效按键使用上拉输入，松开为HIGH、按下为LOW。我预测持续按键会使电平计数重复，边沿检测则计数状态变化。", "s3": "Targets: 500 ms on and 500 ms off; count one event per deliberate press; four presses reach the target. Test a held press and rapid repeated presses as well as ordinary presses. / 目标：亮500毫秒、灭500毫秒；每次有意按键计数一次；四次达到目标。除普通按键外，还测试长按与快速重复按键。", "s4": "I compared level-based counting with previous-state edge detection. I selected edge detection plus debounce because a held or bouncing switch may otherwise count repeatedly. Non-blocking timing is a future improvement. / 我比较了电平计数与前一状态边沿检测，选择边沿检测加消抖，因为长按或触点抖动可能导致重复计数。非阻塞计时是下一步改进。", "s5": "I drew a flowchart: read input, compare previous state, check debounce interval, update count and output, then repeat. I checked the actual pin card before uploading and tested before changing another variable. / 我绘制流程图：读输入、比较前一状态、检查消抖间隔、更新计数和输出、循环。上传前核对实际引脚卡，每次只改变一个变量并测试。", "s6": "I unplugged USB before moving wires, checked S/V/G and voltage markings, used the correct Uno port, and kept cables tidy. I shared equipment without connecting another student’s board to my session. / 移动导线前拔掉USB，核对S/V/G和电压标记，选择正确Uno端口，整理线缆；共享设备时不将同学的板连接到我的会话。", "s7": "In Reboot I changed the timing variable; in Countdown I changed the target to four and compared the current and previous button states. My annotated code explains when the count changes. I labelled simulator and physical evidence separately. / 在系统重启中修改时序变量；在倒计时中将目标改为四并比较按键当前与前一状态。代码注释解释计数何时变化，并分别标记模拟与实物证据。", "s8": "Illustrative hardware results: v1 counted 7 events from 4 presses including a held press; v2 counted 4 after edge detection and debounce. I retained both versions and repeated the held-press test. Rapid presses still need investigation because debounce can ignore genuine input. / 示例实物数据：第一版四次按键（含长按）计数7次；第二版加入边沿检测与消抖后计数4次。我保留两个版本并复测长按。快速按键仍需探究，因为消抖可能忽略真实输入。", "s9": "The example results support the count target but do not prove every press speed is reliable. I can now explain a state transition and test a boundary. For Smart Home I would test a sensor threshold on both sides and avoid blocking an urgent input. / 示例结果支持计数目标，但不能证明所有按键速度均可靠。我能解释状态转换与边界测试。智能家居中我将测试阈值两侧并避免阻塞紧急输入。", "r_s": "I linked electrical logic levels to input readings and explained mechanical switch bounce. / 我将电气逻辑电平与输入读数关联，并解释机械开关抖动。", "r_t": "I annotated setup(), loop(), digitalRead(), digitalWrite() and my modified variables; I distinguished my changes from supplied code. / 我标注setup()、loop()、digitalRead()、digitalWrite()及修改的变量，并区分自己的改动和给定代码。", "r_e": "I improved counting by combining wiring checks, state logic and a repeatable test rather than changing everything at once. / 我结合接线检查、状态逻辑和可重复测试改进计数，而非一次改变所有因素。", "r_a": "Clear LED feedback lets a user recognise a state change without reading the code; I would also consider accessible non-colour cues. / 清晰的LED反馈让使用者无需阅读代码即可识别状态变化，我也会考虑非颜色的无障碍提示。", "r_m": "500 ms + 500 ms makes a 1000 ms period, or 1 Hz. I compared expected and recorded counts and tested the boundary of four. / 亮500毫秒加灭500毫秒构成1000毫秒周期，即1赫兹。我比较预期与记录计数并测试四次的边界。", "r_l": "I preserved failed attempts, checked one cause at a time, and recorded what the retest did and did not establish. / 我保留失败尝试，逐一检查原因，记录复测能证明和不能证明的内容。"}};
+  P.splice(P.findIndex(x=>x.id==="y8_p2")+1,0,OTTO_PROJECT);
+  function isExtra(id){return id==="y7_extra"||id==="y8_extra";}
   function buildBandWagoll(proj, band) {
+    if(proj.bands) return proj.bands[band] || proj.astar;
     const a = proj.astar;
     const isG8 = proj.g === "Y8";
     const shortTitle = proj.t.split("·")[1]?.split("/")[0]?.trim() || proj.t;
@@ -966,9 +1142,13 @@
     ["r_a","A · Art & User Experience / 艺术审美与用户体验 (S.3A)"],["r_m","M · Math / 数学测量与阈值 (7.S.2B / 8.S.2B)"],["r_l","Labor-Tech Craftsmanship & Persistence / 工匠精神与毅力 (S.4A/B)"]
   ];
 
-  let vault={},subs={},photos=[],stagePhotos={},snapshots=[],actCls="ALL",actKey=null,stashedWork=null;
+  let vault={},subs={},photos=[],stagePhotos={},stageAttachments={},stageCaptions={},snapshots=[],actCls="ALL",actKey=null,stashedWork=null;
   let activePinHash="",sessionUnlocked=false,pendingUnlockAction=null;
-  try{vault=JSON.parse(stg.get("ykps_student_vault")||"{}")}catch(e){}
+  let db=null, storageError=null, saveSerial=0, activeProject="", activeIdentity="";
+  let legacy={};try{legacy=JSON.parse(stg.get("ykps_student_vault")||"{}")||{}}catch(e){}
+  const dbReady=new Promise((resolve,reject)=>{const r=indexedDB.open("ykps_logbook_v2",1);r.onupgradeneeded=()=>r.result.createObjectStore("portfolios");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error("Database blocked"));});
+  function writeRecord(k,d){return new Promise((resolve,reject)=>{if(!db){reject(storageError||new Error("Storage unavailable"));return;}const t=db.transaction("portfolios","readwrite");t.objectStore("portfolios").put(d,k);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
+  try{db=await dbReady;const rows=await new Promise((resolve,reject)=>{const r=db.transaction("portfolios").objectStore("portfolios").getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});for(const d of rows){if(d.cls&&d.stu&&d.prj)vault[getPortfolioKey(d.cls,d.stu,d.prj)]=d;}for(const d of Object.values(legacy)){if(d.cls&&d.stu&&d.prj){const k=getPortfolioKey(d.cls,d.stu,d.prj);if(!vault[k]){await writeRecord(k,d);vault[k]=d;}}}}catch(e){storageError=e;for(const d of Object.values(legacy)){if(d.cls&&d.stu&&d.prj){const k=getPortfolioKey(d.cls,d.stu,d.prj);if(!vault[k])vault[k]=d;}}}
   try{subs=JSON.parse(stg.get("ykps_subs")||"{}")}catch(e){}
 
   const $=id=>document.getElementById(id);
@@ -977,10 +1157,21 @@
   P.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.t;$("sPrj").appendChild(o)});
 
   function getProfileKey(cls,stu){ return `${cls}::${(stu||"").trim().toLowerCase()}`; }
+  function getPortfolioKey(cls,stu,prj){return getProfileKey(cls,stu)+"::"+prj;}
+  function profilePin(cls,stu){const prefix=getProfileKey(cls,stu)+"::";return Object.keys(vault).filter(k=>k.startsWith(prefix)).map(k=>vault[k].pinHash).find(Boolean)||"";}
+  function extraMeta(){return {number:$("extraNumber").value.trim(),title:$("extraTitle").value.trim(),brief:$("extraBrief").value.trim()};}
+  function applyExtraMeta(d){const id=$("sPrj").value,m=d&&d.extra||{};$("extraNumber").value=m.number??"";$("extraTitle").value=m.title||"";$("extraBrief").value=m.brief||"";}
+  function extraDisplay(id,m){const grade=id==="y8_extra"?"Y8":"Y7";return grade+" · "+(m.number?"Project "+m.number+" · ":"")+(m.title||"Extra Project / 额外项目");}
+  function clearWork(){$("journalPreviewClose").click();$("ottoImportPreview").replaceChildren();applyExtraMeta();S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");photos=[];stagePhotos={};stageAttachments={};stageCaptions={};snapshots=[];renderPh();renderStagePhotos();renderSnapshots();updCnt();}
+  function isDemo(){return $("sCls").value==="WAGOLL_EXEMPLAR";}
+  function editable(){return !isDemo() && !(activePinHash&&!sessionUnlocked);}
+  function compressPhoto(f){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(r.error);r.onload=()=>{const im=new Image();im.onerror=()=>reject(new Error("Unsupported image"));im.onload=()=>{try{if(f.size<180000 && Math.max(im.width,im.height)<=1800){resolve(r.result);return;}const scale=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",0.82));}catch(e){reject(e);}};im.src=r.result;};r.readAsDataURL(f);});}
 
   function setEditorLocked(locked){
-    document.querySelectorAll("#stuView textarea, #phIn, .stage-ph-in").forEach(el=>{ el.disabled=locked; });
+    if(locked){$("ottoImportPreview").replaceChildren();$("journalPreviewClose").click();}
+    document.querySelectorAll(".extra-field, #extraNumber, #extraTitle, #stuView textarea, #phIn, .stage-ph-in, .stage-more-in, .stage-caption, .stage-attachment-delete, .insert-starter, .del-sph, .restore-snap, .del-snap, #bSnap, #bSnap2, #bSub1, #bSub2, #bTestPing, #bBackup, #bPortfolioPreview, .compare-snap, #ottoEvidenceIn, #ottoImportPreview input, #ottoImportPreview button, #phGrid button").forEach(el=>{ el.disabled=locked; });
     const bar=$("pinStatusBar"),txt=$("pinStatusTxt"),btnLock=$("bLockNow");
+    if(isDemo()){bar.classList.remove("locked");txt.textContent="Read-only exemplar / 只读范例";btnLock.classList.add("hidden");return;}
     if(locked){
       bar.classList.add("locked");
       txt.innerHTML=`🔒 <strong>Protected Profile Locked:</strong> Enter <strong>${$("sStu").value}'s</strong> Personal PIN above and click <strong>🔑 Set / Unlock</strong> to view or edit.`;
@@ -1004,6 +1195,7 @@
   }
 
   function renderMeta(){
+    const id=$("sPrj").value;$("ottoEvidencePanel").classList.toggle("hidden",id!=="y8_otto");$("ottoImportPreview").replaceChildren();$("extraDetails").classList.toggle("hidden",!isExtra(id));$("extraTitle").placeholder="Enter your own project title / 输入项目名称";
     const p=P.find(x=>x.id===$("sPrj").value)||P[0];
     $("pMeta").innerHTML=
       `<div style="font-size:12px;font-weight:700;color:var(--ykp-green-dark);margin-bottom:6px">🎯 ${p.lo}</div>`
@@ -1012,6 +1204,7 @@
       +`<div class="spills">${p.m.map(x=>`<div class="sp">${x}</div>`).join("")}</div>`
       +`<div class="evbox">📋 <strong>${p.ev}</strong></div>`;
     updateStagePrompts();
+    document.querySelectorAll(".ref-item").forEach(el=>{const guide=el.querySelector(".extra-ref-guide"); const value=p.refGuides?.[el.dataset.rid]||(isExtra(id)?extraRefGuides[el.dataset.rid]:""); guide.textContent=value||"";guide.classList.toggle("hidden",!value);});
   }
 
   const selStageFilter=$("selStageFilter");
@@ -1022,9 +1215,10 @@
       <div class="row" style="justify-content:space-between">
         <strong style="color:var(--ykp-green-dark);font-size:13px">${x[1]}</strong>
         <label class="btn btn-sm" style="cursor:pointer" title="Attach photo evidence specifically for this stage">
-          📷 Add Stage Photo
+          📷 Add / replace main photo
           <input type="file" accept="image/*" class="stage-ph-in" data-sid="${x[0]}" style="display:none" />
         </label>
+        <label class="btn btn-sm" style="cursor:pointer">+ More photos / 更多照片 <input type="file" multiple accept="image/*" class="stage-more-in" data-sid="${x[0]}" style="display:none"></label>
       </div>
       <div class="st-guide" id="gd_${x[0]}"></div>
       <div class="starter-box hidden" id="sb_${x[0]}">
@@ -1057,6 +1251,7 @@
   $("selScaffold").onchange=updateStagePrompts;
 
   document.querySelectorAll(".insert-starter").forEach(btn=>btn.onclick=function(){
+    if(!editable())return;
     const sid=this.dataset.sid;
     const p=P.find(x=>x.id===$("sPrj").value)||P[0];
     const raw=(p.starters[sid]||"").split("/")[0].trim();
@@ -1068,17 +1263,26 @@
   document.querySelectorAll(".stage-ph-in").forEach(inp=>inp.onchange=function(e){
     const sid=this.dataset.sid,f=e.target.files[0];
     if(!f)return;
-    const r=new FileReader();
-    r.onload=ev=>{stagePhotos[sid]=ev.target.result;renderStagePhotos();save();toast("✓ Stage photo attached!");};
-    r.readAsDataURL(f);e.target.value="";
+    if(!editable())return;const key=getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value);e.target.value="";
+    compressPhoto(f).then(async src=>{if(!editable()||key!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value))return;stagePhotos[sid]=src;delete stageCaptions[sid];const ok=await save();if(key!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value)||!editable())return;renderStagePhotos();if(ok)toast("✓ Stage photo saved / 照片已保存");}).catch(()=>toast("Photo could not be read / 无法读取照片"));
   });
 
+  function validPhoto(src){return typeof src==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src);}
+  document.querySelectorAll(".stage-more-in").forEach(inp=>inp.onchange=async e=>{
+    const sid=inp.dataset.sid,files=Array.from(inp.files||[]),key=getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value);inp.value="";
+    if(!editable()||!files.length)return;
+    for(const f of files){try{const src=await compressPhoto(f);if(!editable()||key!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value))return;if(!validPhoto(src))throw Error("Unsupported image");(stageAttachments[sid]??=[]).push({src,caption:""});}catch(e){toast("Photo could not be read / 无法读取照片");}}
+    if(key!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value)||!editable())return;
+    renderStagePhotos();await save();
+  });
   function renderStagePhotos(){
     S.forEach(x=>{
-      const sid=x[0],box=$("sph_"+sid);box.innerHTML="";
-      if(stagePhotos[sid]){
-        box.innerHTML=`<div style="position:relative;display:inline-block"><img src="${stagePhotos[sid]}" style="height:74px;border-radius:7px;border:1px solid var(--bd)"/><button type="button" data-sid="${sid}" class="del-sph" style="position:absolute;top:2px;right:2px;background:#231815;color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px">×</button></div><span style="font-size:11px;color:var(--ykp-green-dark);font-weight:600">✓ Stage evidence photo attached</span>`;
-        box.querySelector(".del-sph").onclick=function(){delete stagePhotos[this.dataset.sid];renderStagePhotos();save()};
+      const sid=x[0],box=$("sph_"+sid);box.replaceChildren();
+      const entries=[...(stagePhotos[sid]?[{src:stagePhotos[sid],caption:stageCaptions[sid]||"",main:true}]:[]),...(stageAttachments[sid]||[]).map((a,i)=>({...a,i}))];
+      for(const entry of entries){if(!validPhoto(entry.src))continue;const card=document.createElement("div");card.style.cssText="width:160px;border:1px solid var(--bd);border-radius:8px;padding:5px;display:grid;gap:4px";
+        const im=document.createElement("img");im.src=entry.src;im.alt="Stage evidence / 阶段证据";im.style.cssText="width:100%;height:90px;object-fit:contain;cursor:zoom-in";im.onclick=()=>imagePreview(entry.src);
+        const caption=document.createElement("input");caption.className="stage-caption";caption.placeholder="Caption / 证据说明";caption.value=entry.caption||"";caption.maxLength=500;caption.disabled=!editable();caption.oninput=()=>{if(!editable())return;if(entry.main)stageCaptions[sid]=caption.value;else stageAttachments[sid][entry.i].caption=caption.value;save();};
+        const del=document.createElement("button");del.type="button";del.className="btn btn-sm btn-d "+(entry.main?"del-sph":"stage-attachment-delete");del.dataset.sid=sid;del.textContent="Remove / 删除";del.disabled=!editable();del.onclick=()=>{if(!editable())return;if(entry.main){delete stagePhotos[sid];delete stageCaptions[sid];}else stageAttachments[sid].splice(entry.i,1);renderStagePhotos();save();};card.append(im,caption,del);box.append(card);
       }
     });
   }
@@ -1101,11 +1305,12 @@
     applyStageFilter();
   };
 
+  const extraRefGuides={r_s:"Which scientific principle did you use or investigate? Explain it with evidence. / 你应用或探究了什么科学原理？结合证据说明。",r_t:"Which tools, technology or code did you use and how did your skill develop? / 你使用了哪些工具、技术或代码？技能如何发展？",r_e:"What problem did you solve, and how did you test your solution? / 你解决了什么问题？如何测试解决方案？",r_a:"How did creativity, communication or user experience influence your work? / 创意、表达或用户体验如何影响你的作品？",r_m:"What measurements, calculations, patterns or logic did you use? / 你使用了哪些测量、计算、规律或逻辑？",r_l:"How did you demonstrate safe practice, craftsmanship and persistence? / 你如何体现安全操作、工艺品质与毅力？"};
   const selRefFilter=$("selRefFilter");
   RF.forEach(x=>{
     const opt=document.createElement("option");opt.value=x[0];opt.textContent=x[1];selRefFilter.appendChild(opt);
     const d=document.createElement("div");d.className="st ref-item";d.dataset.rid=x[0];d.style.margin=0;
-    d.innerHTML=`<label class="lbl" for="${x[0]}">${x[1]}</label><textarea id="${x[0]}"></textarea>`;
+    d.innerHTML=`<label class="lbl" for="${x[0]}">${x[1]}</label><div class="st-guide extra-ref-guide hidden">${extraRefGuides[x[0]]}</div><textarea id="${x[0]}"></textarea>`;
     $("rfBox").appendChild(d);
   });
   selRefFilter.onchange=()=>{
@@ -1116,14 +1321,17 @@
   $("bWag").onclick=()=>{
     const band=$("selBand").value;
     const p=P.find(x=>x.id===$("sPrj").value)||P[0];
-    if($("sCls").value!=="WAGOLL_EXEMPLAR"){
-      stashedWork={data:getData(),pinHash:activePinHash,unlocked:sessionUnlocked};
+    if(!isDemo()){
+      stashedWork={data:structuredClone(getData()),pinHash:activePinHash,unlocked:sessionUnlocked};
     }
+    applyExtraMeta();if(isExtra(p.id)){$("extraTitle").value="Example: Arduino LED investigation / 示例：Arduino LED探究";$("extraNumber").value="";}
     $("sCls").value="WAGOLL_EXEMPLAR";
     $("sStu").value=`Exemplar (${band})`;
     $("sPin").value="";
     $("demoBanner").style.display="flex";
-    setEditorLocked(false);
+    photos=[];stagePhotos={};stageAttachments={};stageCaptions={};snapshots=[];renderPh();renderStagePhotos();renderSnapshots();
+    ["sCls","sStu","sPin","sPrj","bSetPin","bNewStu","resumeHtmlIn"].forEach(id=>$(id).disabled=true);
+    setEditorLocked(true);
     const w=buildBandWagoll(p,band);
     S.forEach(x=>{$(x[0]).value=w[x[0]]||""});
     RF.forEach(x=>{$(x[0]).value=w[x[0]]||""});
@@ -1133,6 +1341,7 @@
 
   $("bExitDemo").onclick=()=>{
     $("demoBanner").style.display="none";
+    ["sCls","sStu","sPin","sPrj","bSetPin","bNewStu","resumeHtmlIn"].forEach(id=>$(id).disabled=false);
     if(stashedWork){
       activePinHash=stashedWork.pinHash||"";
       sessionUnlocked=stashedWork.unlocked||false;
@@ -1146,10 +1355,11 @@
   };
 
   function captureSnapshot(){
+    if(!editable())return;
     const d=getData();
     const label=`v${snapshots.length+1} · ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} (${d.prj.toUpperCase()})`;
-    snapshots.push({label,at:new Date().toLocaleString(),st:Object.assign({},d.st),rf:Object.assign({},d.rf)});
-    renderSnapshots();save();toast(`📸 Saved Iteration Snapshot ${label}`);
+    snapshots.push({label,at:new Date().toLocaleString(),st:{...d.st},rf:{...d.rf},stagePhotos:{...stagePhotos},stageAttachments:structuredClone(stageAttachments),stageCaptions:{...stageCaptions},photos:[...photos],...(d.extra?{extra:{...d.extra}}:{})});
+    renderSnapshots();save().then(ok=>{if(ok)toast(`📸 Saved Iteration Snapshot ${label}`);});
   }
   $("bSnap").onclick=$("bSnap2").onclick=captureSnapshot;
 
@@ -1164,17 +1374,18 @@
       <div class="snap-item">
         <span><strong>${sn.label}</strong> <small style="color:var(--mut)">(${sn.at})</small></span>
         <div class="row">
-          <button type="button" class="btn btn-sm restore-snap" data-idx="${idx}">Restore</button>
+          <button type="button" class="btn btn-sm compare-snap" data-idx="${idx}">Compare / 对比</button><button type="button" class="btn btn-sm restore-snap" data-idx="${idx}">Restore</button>
           <button type="button" class="btn btn-sm btn-d del-snap" data-idx="${idx}">×</button>
         </div>
       </div>
     `).join("");
+    list.querySelectorAll(".compare-snap").forEach(b=>b.onclick=()=>compareSnapshot(snapshots[b.dataset.idx]));
     list.querySelectorAll(".restore-snap").forEach(b=>b.onclick=function(){
       const sn=snapshots[this.dataset.idx];
-      if(sn){S.forEach(x=>$(x[0]).value=sn.st[x[0]]||"");RF.forEach(x=>$(x[0]).value=sn.rf[x[0]]||"");save();toast(`Restored ${sn.label}`);}
+      if(sn&&editable()){const d=getData();snapshots.push({label:`v${snapshots.length+1} · before restore`,at:new Date().toLocaleString(),st:{...d.st},rf:{...d.rf},stagePhotos:{...stagePhotos},stageAttachments:structuredClone(stageAttachments),stageCaptions:{...stageCaptions},photos:[...photos],...(d.extra?{extra:{...d.extra}}:{})});S.forEach(x=>$(x[0]).value=sn.st[x[0]]||"");RF.forEach(x=>$(x[0]).value=sn.rf[x[0]]||"");if(isExtra($("sPrj").value)&&sn.extra)applyExtraMeta({extra:sn.extra});if(sn.stagePhotos){stagePhotos={...sn.stagePhotos};stageAttachments=structuredClone(sn.stageAttachments||{});stageCaptions={...(sn.stageCaptions||{})};}if(sn.photos)photos=[...sn.photos];renderStagePhotos();renderPh();renderSnapshots();save().then(ok=>{if(ok)toast(sn.stagePhotos?`Restored ${sn.label}`:`Restored text only: legacy snapshot had no photos`);});}
     });
     list.querySelectorAll(".del-snap").forEach(b=>b.onclick=function(){
-      snapshots.splice(this.dataset.idx,1);renderSnapshots();save();
+      if(!editable()||!confirm("Delete this snapshot? / 删除此版本？"))return;snapshots.splice(this.dataset.idx,1);renderSnapshots();save();
     });
   }
 
@@ -1277,69 +1488,59 @@
     const st={},rf={};
     S.forEach(x=>st[x[0]]=$(x[0]).value);
     RF.forEach(x=>rf[x[0]]=$(x[0]).value);
-    return{cls:$("sCls").value,stu:$("sStu").value.trim(),prj:$("sPrj").value,prjT:$("sPrj").options[$("sPrj").selectedIndex]?.text||"",st,rf,photos,stagePhotos,snapshots,pinHash:activePinHash,at:new Date().toLocaleString()};
+    const prj=$("sPrj").value,extra=isExtra(prj)?extraMeta():null;
+    return{cls:$("sCls").value,stu:$("sStu").value.trim(),prj,prjT:extra?extraDisplay(prj,extra):($("sPrj").options[$("sPrj").selectedIndex]?.text||""),...(extra?{extra}:{}),st,rf,photos,stagePhotos,stageAttachments,stageCaptions,snapshots,pinHash:activePinHash,at:new Date().toLocaleString()};
   }
 
   function setData(d){
+    $("journalPreviewClose").click();$("ottoImportPreview").replaceChildren();
     if(!d)return;
     if(d.cls)$("sCls").value=d.cls;
     if(typeof d.stu==="string")$("sStu").value=d.stu;
     if(d.prj){$("sPrj").value=d.prj;renderMeta()}
-    if(d.st)S.forEach(x=>$(x[0]).value=d.st[x[0]]||"");
-    if(d.rf)RF.forEach(x=>$(x[0]).value=d.rf[x[0]]||"");
+    applyExtraMeta(d);
+    S.forEach(x=>$(x[0]).value=(d.st||{})[x[0]]||"");
+    RF.forEach(x=>$(x[0]).value=(d.rf||{})[x[0]]||"");
     photos=Array.isArray(d.photos)?d.photos:[];
     stagePhotos=d.stagePhotos&&typeof d.stagePhotos==="object"?d.stagePhotos:{};
+    stageAttachments=d.stageAttachments&&typeof d.stageAttachments==="object"?d.stageAttachments:{};stageCaptions=d.stageCaptions&&typeof d.stageCaptions==="object"?d.stageCaptions:{};
     snapshots=Array.isArray(d.snapshots)?d.snapshots:[];
-    activePinHash=d.pinHash||"";
+    activePinHash=d.pinHash||profilePin(d.cls,d.stu);activeProject=$("sPrj").value;activeIdentity=getProfileKey($("sCls").value,$("sStu").value);
     renderPh();renderStagePhotos();renderSnapshots();updCnt();refreshLocalDatalist();
   }
 
   function startBlankSession(){
+    $("ottoImportPreview").replaceChildren();
     $("demoBanner").style.display="none";
-    $("sStu").value="";$("sPin").value="";
-    activePinHash="";sessionUnlocked=false;
+    $("sStu").value="";$("sPin").value="";applyExtraMeta();
+    activePinHash="";sessionUnlocked=false;activeIdentity="";activeProject=$("sPrj").value;
     S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
-    photos=[];stagePhotos={};snapshots=[];
+    photos=[];stagePhotos={};stageAttachments={};stageCaptions={};snapshots=[];
     renderPh();renderStagePhotos();renderSnapshots();updCnt();
     setEditorLocked(false);
     $("subBanner").style.display="none";
   }
 
-  function save(){
-    updCnt();
-    const cls=$("sCls").value,stu=$("sStu").value.trim();
-    if(cls==="WAGOLL_EXEMPLAR" || !stu)return;
-    const k=getProfileKey(cls,stu);
-    if(vault[k] && vault[k].pinHash && !sessionUnlocked)return;
-    const payload=getData();
-    vault[k]=payload;
-    stg.set("ykps_student_vault",JSON.stringify(vault));
-    stg.set("ykps_active_key",k);
-    $("saveStatus").textContent=`Saved (${stu}) · `+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  async function save(){
+    updCnt();const cls=$("sCls").value,stu=$("sStu").value.trim(),prj=$("sPrj").value;
+    if(!editable()||!stu)return false;
+    const k=getPortfolioKey(cls,stu,prj),pin=profilePin(cls,stu);
+    if(pin && (!sessionUnlocked||activePinHash!==pin))return false;
+    const payload=structuredClone(getData()),seq=++saveSerial;vault[k]=payload;
+    activeIdentity=getProfileKey(cls,stu);activeProject=prj;
+    $("saveStatus").textContent="Saving… / 正在保存";
+    try{await writeRecord(k,payload);if(seq===saveSerial){stg.set("ykps_active_key_v2",k);$("saveStatus").textContent=`Saved (${stu}) · `+new Date().toLocaleTimeString();}return true;}
+    catch(e){$("saveStatus").textContent="SAVE FAILED – download backup / 保存失败，请下载备份";toast("Save failed. Download an HTML backup now. / 保存失败，请下载HTML备份。");return false;}
   }
-  document.querySelectorAll("textarea").forEach(e=>{e.oninput=save});
-
+  document.querySelectorAll("textarea, #extraNumber, #extraTitle").forEach(e=>{e.oninput=save});
   function checkProfileProtection(){
-    const cls=$("sCls").value,stu=$("sStu").value.trim();
-    if(!stu || cls==="WAGOLL_EXEMPLAR")return;
-    const k=getProfileKey(cls,stu);
-    const existing=vault[k];
-    if(existing && existing.pinHash){
-      activePinHash=existing.pinHash;
-      sessionUnlocked=false;
-      S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
-      photos=[];stagePhotos={};snapshots=[];
-      renderPh();renderStagePhotos();renderSnapshots();updCnt();
-      setEditorLocked(true);
-    }else if(existing && !existing.pinHash){
-      activePinHash="";sessionUnlocked=true;
-      setData(existing);setEditorLocked(false);
-    }else{
-      activePinHash="";sessionUnlocked=false;
-      setEditorLocked(false);
-    }
+    const cls=$("sCls").value,stu=$("sStu").value.trim(),prj=$("sPrj").value;
+    if(isDemo())return;
+    const identity=getProfileKey(cls,stu);if(identity===activeIdentity&&prj===activeProject)return;
+    const existing=vault[getPortfolioKey(cls,stu,prj)];activeIdentity=identity;activeProject=prj;
+    activePinHash=profilePin(cls,stu);sessionUnlocked=!activePinHash;
+    if(existing&&!activePinHash){setData(existing);setEditorLocked(false);}else{clearWork();setEditorLocked(!!activePinHash);}
   }
-
   $("sStu").onchange=checkProfileProtection;
   $("sCls").onchange=()=>{
     const c=$("sCls").value;
@@ -1349,41 +1550,27 @@
     refreshLocalDatalist();
     checkProfileProtection();
   };
-  $("sPrj").onchange=()=>{renderMeta();save()};
+  $("sPrj").onchange=()=>{const cls=$("sCls").value,stu=$("sStu").value.trim(),prj=$("sPrj").value;renderMeta();if(getProfileKey(cls,stu)!==activeIdentity){checkProfileProtection();return;}const existing=vault[getPortfolioKey(cls,stu,prj)];activeProject=prj;activeIdentity=getProfileKey(cls,stu);if(existing&&editable()){setData(existing);}else{clearWork();}setEditorLocked(!editable());if(editable()&&stu)save();};
 
   $("bSetPin").onclick=async()=>{
     const cls=$("sCls").value,stu=$("sStu").value.trim(),pin=$("sPin").value.trim();
     if(!stu){toast("Enter your First Name + Last Initial first!");$("sStu").focus();return;}
     if(pin.length<4){toast("Personal PIN must be at least 4 characters.");$("sPin").focus();return;}
     const h=await sha256(pin);
-    const k=getProfileKey(cls,stu);
-    const existing=vault[k];
-
-    if(existing && existing.pinHash){
-      if(existing.pinHash===h){
-        sessionUnlocked=true;
-        setData(existing);
-        setEditorLocked(false);
-        $("sPin").value="";
-        toast(`🔓 Unlocked ${stu}'s portfolio!`);
-      }else{
-        toast("❌ Incorrect PIN for "+stu);
-      }
-    }else{
-      activePinHash=h;
-      sessionUnlocked=true;
-      $("sPin").value="";
-      setEditorLocked(false);
-      save();
-      toast(`🛡️ Personal PIN set for ${stu}! Your work is now protected.`);
-    }
+    if(cls!==$("sCls").value||stu!==$("sStu").value.trim()||isDemo())return;
+    const k=getPortfolioKey(cls,stu,$("sPrj").value),existing=vault[k],known=profilePin(cls,stu);
+    if(known && known!==h){toast("❌ Incorrect PIN for "+stu);return;}
+    if(existing)setData(existing);
+    activePinHash=h;sessionUnlocked=true;activeIdentity=getProfileKey(cls,stu);activeProject=$("sPrj").value;
+    $("sPin").value="";setEditorLocked(false);
+    await save();toast(known?`🔓 Unlocked ${stu}'s portfolio!`:`🛡️ Personal PIN set for ${stu}!`);
   };
   $("sPin").onkeydown=e=>{if(e.key==="Enter")$("bSetPin").click()};
 
   $("bLockNow").onclick=()=>{
-    sessionUnlocked=false;
+    sessionUnlocked=false;applyExtraMeta();
     S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
-    photos=[];stagePhotos={};snapshots=[];
+    photos=[];stagePhotos={};stageAttachments={};stageCaptions={};snapshots=[];
     renderPh();renderStagePhotos();renderSnapshots();updCnt();
     setEditorLocked(true);
     toast("🔒 Screen locked! Another student cannot view or overwrite your work.");
@@ -1407,23 +1594,58 @@
     if(this.dataset.lang!=="both")document.body.classList.add("lang-"+this.dataset.lang);
   });
 
-  $("phIn").onchange=e=>Array.from(e.target.files||[]).forEach(f=>{
-    const r=new FileReader();r.onload=ev=>{photos.push(ev.target.result);renderPh();save()};r.readAsDataURL(f);
-  });
+  $("phIn").onchange=async e=>{if(!editable())return;const files=Array.from(e.target.files||[]),key=getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value);e.target.value="";for(const f of files){try{const src=await compressPhoto(f);if(!editable()||key!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value))return;photos.push(src);renderPh();await save();}catch(err){toast("Photo could not be saved / 照片保存失败");}}};
   function renderPh(){
     $("phGrid").innerHTML="";
     photos.forEach((src,i)=>{
       const d=document.createElement("div");d.style.cssText="position:relative;width:90px;height:90px;border-radius:8px;overflow:hidden;border:1px solid var(--bd)";
       d.innerHTML=`<img src="${src}" style="width:100%;height:100%;object-fit:cover"/><button type="button" style="position:absolute;top:2px;right:2px;background:#231815;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer">×</button>`;
-      d.querySelector("button").onclick=()=>{photos.splice(i,1);renderPh();save()};
+      d.querySelector("img").style.cursor="zoom-in";d.querySelector("img").onclick=()=>imagePreview(src);
+      d.querySelector("button").onclick=()=>{if(!editable())return;photos.splice(i,1);renderPh();save()};
       $("phGrid").appendChild(d);
     });
   }
 
+  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function openJournalPreview(title){$("journalPreviewTitle").textContent=title;$("journalPreviewBody").replaceChildren();$("journalPreviewMod").classList.add("open");return $("journalPreviewBody");}
+  $("journalPreviewClose").onclick=()=>{$("journalPreviewMod").classList.remove("open");$("journalPreviewBody").replaceChildren();};
+  function imagePreview(src){if(typeof src!=="string"||!/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src))return;const host=openJournalPreview("Photo evidence / 照片证据");const im=document.createElement("img");im.src=src;im.style.cssText="max-width:100%;height:auto;display:block;margin:auto";host.append(im);}
+  function compareSnapshot(sn){if(!editable())return;const d=getData(),host=openJournalPreview("Compare iteration with current / 对比历史与当前版本");const grid=document.createElement("div");grid.className="g2";for(const [label,record] of [[sn.label,sn],["Current / 当前",d]]){const col=document.createElement("div");const h=document.createElement("h3");h.textContent=label;col.append(h);for(const x of [...S,...RF]){const title=document.createElement("strong");title.textContent=x[1];const text=document.createElement("p");text.style.whiteSpace="pre-wrap";text.textContent=(record.st||{})[x[0]]||(record.rf||{})[x[0]]||"—";col.append(title,text);const evidence=[...(record.stagePhotos?.[x[0]]?[{src:record.stagePhotos[x[0]],caption:record.stageCaptions?.[x[0]]}]:[]),...(record.stageAttachments?.[x[0]]||[])];for(const item of evidence){if(!validPhoto(item.src))continue;const im=document.createElement("img");im.src=item.src;im.style.maxWidth="100%";const cap=document.createElement("p");cap.textContent=item.caption||"";col.append(im,cap);}}grid.append(col);}host.append(grid);}
+  function stagePhotoHtml(d,id){const list=[...(d.stagePhotos?.[id]?[{src:d.stagePhotos[id],caption:d.stageCaptions?.[id]||""}]:[]),...(Array.isArray(d.stageAttachments?.[id])?d.stageAttachments[id]:[])];return list.filter(x=>x&&validPhoto(x.src)).map(x=>`<figure style="margin:8px 0"><img src="${esc(x.src)}" style="max-width:220px;border:1px solid #e2dfd7"/><figcaption>${esc(x.caption||"")}</figcaption></figure>`).join("");}
   function mkHtml(d){
-    const safeState=JSON.stringify(d).replace(/<\/script>/gi,"<\\/script>");
-    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${d.cls}_${d.stu||"Student"}</title></head><body style="font-family:sans-serif;max-width:850px;margin:20px auto;padding:14px;color:#231815"><h2 style="color:#004405;border-bottom:3px solid #62A60A;padding-bottom:6px">${d.stu||"Student"} (${d.cls}) · ${d.prjT}</h2><p>Saved / Updated: ${d.at} ${d.pinHash?"· 🛡️ PIN-Protected":""}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;border-color:#e2dfd7">${S.map(x=>`<tr><th style="background:#f2f8ea;color:#004405;text-align:left;width:32%">${x[1]}</th><td>${(d.st[x[0]]||"—").replace(/\n/g,"<br>")}${d.stagePhotos&&d.stagePhotos[x[0]]?`<br><img src="${d.stagePhotos[x[0]]}" style="max-width:220px;margin-top:6px;border:1px solid #e2dfd7"/>`:""}</td></tr>`).join("")}${RF.map(x=>`<tr><th style="background:#fef8e6;color:#231815;text-align:left;width:32%">${x[1]}</th><td>${(d.rf[x[0]]||"—").replace(/\n/g,"<br>")}</td></tr>`).join("")}</table>${(d.snapshots&&d.snapshots.length)?`<h3>Iteration History (${d.snapshots.length})</h3><ul>${d.snapshots.map(sn=>`<li><strong>${sn.label}</strong> (${sn.at})</li>`).join("")}</ul>`:""}${(d.photos||[]).map(u=>`<img src="${u}" style="max-width:260px;margin:6px;border:1px solid #e2dfd7"/>`).join("")}<script id="ykps-portfolio-data" type="application/json">${safeState}<\/script></body></html>`;
+    const safeState=JSON.stringify(d).replace(/</g,"\\u003c");
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(d.cls)}_${esc(d.stu||"Student")}</title></head><body style="font-family:sans-serif;max-width:850px;margin:20px auto;padding:14px;color:#231815"><h2 style="color:#004405;border-bottom:3px solid #62A60A;padding-bottom:6px">${esc(d.stu||"Student")} (${esc(d.cls)}) · ${esc(d.prjT)}</h2>${d.extra&&d.extra.brief?`<p><strong>Project brief / 项目简介:</strong> ${esc(d.extra.brief).replace(/\n/g,"<br>")}</p>`:""}<p>Saved / Updated: ${esc(d.at)} ${d.pinHash?"· 🛡️ PIN-Protected":""}</p><table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;border-color:#e2dfd7">${S.map(x=>`<tr><th style="background:#f2f8ea;color:#004405;text-align:left;width:32%">${x[1]}</th><td>${esc(d.st[x[0]]||"—").replace(/\n/g,"<br>")}${stagePhotoHtml(d,x[0])}</td></tr>`).join("")}${RF.map(x=>`<tr><th style="background:#fef8e6;color:#231815;text-align:left;width:32%">${x[1]}</th><td>${esc(d.rf[x[0]]||"—").replace(/\n/g,"<br>")}</td></tr>`).join("")}</table>${(d.snapshots&&d.snapshots.length)?`<h3>Iteration History (${d.snapshots.length})</h3><ul>${d.snapshots.map(sn=>`<li><strong>${esc(sn.label)}</strong> (${esc(sn.at)})</li>`).join("")}</ul>`:""}${(d.photos||[]).map(u=>`<img src="${u}" style="max-width:260px;margin:6px;border:1px solid #e2dfd7"/>`).join("")}<script id="ykps-portfolio-data" type="application/json">${safeState}<\/script></body></html>`;
   }
+
+  // Local, student-selected append only. JSON files are untrusted student-supplied evidence.
+  function validateOttoPacket(p){
+    const targets={"Readiness / 准备":"s6","Predict / 预测":"s2","Run / 运行":"s8","Investigate / 探究":"s2","Modify / 修改":"s4","Make / 创造":"s7","Debrief / 总结":"s9","Extension / 拓展":"s7"};
+    const titles=["System Reboot / 系统重启","Critical Countdown / 紧急倒计时","Colour Engineering / 色彩工程","The Vault / 秘密保险库","Dead Frequency / 消失的频率","The Last Stand / 最后的防线"];
+    if(!p||p.format!=="otto-journal-v1"||typeof p.practice!=="boolean"||!Array.isArray(p.entries)||p.entries.length>48)throw Error("Unsupported evidence file / 证据格式不受支持");
+    return {practice:p.practice,entries:p.entries.map(e=>{
+      if(!e||!Number.isInteger(e.mission)||e.mission<1||e.mission>6||!Object.hasOwn(targets,e.stage)||e.target!==targets[e.stage]||typeof e.answer!=="string"||e.answer.length>12000||typeof e.prompt!=="string"||e.prompt.length>3000||typeof e.date!=="string"||e.date.length>40||typeof e.mode!=="string"||e.mode.length>80||!["selected option","student text"].includes(e.kind))throw Error("Invalid evidence entry / 无效证据");
+      return {mission:e.mission,title:titles[e.mission-1],stage:e.stage,target:e.target,kind:e.kind,prompt:e.prompt,answer:e.answer,mode:e.mode,date:e.date};
+    })};
+  }
+  function canImportOtto(){return $("sPrj").value==="y8_otto"&&editable()&&sessionUnlocked&&!!activePinHash&&!!$("sStu").value.trim();}
+  $("ottoEvidenceIn").onchange=async e=>{
+    const f=e.target.files[0];e.target.value="";const host=$("ottoImportPreview");host.replaceChildren();if(!f)return;
+    if(!canImportOtto()){toast("Unlock your own OTTO portfolio first / 请先解锁个人 OTTO 日志");return;}
+    const key=getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value);
+    try{
+      if(f.size>4000000)throw Error("Evidence file too large / 文件过大");
+      const packet=validateOttoPacket(JSON.parse(await f.text()));
+      if(!canImportOtto()||key!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value))return;
+      if(packet.practice&&$("sCls").value!=="TRIAL_TEST")throw Error("Practice export is for the trial class only / 测试证据仅用于测试班");
+      const notice=document.createElement("p");notice.textContent=(packet.practice?"TEST / 测试 · ":"")+"Student-supplied evidence (not verified hardware proof or a grade). Confirm it is your own work. / 学生提交证据，非实物验证或成绩。请确认是本人作品。";host.append(notice);
+      const selected=[];
+      for(const entry of packet.entries){const label=document.createElement("label");label.style.cssText="display:block;border:1px solid var(--bd);padding:8px;margin:6px 0;border-radius:8px";const check=document.createElement("input");check.type="checkbox";check.style.width="auto";const title=document.createElement("strong");title.textContent=` ${entry.title} · ${entry.stage} → ${entry.target.toUpperCase()}`;const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto";pre.textContent=entry.answer;const question=document.createElement("p");question.textContent=entry.prompt;label.append(check,title,question,pre);host.append(label);selected.push({check,entry});}
+      const all=document.createElement("button");all.type="button";all.className="btn";all.textContent="Select all / 全选";all.onclick=()=>selected.forEach(x=>x.check.checked=true);
+      const go=document.createElement("button");go.type="button";go.id="ottoAppend";go.className="btn btn-p";go.textContent="Append selected evidence / 追加所选证据";
+      go.onclick=async()=>{if(!canImportOtto()||key!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value))return;let count=0;for(const {check,entry:x} of selected){if(!check.checked)continue;const target=$(x.target);const block=`[OTTO · ${packet.practice?"TEST · ":""}${x.title} | ${x.stage} | ${x.kind} | ${x.mode} | ${x.date||"Date not recorded"}]\n${x.prompt?"Prompt / 任务提示: "+x.prompt+"\n":""}${x.answer}`;if(target.value.includes(block))continue;target.value+=(target.value?"\n\n":"")+block;count++;}host.replaceChildren();if(count){const ok=await save();if(ok)toast(`Appended ${count} evidence entries / 已追加 ${count} 项证据`);}else toast("No new entries selected / 未选择新证据");};
+      if(selected.length)host.append(all,go);else host.append("No entries / 无证据");
+    }catch(err){toast(err.message||"Invalid evidence file");}
+  };
 
   function parseHtmlPortfolio(htmlText){
     const m=String(htmlText).match(/<script id="ykps-portfolio-data" type="application\/json">([\s\S]*?)<\/script>/i);
@@ -1437,6 +1659,7 @@
       try{
         const parsed=parseHtmlPortfolio(ev.target.result);
         if(!parsed){toast("Could not read portfolio data from that file.");return;}
+        if(!parsed.pinHash && profilePin(parsed.cls,parsed.stu)){toast("This profile is PIN protected; use a matching protected backup.");return;}
         if(parsed.pinHash){
           pendingUnlockAction=parsed;
           $("stuPinTitle").textContent=`🔒 Unlock ${parsed.stu}'s Portfolio File`;
@@ -1460,7 +1683,7 @@
   $("stuPinConfirm").onclick=async()=>{
     if(!pendingUnlockAction)return;
     const h=await sha256($("stuPinPromptIn").value.trim());
-    if(h===pendingUnlockAction.pinHash){
+    if(h===pendingUnlockAction.pinHash && (!profilePin(pendingUnlockAction.cls,pendingUnlockAction.stu)||profilePin(pendingUnlockAction.cls,pendingUnlockAction.stu)===h)){
       const d=pendingUnlockAction;
       pendingUnlockAction=null;
       $("stuPinMod").classList.remove("open");
@@ -1478,8 +1701,33 @@
 
   function dl(fn,txt,tp){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tp}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}
   function getOneDriveLink(){return (stg.get("ykps_od_req_link") || DEFAULT_ONEDRIVE_REQUEST_URL || "").trim();}
+  // Open synchronously from the user's click, before the synthetic download click.
+  // noopener can return null even when the tab opens, so always offer an explicit fallback.
+  function requestOneDriveTab(url){try{window.open(url,"_blank","noopener,noreferrer");}catch(e){console.warn("OneDrive automatic tab unavailable; use the manual link.");}}
+  function oneDriveFallback(url){return `<a id="oneDriveUploadFallback" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ykp-green-dark);font-weight:800">Open OneDrive Upload / 打开网盘上传页面</a>`;}
+
+  // Day-1 Student Connection Test Button (Sends a tiny ConnectionCheck file to verify OneDrive upload works)
+  $("bTestPing").onclick=()=>{
+    const cls=$("sCls").value,stu=$("sStu").value.trim();
+    if(cls==="WAGOLL_EXEMPLAR"){toast("Switch out of WAGOLL Demo mode first!");return;}
+    if(!stu){toast("Enter your First Name + Last Initial first!");$("sStu").focus();return;}
+    const safeStu=stu.replace(/[^a-zA-Z0-9_-]/g,"_");
+    const dateTag=new Date().toISOString().slice(0,10);
+    const fileName=`${cls}_${safeStu}_${dateTag}_ConnectionCheck.html`;
+    const pingData={cls,stu,prj:"connection_check",prjT:"Day-1 OneDrive Connection Check",isConnectionTest:true,st:{},rf:{},photos:[],stagePhotos:{},snapshots:[],pinHash:activePinHash,at:new Date().toLocaleString()};
+    // A download is not a verified submission; teacher import confirms receipt.
+    const odUrl=getOneDriveLink();
+    const html=mkHtml(pingData);
+    requestOneDriveTab(odUrl);
+    dl(fileName, html, "text/html");
+    const bn=$("subBanner");
+    bn.style.display="block";
+    bn.innerHTML=`🧪 <strong>Test Check Downloaded: <code>${esc(fileName)}</code></strong><br>👉 Upload this file in the OneDrive tab so your teacher can verify receipt. If no tab opens: ${oneDriveFallback(odUrl)}. / 上传测试文件后由老师确认接收。`;
+    toast("🧪 Test check downloaded! Drop it into the OneDrive upload tab.");
+  };
 
   function doSub(){
+    if(!editable())return;
     const d=getData();
     if(d.cls==="WAGOLL_EXEMPLAR"){toast("Switch out of WAGOLL Demo mode before submitting!");return;}
     if(!d.stu){toast("Please enter your First Name + Last Initial first!");$("sStu").focus();return;}
@@ -1487,23 +1735,24 @@
     if(!activePinHash){toast("⚠️ Tip: Set a 4+ character Personal PIN in Box 3 so classmates can't overwrite your work!");}
 
     const safeStu=d.stu.replace(/[^a-zA-Z0-9_-]/g,"_");
-    const safePrj=d.prj.replace(/[^a-zA-Z0-9_-]/g,"_");
+    const safePrj=d.prj.replace(/[^a-zA-Z0-9_-]/g,"_")+(d.extra&&d.extra.number?"_"+d.extra.number.replace(/[^a-zA-Z0-9_.-]/g,"_"):"");
     const dateTag=new Date().toISOString().slice(0,10);
     const fileName=`${d.cls}_${safeStu}_${safePrj}_${dateTag}_Portfolio.html`;
 
-    subs[d.cls+"::"+d.stu]=d;
-    stg.set("ykps_subs",JSON.stringify(subs));
+    // A download is not a verified submission; teacher import confirms receipt.
 
-    dl(fileName, mkHtml(d), "text/html");
-
+    const html=mkHtml(d);
     const odUrl=getOneDriveLink();
+    requestOneDriveTab(odUrl);
+    dl(fileName, html, "text/html");
     const bn=$("subBanner");
     bn.style.display="block";
-    window.open(odUrl, "_blank", "noopener");
-    bn.innerHTML=`✓ <strong>Step 1 Complete — Downloaded <code>${fileName}</code>!</strong><br>👉 <strong>Step 2 (Required):</strong> Drag &amp; drop <code>${fileName}</code> into the YK Pao OneDrive upload tab that just opened (or <a href="${odUrl}" target="_blank" style="color:var(--ykp-green-dark);font-weight:800">click here to open OneDrive Upload</a>).`;
-    toast("✓ Downloaded! Now drop the file into the OneDrive tab.");
+    bn.innerHTML=`✓ <strong>Step 1 — Portfolio download started / 已开始下载：<code>${esc(fileName)}</code></strong><br>👉 <strong>Step 2 (Required) / 必须完成：</strong> Upload the downloaded file in OneDrive. If no tab opens, click ${oneDriveFallback(odUrl)}.<br>下载完成后，将文件上传至网盘。若未打开新标签页，请点击上方链接。<br>Download alone is not submission. / 仅下载不代表已提交。`;
+    toast("Portfolio download started; upload to OneDrive to submit. / 下载后请上传网盘。");
   }
+  $("bPortfolioPreview").onclick=()=>{if(!editable()||!$("sStu").value.trim())return;const host=openJournalPreview("Portfolio preview / 作品集预览");const frame=document.createElement("iframe");frame.setAttribute("sandbox","");frame.style.cssText="width:100%;height:65vh;border:1px solid var(--bd)";frame.srcdoc=mkHtml(getData());host.append(frame);};
   $("bSub1").onclick=$("bSub2").onclick=doSub;
+  $("bBackup").onclick=()=>{if(!editable()||!$("sStu").value.trim())return;const d=getData();dl(`${d.cls}_${d.stu.replace(/[^a-zA-Z0-9_-]/g,"_")}_${d.prj}_Backup.html`,mkHtml(d),"text/html");toast("Backup downloaded / 备份已下载");};
 
   // Teacher Portal Authentication
   $("mStu").onclick=()=>{$("stuView").classList.remove("hidden");$("tchView").classList.add("hidden");$("mStu").classList.add("active");$("mTch").classList.remove("active")};
@@ -1513,14 +1762,14 @@
   $("bResetDefaultPw").onclick=()=>{
     stg.del("ykps_teacher_hash");
     $("pwErr").style.display="none";
-    toast("✓ Teacher passcode reset to default (Graham1987)");
+    toast("✓ Teacher passcode reset to default");
   };
 
   async function unlock(){
     const rawPw=$("pwIn").value.trim();
     const enteredHash=await sha256(rawPw);
     const storedHash=stg.get("ykps_teacher_hash") || DEFAULT_TEACHER_HASH;
-    if(enteredHash===storedHash || (!stg.get("ykps_teacher_hash") && rawPw==="Graham1987")){
+    if(enteredHash===storedHash){
       $("pwMod").classList.remove("open");$("stuView").classList.add("hidden");$("tchView").classList.remove("hidden");
       $("mTch").classList.add("active");$("mStu").classList.remove("active");renderTch();
     }else{
@@ -1555,59 +1804,90 @@
     toast(`✓ Saved private local roster for ${cls} (${localR[cls].length} names)`);
   };
 
-  $("tchLoadHtmlIn").onchange=function(e){
-    const files=Array.from(e.target.files||[]);let loaded=0;
-    files.forEach(f=>{
+  function ingestHtmlFiles(fileList){
+    const htmlFiles=Array.from(fileList||[]).filter(f=>/\.html?$/i.test(f.name));
+    if(!htmlFiles.length){toast("No .html portfolio files found in that selection.");return;}
+    let loaded=0;
+    htmlFiles.forEach(f=>{
       const r=new FileReader();
       r.onload=ev=>{
         try{
           const parsed=parseHtmlPortfolio(ev.target.result);
           if(parsed&&parsed.cls){
-            subs[parsed.cls+"::"+(parsed.stu||f.name)]=parsed;
-            stg.set("ykps_subs",JSON.stringify(subs));loaded++;renderTch();
-            toast(`✓ Loaded ${loaded} student portfolio(s) into Teacher Portal!`);
+            const k=getPortfolioKey(parsed.cls, parsed.stu||f.name,parsed.prj||"unknown");
+            // Prefer full portfolio over a ConnectionCheck if both exist
+            if(!subs[k] || !parsed.isConnectionTest){
+              subs[k]=parsed;
+            }
+            stg.set("ykps_subs",JSON.stringify(subs));
+            loaded++;
+            renderTch();
+            toast(`✓ Auto-checked ${loaded} file(s) from OneDrive folder!`);
           }
         }catch(err){}
       };
       r.readAsText(f);
     });
-    e.target.value="";
-  };
+  }
+
+  $("tchScanFolderIn").onchange=function(e){ingestHtmlFiles(e.target.files);e.target.value="";};
+  $("tchLoadHtmlIn").onchange=function(e){ingestHtmlFiles(e.target.files);e.target.value="";};
+  $("tStatusFilter").onchange=renderTch;
 
   function renderTch(){
     const ks=Object.keys(subs);
-    $("stSub").textContent=ks.length;$("tChips").innerHTML="";
+    const fullCnt=ks.filter(k=>!subs[k].isConnectionTest).length;
+    const pingCnt=ks.filter(k=>subs[k].isConnectionTest).length;
+    $("stSub").textContent=fullCnt;
+    $("stPing").textContent=pingCnt;
+    $("tChips").innerHTML="";
     let localR={};try{localR=JSON.parse(stg.get("ykps_private_rosters")||"{}")}catch(e){}
 
-    const ab=document.createElement("button");ab.className="pill"+(actCls==="ALL"?" active":"");ab.textContent=`All Loaded (${ks.length})`;ab.onclick=()=>{actCls="ALL";renderTch()};$("tChips").appendChild(ab);
+    // Count missing across local rosters
+    let totalMissing=0;
+    Object.keys(localR).forEach(c=>{
+      (localR[c]||[]).forEach(name=>{ if(!Object.values(subs).some(d=>getProfileKey(d.cls,d.stu)===getProfileKey(c,name))) totalMissing++; });
+    });
+    $("stMiss").textContent=totalMissing;
+
+    const ab=document.createElement("button");ab.className="pill"+(actCls==="ALL"?" active":"");ab.textContent=`All (${ks.length})`;ab.onclick=()=>{actCls="ALL";renderTch()};$("tChips").appendChild(ab);
     CLASSES.filter(c=>c!=="WAGOLL_EXEMPLAR").forEach(c=>{
       const cnt=ks.filter(k=>k.startsWith(c+"::")).length;
       const b=document.createElement("button");b.className="pill"+(actCls===c?" active":"");b.textContent=`${c} (${cnt})`;b.onclick=()=>{actCls=c;renderTch()};$("tChips").appendChild(b);
     });
 
     $("tGrid").innerHTML="";
+    const statusFilter=$("tStatusFilter").value;
     const filteredKeys=ks.filter(k=> actCls==="ALL" ? true : k.startsWith(actCls+"::"));
-    filteredKeys.forEach(k=>{
-      const s=subs[k];
-      const t=document.createElement("div");t.className="tile done";
-      t.innerHTML=`<span><strong>${s.stu||"Student"}</strong> <small>(${s.cls})</small></span><span>${s.pinHash?"🛡️":"✓"} View</span>`;
-      t.onclick=()=>{actKey=k;$("dtTitle").textContent=(s.stu||"Student")+" ("+s.cls+")";$("dtBody").innerHTML=mkHtml(s);$("dtMod").classList.add("open");};
-      $("tGrid").appendChild(t);
-    });
 
-    if(actCls!=="ALL" && Array.isArray(localR[actCls])){
-      localR[actCls].forEach(name=>{
-        const k=actCls+"::"+name;
-        if(!subs[k]){
-          const t=document.createElement("div");t.className="tile";
-          t.innerHTML=`<span><strong>${name}</strong> <small>(${actCls})</small></span><span>—</span>`;
-          $("tGrid").appendChild(t);
-        }
+    if(statusFilter!=="MISSING"){
+      filteredKeys.forEach(k=>{
+        const s=subs[k];
+        const isPing=Boolean(s.isConnectionTest);
+        const t=document.createElement("div");
+        t.className="tile "+(isPing?"ping":"done");
+        t.innerHTML=`<span><strong>${esc(s.stu||"Student")}</strong> <small>(${esc(s.cls)})</small>${!isPing?`<br><small>${esc(s.prjT||s.prj||"")}</small>`:""}</span><span>${isPing?"🧪 Test OK":"✓ Portfolio"}</span>`;
+        t.onclick=()=>{actKey=k;$("dtTitle").textContent=(s.stu||"Student")+" ("+s.cls+") · "+(s.prjT||s.prj||"");$("dtBody").innerHTML=mkHtml(s);$("dtMod").classList.add("open");};
+        $("tGrid").appendChild(t);
+      });
+    }
+
+    if(statusFilter!=="RECEIVED"){
+      const rosterClasses=actCls==="ALL"?Object.keys(localR):[actCls];
+      rosterClasses.forEach(c=>{
+        (localR[c]||[]).forEach(name=>{
+          const k=getProfileKey(c,name);
+          if(!Object.values(subs).some(d=>getProfileKey(d.cls,d.stu)===k)){
+            const t=document.createElement("div");t.className="tile missing";
+            t.innerHTML=`<span><strong>${name}</strong> <small>(${c})</small></span><span>⚠️ Not Sent</span>`;
+            $("tGrid").appendChild(t);
+          }
+        });
       });
     }
   }
   $("dtCls").onclick=()=>$("dtMod").classList.remove("open");
-  $("dtDl").onclick=()=>{const s=subs[actKey];if(s)dl(s.cls+"_"+(s.stu||"Student")+".html",mkHtml(s),"text/html")};
+  $("dtDl").onclick=()=>{const s=subs[actKey];if(s)dl(s.cls+"_"+(s.stu||"Student").replace(/[^a-zA-Z0-9_-]/g,"_")+"_"+(s.prj||"portfolio")+".html",mkHtml(s),"text/html")};
   $("dtEd").onclick=()=>{
     const s=subs[actKey];
     if(s){
@@ -1622,8 +1902,7 @@
     const s=subs[actKey];
     if(s){
       s.pinHash="";
-      const vk=getProfileKey(s.cls,s.stu);
-      if(vault[vk]){vault[vk].pinHash="";stg.set("ykps_student_vault",JSON.stringify(vault));}
+      const prefix=getProfileKey(s.cls,s.stu)+"::";for(const vk of Object.keys(vault).filter(k=>k.startsWith(prefix))){vault[vk].pinHash="";writeRecord(vk,vault[vk]).catch(()=>toast("PIN reset could not be saved"));}
       stg.set("ykps_subs",JSON.stringify(subs));
       renderTch();
       toast(`✓ Reset PIN for ${s.stu}`);
@@ -1632,12 +1911,14 @@
   $("bExp").onclick=()=>dl("YKPS_STEAM_All.json",JSON.stringify(subs,null,2),"application/json");
 
   renderMeta();
-  const lastKey=stg.get("ykps_active_key");
+  const oldLast=legacy[stg.get("ykps_active_key")];
+  const lastKey=stg.get("ykps_active_key_v2")||(oldLast&&getPortfolioKey(oldLast.cls,oldLast.stu,oldLast.prj));
   if(lastKey && vault[lastKey]){
     const savedProfile=vault[lastKey];
     $("sCls").value=savedProfile.cls;
-    $("sStu").value=savedProfile.stu;
+    $("sStu").value=savedProfile.stu;$("sPrj").value=savedProfile.prj;renderMeta();activeProject=savedProfile.prj;activeIdentity=getProfileKey(savedProfile.cls,savedProfile.stu);
     if(savedProfile.pinHash){
+      applyExtraMeta();
       activePinHash=savedProfile.pinHash;
       sessionUnlocked=false;
       setEditorLocked(true);
@@ -1650,6 +1931,7 @@
     setEditorLocked(false);
   }
   updCnt();renderSnapshots();refreshLocalDatalist();
+  if(storageError){$("saveStatus").textContent="Storage unavailable / 存储不可用";toast("Storage unavailable; download HTML backups / 存储不可用，请下载HTML备份");}
 })();
 </script>
 </body>
