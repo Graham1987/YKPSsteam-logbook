@@ -1,4 +1,5 @@
-import {availability,transcribe,suggest,criteria,bands,vault,pages,cited,supported} from './local.js';
+import {guides} from './guides.js';
+import {availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,cited,supported} from './local.js';
 
 const style=`
 :host{font:15px/1.5 system-ui;color:#17352e}
@@ -19,6 +20,8 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600}.text,blockquote{wh
 blockquote,.hint{padding:12px;border-left:4px solid #b78525;margin:10px 0;background:#fffaed}
 .good{color:#075b40;background:#e5f4ec;padding:9px;border-radius:8px;margin:8px 0}
 img{max-width:100%;display:block;cursor:zoom-in}.zoom{overflow:auto;max-height:68vh}.zoom img{max-width:none;cursor:zoom-out}
+.score{display:flex;align-items:center;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}
+.score span{flex:1}.score strong{white-space:nowrap}
 .lock{max-width:480px;margin:5vh auto}.shell{display:flex;flex-direction:column;min-height:100%}
 @media(max-width:760px){.layout{display:block}main{padding:9px}article,.panel{padding:12px}header,footer{padding:10px}}
 `;
@@ -56,6 +59,9 @@ function checked(m,src){return m?.confirmed && supported(m,src);}
 function validate(d){
   const src=sources(d);
   for(const m of Object.values(d.marks)){
+    if(/^(A[*]?|[B-E])$/.test(m.grade||'')||/^(A[*]?|[B-E])$/.test(m.ai?.grade||'')){
+      m.previous={grade:m.grade,confirmed:m.confirmed,source:m.source,quote:m.quote,reason:m.reason,ai:m.ai};
+    }
     if(!supported(m,src)){m.grade='';m.confirmed=false;}
     if(!supported(m.ai,src))delete m.ai;
   }
@@ -162,6 +168,13 @@ export async function openReview({records,active,years,sections,teacher}){
         if(existing)return load(existing.id);
         d=fromRecord(records.find(x=>x.id===list.value),sections);changed();editor();
       });
+      const another=details(card,'New assessment of the same work');
+      const task=input(another,'Assessment name');task.maxLength=120;
+      button(another,'Start separate assessment',()=>{
+        if(!task.value.trim())return message('Enter an assessment name.',true);
+        d=fromRecord(records.find(x=>x.id===list.value),sections);
+        d.title+=' · '+task.value.trim();changed();editor();
+      });
     }else node(card,'p','Import HTML portfolios in Received work first. Current assessment filters apply.');
     const saved=node(grid,'article');node(saved,'h2','Private reviews · '+index.length);
     if(!index.length)node(saved,'p','Saved reviews will appear here.');
@@ -225,10 +238,14 @@ export async function openReview({records,active,years,sections,teacher}){
         d.scans.splice(i,1);resetGrades();for(const m of Object.values(d.marks)){m.quote='';m.source='';}editor();
       },'danger');
     }
-    const rows=years[d.year].filter(r=>r.key);
+    const rows=standardsFor(d.year,years[d.year]);
     const standards=node(right,'article');node(standards,'h2','2 · Choose standards');
+    button(standards,'Select all academic standards',()=>{
+      for(const r of rows)d.marks[r.code]??={};
+      changed();editor();
+    });
     const picker=details(standards,'Selected standards · '+Object.keys(d.marks).length,!Object.keys(d.marks).length);
-    for(const r of rows)tick(picker,r.code+' · '+r.name,d.marks[r.code],on=>{
+    for(const r of rows)tick(picker,(r.display||r.code)+' · '+r.name,d.marks[r.code],on=>{
       if(on)d.marks[r.code]={};
       else if(!Object.keys(d.marks[r.code]).length||confirm('Remove this standard and its review?'))delete d.marks[r.code];
       changed();editor();main.querySelector('.layout > div:last-child details').open=true;
@@ -244,7 +261,7 @@ export async function openReview({records,active,years,sections,teacher}){
     const ai=button(standards,'Draft evidence-based grades',()=>run('Checking standards…',async()=>{
       for(const row of selected){
         const m=d.marks[row.code];if(m.confirmed||m.grade||m.ai)continue;
-        message('Checking '+row.code+' against student work…');
+        message('Checking '+(row.display||row.code)+' against student work…');
         const result=await suggest(row,src,d.notes,abort.signal);
         if(supported(result,src))m.ai=result;
         else m.check=true;
@@ -257,20 +274,48 @@ export async function openReview({records,active,years,sections,teacher}){
     const marks=node(right,'div');
     function renderMarks(){
       marks.replaceChildren();
-      const summary=node(marks,'article');node(summary,'h2','3 · Checked grades for manual entry');
-      const done=selected.filter(r=>checked(d.marks[r.code],src));
-      if(!done.length)node(summary,'p','No checked grades yet.','sub');
-      for(const r of done){
-        const m=d.marks[r.code],entry=node(summary,'div',undefined,'good');
-        node(entry,'strong',r.code+'   ·   '+m.grade+'   ·   '+m.source);
-        node(entry,'p','“'+m.quote.trim()+'”','text');
-        node(entry,'p',m.reason,'text');
+      const summary=node(marks,'article');
+      function updateSummary(){
+        summary.replaceChildren();
+        node(summary,'h2','3 · Mastery');
+        node(summary,'p','Select a checked score to see the evidence and reason.','sub');
+        for(const r of selected){
+          const m=d.marks[r.code],code=r.display||r.code;
+          if(!checked(m,src)){
+            const line=node(summary,'div',undefined,'score sub');
+            node(line,'span',code+' · '+r.name.split(' · ')[0]);
+            node(line,'strong','—');continue;
+          }
+          const entry=details(summary,'');
+          entry.className='good';
+          const line=node(entry.firstChild,'span',undefined,'score');
+          node(line,'span',code+' · '+r.name.split(' · ')[0]);
+          node(line,'strong',m.grade+' / 5');
+          node(entry,'p',m.source,'sub');
+          node(entry,'p','“'+m.quote.trim()+'”','text');
+          node(entry,'p',m.reason,'text');
+        }
       }
+      updateSummary();
       for(const r of selected){
-        const m=d.marks[r.code],card=node(marks,'article');node(card,'h3',r.code+' · '+r.name);
-        node(card,'p',r.desc);node(details(card,'Grade descriptors'),'p',criteria(r),'text');
+        const m=d.marks[r.code],card=node(marks,'article');node(card,'h3',(r.display||r.code)+' · '+r.name);
+        const guide=details(card,'Standard and learning scale · '+r.code);
+        node(guide,'p',r.desc);
+        node(guide,'p',criteria(r),'text');
+        const tips=guides[r.code];
+        if(tips){
+          node(guide,'strong','Evidence examples · not student evidence');
+          node(guide,'p',tips.item+' · '+tips.project);
+          node(guide,'p',tips.alternative);
+          node(guide,'p',tips.examples.join(' · '),'sub');
+        }
+        if(m.previous){
+          const old=details(card,'Previous letter review · not converted');
+          for(const item of [m.previous,m.previous.ai])if(item?.grade)
+            node(old,'p',[item.grade,item.source,item.quote,item.reason].filter(Boolean).join(' · '),'text');
+        }
         if(m.ai&&supported(m.ai,src)){
-          node(card,'strong','AI draft · '+m.ai.grade);
+          node(card,'strong','AI draft · '+m.ai.grade+' / 5');
           node(card,'blockquote',m.ai.source+'\n“'+m.ai.quote+'”');
           node(card,'p',m.ai.reason);
           if(!m.confirmed)button(card,'Use this evidence and reason',()=>{
@@ -279,7 +324,8 @@ export async function openReview({records,active,years,sections,teacher}){
         }else if(m.check)node(card,'p','Review manually · No verified AI citation.','hint');
         if(!src.length){node(card,'p','Awaiting student evidence.');continue;}
         const source=select(card,'Evidence source',[['','Select a section or page'],...src.map(s=>[s.label,s.label])],m.source||'');
-        const original=node(card,'p',src.find(s=>s.label===m.source)?.text||'','text');
+        const original=input(card,'Student work · select text here',src.find(s=>s.label===m.source)?.text||'','area');
+        original.readOnly=true;original.rows=5;
         const quote=input(card,'Exact quotation from this source',m.quote||'','area');
         button(card,'Cite selected text above',()=>{
           const value=original.value.slice(original.selectionStart,original.selectionEnd).trim();
@@ -287,10 +333,10 @@ export async function openReview({records,active,years,sections,teacher}){
           quote.value=value;quote.oninput();
         });
         const reason=input(card,'Why does this evidence meet the descriptor?',m.reason||'','area');
-        const band=select(card,'Your preliminary grade',[['','Ungraded'],...bands.map(b=>[b,b])],m.grade||'');
+        const band=select(card,'Mastery out of 5',[['','Ungraded'],...scores.map(b=>[b,b+' / 5'])],m.grade||'');
         const proof=node(card,'p',undefined,'sub');
         const check=tick(card,'I verified the source and the grade against the standard',m.confirmed,on=>{
-          m.confirmed=on&&supported(m,src);changed();renderMarks();
+          m.confirmed=on&&supported(m,src);changed();updateSummary();
         });
         function refresh(){
           band.disabled=!cited(m,src);check.disabled=!supported(m,src);
@@ -300,14 +346,11 @@ export async function openReview({records,active,years,sections,teacher}){
           m.source=source.value;m.quote=quote.value;m.reason=reason.value;
           m.grade=band.value='';m.confirmed=check.checked=false;
           changed();refresh();
-          if(done.includes(r)){
-            summary.replaceChildren();node(summary,'h2','3 · Checked grades for manual entry');
-            node(summary,'p','Review changed. Recheck the grade to update this list.');
-          }
+          updateSummary();
         }
         source.onchange=()=>{original.value=src.find(s=>s.label===source.value)?.text||'';quote.value='';revise();};
         quote.oninput=reason.oninput=revise;
-        band.onchange=()=>{m.grade=cited(m,src)?band.value:'';m.confirmed=false;changed();renderMarks();};
+        band.onchange=()=>{m.grade=cited(m,src)?band.value:'';m.confirmed=check.checked=false;changed();refresh();updateSummary();};
         refresh();
       }
     }

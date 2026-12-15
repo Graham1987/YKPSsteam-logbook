@@ -21,3 +21,9 @@ Serve the repository root at http://127.0.0.1:8793/ and run with Chromium, Pytho
     MOCK_AI=1 python tests/private-review.py
 
 The simulated model tests check the interface and rejection of unsupported answers. They do not measure real model accuracy. Validate on-device recognition and grading with fictional work on the intended teacher device before use.
+
+## Guided Edition 2.2
+
+Both supplied STEAM learning scales are used for the 22 academic standards. The working conversion is A* = 5, A = 4, B = 3, C = 2 and D = 1. A missing citation leaves the score blank. Enter each assessment separately. JumpRope handles averaging. Year 7 shows the supplied JumpRope codes, and Year 8 uses the document codes. Earlier private letter judgments remain separate. Evidence examples from the guides are never treated as student work.
+
+For recovery, an administrator sets TEACHER_RECOVERY_CODE as a Pages secret in the environment serving this site, then redeploys. Use 32–512 random printable ASCII characters without spaces. Select Forgot teacher passcode in Teacher Access, enter that code and a different new passcode twice. The reset changes only the browser-local teacher passcode. It does not unlock private reviews or provide server-side authentication for the existing local teacher archive. Use a dedicated teacher device.
