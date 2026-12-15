@@ -1,0 +1,23 @@
+# Private preliminary grades
+
+Open Teacher access → Assessment Centre → Preliminary grades on a teacher-only device. Set a separate passphrase of at least 12 characters. Recovering a lost review passphrase is impossible. Save privately before closing. The review space locks after 15 minutes of inactivity.
+
+Choose a current imported portfolio (the assessment filters apply), or create a paper review and select the year. Import photographs or a scanned PDF. Camera capture depends on device support. Verify each transcription against the original, including units, numbers and equations. Omit illegible passages. Pages are downscaled to 2,000 pixels on their longest side. Keep original scans separately. Use only a school-approved device and browser profile without third-party writing assistants.
+
+Choose the applicable standards and add any teacher guidance before grading. On supported desktop Chrome installations the browser's built-in Prompt API can download an on-device model. Text generation and image recognition have separate availability checks. The browser may require a model download, suitable hardware and school browser policy approval. There is no hosted inference fallback, external AI key or per-use charge. English is the target language. If unavailable, enter transcriptions and assess the evidence manually.
+
+Each preliminary grade requires an exact quotation from the selected source (at least four characters) and a reason (at least twelve characters). These checks verify text matching. They cannot verify that an explanation is accurate or that work is authentic. Verify the source and descriptor before checking a grade for manual JumpRope entry. Treat insufficient evidence as ungraded. No grade is inferred from an image without a verified transcription. Classroom behaviour and practical performance may need separate evidence.
+
+The private review space uses a separate IndexedDB database. Review titles, draft judgments, reasons, scans and evidence are AES-GCM encrypted using a key derived from the passphrase with PBKDF2-SHA256 and a random salt. No private review content goes into student records, OneDrive submissions, D1 sync, feedback HTML or assessment exports. It is confined to this browser and origin. Clearing site data erases reviews. The existing teacher submissions archive and standard Assessment Centre are separate and do not inherit this encryption. Existing grades remain intact. New and changed bands in the standard editor require an evidence citation and reason. Its standard teacher backup retains those fields.
+
+PDF.js 5.4.624 (Apache 2.0) is bundled from pdfjs-dist/build so no CDN receives page requests. See pdfjs/LICENSE.
+
+## Test with fictional work
+
+Serve the repository root at http://127.0.0.1:8793/ and run with Chromium, Python Playwright, ReportLab and Node 24.
+
+    node tests/local-grading.mjs
+    python tests/private-review.py
+    MOCK_AI=1 python tests/private-review.py
+
+The simulated model tests check the interface and rejection of unsupported answers. They do not measure real model accuracy. Validate on-device recognition and grading with fictional work on the intended teacher device before use.

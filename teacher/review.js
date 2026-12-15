@@ -1,0 +1,318 @@
+import {availability,transcribe,suggest,criteria,bands,vault,pages,cited,supported} from './local.js';
+
+const style=`
+:host{font:15px/1.5 system-ui;color:#17352e}
+dialog{box-sizing:border-box;width:min(1190px,97vw);max-width:97vw;height:94dvh;max-height:94dvh;padding:0;border:0;border-radius:18px;color:inherit;background:#f3f6f3}
+dialog::backdrop{background:#08271fc9}
+*{box-sizing:border-box}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{padding:14px 22px;background:white;border-bottom:1px solid #d4dfd8;position:sticky;top:0;z-index:1}
+footer{top:auto;bottom:0;border-top:1px solid #d4dfd8;margin-top:auto}
+header div,footer span,.grow{flex:1}h1,h2,h3,p{margin:0 0 9px}h1{font-size:21px;margin:0}h2{font-size:18px}h3{font-size:16px}
+small,.sub{color:#48635b;font-size:13px}main{padding:18px;flex:1}article,.panel{background:white;border:1px solid #d6e1db;border-radius:12px;padding:18px;margin-bottom:14px;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:minmax(0, 2fr) minmax(0,3fr);gap:16px}
+button,.pick,select,input,textarea{font:inherit;border:1px solid #a9bdb5;padding:9px 12px;background:white;border-radius:8px;color:#164d3c;max-width:100%}
+button,.pick{font-weight:600;cursor:pointer;font-size:14px}button:hover,.pick:hover{background:#e8f3ed}button:disabled{opacity:.5;cursor:default}
+.primary{background:#075b40;color:white}.primary:hover{background:#074631}.danger,.error{color:#a02720}
+label{display:block;font-size:14px;font-weight:600;margin:9px 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:4px;font-weight:400}
+textarea{min-height:85px;resize:vertical}input[type=checkbox]{accent-color:#075b40;margin-right:8px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600}.text,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+blockquote,.hint{padding:12px;border-left:4px solid #b78525;margin:10px 0;background:#fffaed}
+.good{color:#075b40;background:#e5f4ec;padding:9px;border-radius:8px;margin:8px 0}
+img{max-width:100%;display:block;cursor:zoom-in}.zoom{overflow:auto;max-height:68vh}.zoom img{max-width:none;cursor:zoom-out}
+.lock{max-width:480px;margin:5vh auto}.shell{display:flex;flex-direction:column;min-height:100%}
+@media(max-width:760px){.layout{display:block}main{padding:9px}article,.panel{padding:12px}header,footer{padding:10px}}
+`;
+function node(parent,tag,text,cls){
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(cls)el.className=cls;
+  parent.append(el);return el;
+}
+function button(parent,label,fn,cls){
+  const b=node(parent,'button',label,cls);b.type='button';b.onclick=fn;return b;
+}
+function input(parent,label,value='',type='text'){
+  const box=node(parent,'label',label);
+  const el=node(box,type==='area'?'textarea':'input');
+  if(type!=='area')el.type=type;
+  el.autocomplete='off';el.spellcheck=false;el.value=value;return el;
+}
+function select(parent,label,items,value){
+  const el=node(node(parent,'label',label),'select');
+  for(const [id,name] of items)el.add(new Option(name,id));
+  el.value=value;return el;
+}
+function tick(parent,label,value,fn){
+  const l=node(parent,'label',label),el=document.createElement('input');
+  el.type='checkbox';el.checked=!!value;el.onchange=()=>fn(el.checked);l.prepend(el);return el;
+}
+function details(parent,title,open=false){
+  const d=node(parent,'details');d.open=open;node(d,'summary',title);return d;
+}
+function sources(d){
+  return [...d.text,...d.scans.flatMap((s,i)=>s.confirmed && s.text.trim()? [{label:'Page '+(i+1),text:s.text}]:[])];
+}
+function checked(m,src){return m?.confirmed && supported(m,src);}
+function validate(d){
+  const src=sources(d);
+  for(const m of Object.values(d.marks)){
+    if(!supported(m,src)){m.grade='';m.confirmed=false;}
+    if(!supported(m.ai,src))delete m.ai;
+  }
+}
+function fromRecord(rec,sections){
+  const d=rec.data,text=[],images=[];
+  const add=(label,content)=>{if(content?.trim())text.push({label,text:content});};
+  for(const [k,label] of sections){
+    add(label,d.st?.[k]||d.rf?.[k]);
+    add(label+' · caption',d.stageCaptions?.[k]);
+    if(d.stagePhotos?.[k])images.push(d.stagePhotos[k]);
+    for(const [i,a] of (d.stageAttachments?.[k]||[]).entries()){
+      images.push(a.src);add(label+' · attachment '+(i+1),a.caption);
+    }
+  }
+  images.push(...(d.photos||[]));
+  return {id:crypto.randomUUID(),title:d.cls+' · '+d.stu+' · '+d.prjT+' · '+(d.at||'Undated'),
+    submission:rec.id,year:d.prj.startsWith('y8')?'8':'7',text,marks:{},notes:'',
+    scans:images.filter(Boolean).map(src=>({src,text:'',confirmed:false}))};
+}
+export async function openReview({records,active,years,sections,teacher}){
+  if(!teacher()||document.querySelector('#privateReview'))return;
+  const host=node(document.body,'div');host.id='privateReview';
+  const root=host.attachShadow({mode:'closed'});node(root,'style',style);
+  const dialog=node(root,'dialog'),shell=node(dialog,'div',undefined,'shell');
+  const head=node(shell,'header'),title=node(head,'div');
+  node(title,'small','ASSESSMENT CENTRE   /   TEACHER ONLY');node(title,'h1','Preliminary grades · 初评');
+  const main=node(shell,'main'),footer=node(shell,'footer'),status=node(footer,'span');
+  status.setAttribute('role','status');
+  const abort=new AbortController();
+  let db,index=[],d=null,dirty=false,busy=false,timer,vision=false,language=false;
+  function message(s,bad=false){status.textContent=s;status.className=bad?'error':'';}
+  function changed(){dirty=true;message('Unsaved changes · Save privately before closing.');}
+  function close(){
+    clearTimeout(timer);observer.disconnect();abort.abort();db?.close();d=null;index=[];
+    main.replaceChildren();dialog.close();host.remove();
+  }
+  function leave(){if(!dirty||confirm('Discard unsaved review changes?'))close();}
+  button(head,'Lock & close',leave);
+  dialog.oncancel=e=>{e.preventDefault();leave();};
+  const observer=new MutationObserver(()=>{if(!teacher())close();});
+  observer.observe(document.getElementById('tchView'),{attributes:true,attributeFilter:['class']});
+  dialog.showModal();
+  function resetTimer(){
+    clearTimeout(timer);timer=setTimeout(async()=>{
+      if(dirty&&d&&!busy){
+        try{await save();}catch{/* Always lock even if persistence fails. */}
+      }
+      close();
+    },15*60*1000);
+  }
+  for(const name of ['keydown','pointerdown','input','scroll'])dialog.addEventListener(name,resetTimer,true);
+  resetTimer();
+  window.addEventListener('pagehide',close,{once:true,signal:abort.signal});
+  async function run(label,fn){
+    if(busy||abort.signal.aborted)return;
+    busy=true;main.inert=true;footer.inert=true;message(label);
+    try{await fn();}
+    catch(e){if(!abort.signal.aborted)message(e.message||'Could not complete this action. Review manually.',true);}
+    finally{main.inert=false;footer.inert=false;busy=false;}
+  }
+  async function save(){
+    validate(d);
+    const next=[{id:d.id,title:d.title,submission:d.submission},...index.filter(x=>x.id!==d.id)];
+    await db.save(next,d.id,d);index=next;dirty=false;message('Saved privately on this device.');
+  }
+  const saveBtn=button(footer,'Save privately',()=>run('Saving…',save),'primary');saveBtn.hidden=true;
+  function unlock(){
+    const card=node(main,'article',undefined,'lock');
+    node(card,'h2',db.fresh?'Create a private review space':'Unlock private reviews');
+    node(card,'p','Scans, reasons and grades stay encrypted in this browser. Only use a teacher device. No student sharing or export.');
+    node(card,'p','Keep this separate passphrase safe. It cannot be reset. Clearing browser data removes these reviews. Auto-lock after 15 minutes of inactivity. Save before leaving.','hint');
+    const pass=input(card,'Review passphrase','','password');
+    const repeat=db.fresh?input(card,'Confirm passphrase','','password'):null;
+    const go=button(card,db.fresh?'Create & open':'Unlock',()=>run('Unlocking…',async()=>{
+      if(pass.value.length<12||repeat&&pass.value!==repeat.value)throw Error('Use at least 12 characters and matching entries.');
+      try{index=await db.unlock(pass.value);}catch{throw Error('Unable to unlock. Check your review passphrase.');}
+      pass.value='';if(repeat)repeat.value='';
+      if(db.fresh)await db.save(index);
+      [language,vision]=(await Promise.all([availability(false),availability(true)])).map(x=>['available','downloadable','downloading'].includes(x));
+      library();
+    }),'primary');
+    (repeat||pass).onkeydown=e=>{if(e.key==='Enter')go.click();};pass.focus();
+  }
+  function load(id){run('Opening review…',async()=>{d=await db.load(id);validate(d);dirty=false;editor();message('Saved privately on this device.');});}
+  function library(){
+    d=null;dirty=false;saveBtn.hidden=true;main.replaceChildren();dialog.scrollTop=0;
+    message('Private to this browser · No JumpRope connection');
+    const grid=node(main,'div',undefined,'layout');
+    const card=node(grid,'article');
+    node(card,'h2','Start with paper');
+    const title=input(card,'Student reference and task');title.maxLength=160;
+    const year=select(card,'Standards',[['7','Year 7'],['8','Year 8']],'7');
+    button(card,'New scan review',()=>{
+      if(!title.value.trim())return message('Enter a student reference and task.',true);
+      d={title:title.value.trim(),year:year.value,id:crypto.randomUUID(),marks:{},scans:[],text:[],notes:''};
+      changed();editor();
+    },'primary');
+    node(card,'h2','');node(card,'h2','Use a received Logbook');
+    if(records.length){
+      const list=select(card,'Current submissions',records.map(r=>[r.id,r.data.cls+' · '+r.data.stu+' · '+r.data.prjT]),records.some(r=>r.id===active)?active:records[0].id);
+      button(card,'Open student work',()=>{
+        const existing=index.find(x=>x.submission===list.value);
+        if(existing)return load(existing.id);
+        d=fromRecord(records.find(x=>x.id===list.value),sections);changed();editor();
+      });
+    }else node(card,'p','Import HTML portfolios in Received work first. Current assessment filters apply.');
+    const saved=node(grid,'article');node(saved,'h2','Private reviews · '+index.length);
+    if(!index.length)node(saved,'p','Saved reviews will appear here.');
+    for(const r of index){
+      const row=node(saved,'p',undefined,'row');
+      button(row,r.title,()=>load(r.id),'grow');
+      button(row,'Delete',()=>run('Deleting…',async()=>{
+        if(!confirm('Permanently remove this private review and its scans?'))return message('Kept review.');
+        const next=index.filter(x=>x.id!==r.id);await db.save(next,r.id);index=next;library();
+      }),'danger');
+    }
+  }
+  function editor(){
+    saveBtn.hidden=false;main.replaceChildren();dialog.scrollTop=0;
+    const top=node(main,'div',undefined,'row');
+    button(top,'‹ Reviews',()=>{if(!dirty||confirm('Discard unsaved changes?'))library();});
+    node(top,'h2',d.title,'grow');
+    node(main,'p','Year '+d.year+' · AI drafts '+(language?'supported':'unavailable')+' · Handwriting recognition '+(vision?'supported':'unavailable')+'. '+(!vision||!language?'Manual review remains available. Use desktop Chrome with on-device AI for automation.':'First use may download a browser model. Evidence stays local.'),'sub');
+    const grid=node(main,'div',undefined,'layout'),left=node(grid,'div'),right=node(grid,'div');
+    const evidence=node(left,'article');node(evidence,'h2','1 · Student evidence');
+    node(evidence,'p','Check the original work here. Cite a section or a verified page in the grade form.','sub');
+    for(const s of d.text)node(details(evidence,s.label),'p',s.text,'text');
+    const uploads=node(evidence,'div',undefined,'row');
+    function upload(label,camera){
+      const l=node(uploads,'label',label,'pick'),f=node(l,'input');f.type='file';f.hidden=true;
+      f.accept=camera?'image/*':'image/jpeg,image/png,image/webp,application/pdf';
+      if(camera)f.setAttribute('capture','environment');else f.multiple=true;
+      f.onchange=()=>run('Reading pages locally…',async()=>{
+        const added=[];
+        for(const file of f.files)added.push(...await pages(file,Math.max(0,12-d.scans.length-added.length),abort.signal));
+        d.scans.push(...added.map(src=>({src,text:'',confirmed:false})));changed();editor();
+      });
+    }
+    upload('Add photos / PDF',false);upload('Camera',true);
+    node(evidence,'small','Up to 12 pages · 25 MB per file · Click an image to zoom');
+    function resetGrades(){
+      for(const m of Object.values(d.marks)){delete m.ai;delete m.check;m.confirmed=false;m.grade='';}
+      changed();
+    }
+    for(const [i,s] of d.scans.entries()){
+      const card=node(left,'article');node(card,'h3','Page '+(i+1));
+      const frame=node(card,'div'),img=node(frame,'img');img.src=s.src;img.alt='Scanned work '+(i+1);img.onclick=()=>frame.classList.toggle('zoom');
+      const area=input(card,'Exact transcription',s.text,'area');
+      area.readOnly=s.confirmed;
+      area.oninput=()=>{s.text=area.value;changed();};
+      if(!s.confirmed){
+        const read=button(card,'Read handwriting on device',()=>run('Transcribing…',async()=>{
+          if(s.text&&!confirm('Replace the unverified transcription?'))return message('Transcription kept.');
+          const blob=await (await fetch(s.src)).blob();
+          s.text=area.value=await transcribe(blob,abort.signal);changed();
+          message('Compare every word and number with the scan before verifying.');
+        }));read.disabled=!vision;
+      }
+      tick(card,'I checked this text against the original page',s.confirmed,on=>{
+        if(on&&(!s.text.trim()||/\[unclear\]/i.test(s.text))){editor();return message('Correct unclear text or enter only legible passages.',true);}
+        if(Object.values(d.marks).some(m=>m.grade||m.ai)&&!confirm('Changing verified evidence resets preliminary grades. Continue?'))return editor();
+        s.confirmed=on;resetGrades();editor();
+      });
+      button(card,'Remove page',()=>{
+        if(!confirm('Remove this page and reset preliminary grades?'))return;
+        d.scans.splice(i,1);resetGrades();for(const m of Object.values(d.marks)){m.quote='';m.source='';}editor();
+      },'danger');
+    }
+    const rows=years[d.year].filter(r=>r.key);
+    const standards=node(right,'article');node(standards,'h2','2 · Choose standards');
+    const picker=details(standards,'Selected standards · '+Object.keys(d.marks).length,!Object.keys(d.marks).length);
+    for(const r of rows)tick(picker,r.code+' · '+r.name,d.marks[r.code],on=>{
+      if(on)d.marks[r.code]={};
+      else if(!Object.keys(d.marks[r.code]).length||confirm('Remove this standard and its review?'))delete d.marks[r.code];
+      changed();editor();main.querySelector('.layout > div:last-child details').open=true;
+    });
+    const guidance=input(standards,'Additional marking guidance (optional)',d.notes,'area');
+    guidance.oninput=()=>{
+      if(Object.values(d.marks).some(m=>m.grade||m.ai)&&!confirm('Changing guidance resets preliminary grades. Continue?')){
+        guidance.value=d.notes;return;
+      }
+      d.notes=guidance.value;resetGrades();renderMarks();
+    };
+    const src=sources(d),selected=rows.filter(r=>d.marks[r.code]);
+    const ai=button(standards,'Draft evidence-based grades',()=>run('Checking standards…',async()=>{
+      for(const row of selected){
+        const m=d.marks[row.code];if(m.confirmed||m.grade||m.ai)continue;
+        message('Checking '+row.code+' against student work…');
+        const result=await suggest(row,src,d.notes,abort.signal);
+        if(supported(result,src))m.ai=result;
+        else m.check=true;
+        changed();renderMarks();
+      }
+      message('Check the cited work before recording a grade. Save privately when ready.');
+    }),'primary');
+    ai.disabled=!language||!src.length||!selected.length;
+    node(standards,'p','No evidence means no grade. Only submitted text and verified page transcripts are used. Check image-only evidence yourself.','hint');
+    const marks=node(right,'div');
+    function renderMarks(){
+      marks.replaceChildren();
+      const summary=node(marks,'article');node(summary,'h2','3 · Checked grades for manual entry');
+      const done=selected.filter(r=>checked(d.marks[r.code],src));
+      if(!done.length)node(summary,'p','No checked grades yet.','sub');
+      for(const r of done){
+        const m=d.marks[r.code],entry=node(summary,'div',undefined,'good');
+        node(entry,'strong',r.code+'   ·   '+m.grade+'   ·   '+m.source);
+        node(entry,'p','“'+m.quote.trim()+'”','text');
+        node(entry,'p',m.reason,'text');
+      }
+      for(const r of selected){
+        const m=d.marks[r.code],card=node(marks,'article');node(card,'h3',r.code+' · '+r.name);
+        node(card,'p',r.desc);node(details(card,'Grade descriptors'),'p',criteria(r),'text');
+        if(m.ai&&supported(m.ai,src)){
+          node(card,'strong','AI draft · '+m.ai.grade);
+          node(card,'blockquote',m.ai.source+'\n“'+m.ai.quote+'”');
+          node(card,'p',m.ai.reason);
+          if(!m.confirmed)button(card,'Use this evidence and reason',()=>{
+            Object.assign(m,{source:m.ai.source,quote:m.ai.quote,reason:m.ai.reason,grade:'',confirmed:false});changed();renderMarks();
+          });
+        }else if(m.check)node(card,'p','Review manually · No verified AI citation.','hint');
+        if(!src.length){node(card,'p','Awaiting student evidence.');continue;}
+        const source=select(card,'Evidence source',[['','Select a section or page'],...src.map(s=>[s.label,s.label])],m.source||'');
+        const original=node(card,'p',src.find(s=>s.label===m.source)?.text||'','text');
+        const quote=input(card,'Exact quotation from this source',m.quote||'','area');
+        button(card,'Cite selected text above',()=>{
+          const value=original.value.slice(original.selectionStart,original.selectionEnd).trim();
+          if(!value||!original.value.includes(value))return message('Select text from the chosen source.',true);
+          quote.value=value;quote.oninput();
+        });
+        const reason=input(card,'Why does this evidence meet the descriptor?',m.reason||'','area');
+        const band=select(card,'Your preliminary grade',[['','Ungraded'],...bands.map(b=>[b,b])],m.grade||'');
+        const proof=node(card,'p',undefined,'sub');
+        const check=tick(card,'I verified the source and the grade against the standard',m.confirmed,on=>{
+          m.confirmed=on&&supported(m,src);changed();renderMarks();
+        });
+        function refresh(){
+          band.disabled=!cited(m,src);check.disabled=!supported(m,src);
+          proof.textContent=band.disabled?'Add an exact quote (4+ characters) and explain the link to the descriptor (12+ characters).':'Exact quotation matched. Check its relevance before confirming.';
+        }
+        function revise(){
+          m.source=source.value;m.quote=quote.value;m.reason=reason.value;
+          m.grade=band.value='';m.confirmed=check.checked=false;
+          changed();refresh();
+          if(done.includes(r)){
+            summary.replaceChildren();node(summary,'h2','3 · Checked grades for manual entry');
+            node(summary,'p','Review changed. Recheck the grade to update this list.');
+          }
+        }
+        source.onchange=()=>{original.value=src.find(s=>s.label===source.value)?.text||'';quote.value='';revise();};
+        quote.oninput=reason.oninput=revise;
+        band.onchange=()=>{m.grade=cited(m,src)?band.value:'';m.confirmed=false;changed();renderMarks();};
+        refresh();
+      }
+    }
+    renderMarks();
+  }
+  try{db=await vault();if(!abort.signal.aborted)unlock();else db.close();}
+  catch{message('Private storage unavailable. Check browser permissions.',true);}
+}
