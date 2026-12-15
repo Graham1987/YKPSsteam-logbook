@@ -1,3 +1,5 @@
+import {studentOrigin} from '../../cloudflare/student-origin.js';
+export const onRequest = ctx => studentOrigin(ctx, ['POST'], handle);
 import {onRequest as verifyTeacher} from './teacher-recovery.js';
 
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -73,12 +75,12 @@ async function submit(db,request,owner){
   }
   return json({receipt,received,duplicate:false});
 }
-export async function onRequest(ctx){
+async function handle(ctx){
   const {env,request}=ctx,db=env.DB,url=new URL(request.url);
   if(!db||env.PORTFOLIO_SYNC!=='enabled'||!env.TEACHER_RECOVERY_CODE)return empty(503);
   if(!['ykps-steam-logbook-dev.pages.dev','localhost','127.0.0.1'].includes(url.hostname))return empty(404);
   const auth=request.headers.get('Authorization')||'';
-  if(request.method!=='GET'&&request.headers.get('Origin')!==url.origin)return empty(403);
+  if(request.method!=='GET'&&!request.headers.get('Origin'))return empty(403);
   try{
     if(request.method==='POST'&&url.searchParams.has('connect')){
       const check=await verifyTeacher(ctx);

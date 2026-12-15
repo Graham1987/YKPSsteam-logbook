@@ -47,3 +47,9 @@ AI evidence matching runs locally on English text and verified transcripts. It s
 The assets in teacher/model include the quantized Xenova/all-MiniLM-L6-v2 model and vocabulary at revision 751bff37182d3f1213fa05d7196b954e230abad9 (Apache 2.0, see LICENSE), and ONNX Runtime Web 1.20.1 (MIT, see ort-license). The SHA-256 digest of mini.onnx is afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1.
 
 For teacher tests use a disposable local Pages instance on localhost port 8797 with the fictional binding from tests/inbox.py. Run python tests/inbox.py, python tests/teacher-recovery.py and MOCK_AI=1 python tests/private-review.py. Never use test credentials on a deployed site.
+
+## Separate student address
+
+Claim ykps-steam.netlify.app in the school-controlled Netlify account before enabling this origin on Cloudflare. Run `python cloudflare/student-site.py ../student-site` from the repository root with a fresh destination. Publish only that output directory. Repeat the build and publish when releasing student changes. Keep teacher sign-in and encrypted reviews on the original Cloudflare origin. Remove the student origin allowance before relinquishing the Netlify name.
+
+Students moving browsers or addresses should first save a backup and record their existing cloud recovery code and PIN. Use Recover saved work on the new site. Local-only drafts must be imported from the saved backup. Do not clear the original browser storage. Test the two-origin setup with fictional work before distributing the address.

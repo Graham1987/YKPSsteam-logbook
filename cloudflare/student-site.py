@@ -1,0 +1,29 @@
+"""Build student-only static files in a fresh directory outside the repository."""
+from pathlib import Path
+import sys
+root=Path(__file__).resolve().parents[1]
+dest=Path(sys.argv[1])
+dest.mkdir(exist_ok=False)
+api='https://ykps-steam-logbook-dev.pages.dev'
+s=(root/'index.html').read_text()
+for prefix in ['fetch("/api/portfolio"', "fetch('/api/submissions'"]:
+    assert s.count(prefix)==1
+    s=s.replace(prefix,prefix.replace('/api/',api+'/api/'))
+start=s.index('  function teacherLink(){')
+end=s.index('  async function storeDirect',start)
+s=s[:start]+s[end:]
+start=s.index('  $("mTch").onclick=')
+end=s.index('  $("odLink").value=',start)
+s=s[:start]+"""  function clearTeacherReset(){}
+  $('pwMod').remove();
+  $('mTch').disabled=true;
+"""+s[end:]
+s=s.replace('  async function showPrivate(id){','  async function showPrivate(id){return;')
+assert 'TEACHER_RECOVERY_CODE' not in s
+(dest/'index.html').write_text(s)
+(dest/'offline.js').write_bytes((root/'offline.js').read_bytes())
+(dest/'_headers').write_text("""/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
+""")

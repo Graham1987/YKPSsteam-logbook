@@ -1,3 +1,5 @@
+import {studentOrigin} from '../../cloudflare/student-origin.js';
+export const onRequest = ctx => studentOrigin(ctx, ['GET', 'HEAD', 'PUT'], handle);
 const headers = {'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff'};
 const reply = status => new Response(null, {status, headers});
 const block = 1024 * 1024;
@@ -6,12 +8,10 @@ async function hash(bytes) {
   return Array.from(new Uint8Array(result), n => n.toString(16).padStart(2,'0')).join('');
 }
 
-export async function onRequest({request, env}) {
+async function handle({request, env}) {
   if (env.PORTFOLIO_SYNC !== 'enabled' || !env.DB) return reply(503);
   const auth = request.headers.get('Authorization') || '';
   if (!/^Bearer [a-f0-9]{64}$/.test(auth)) return reply(401);
-  const origin = request.headers.get('Origin');
-  if (origin && origin !== new URL(request.url).origin) return reply(403);
   // The bearer capability is the sole namespace selector. Never accept a student ID.
   const owner = await hash(new TextEncoder().encode(auth));
   const sql = (query,...args) => env.DB.prepare(query).bind(owner,...args);
