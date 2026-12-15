@@ -499,6 +499,7 @@
 
 <script>
 (async function(){
+  if("serviceWorker" in navigator&&isSecureContext&&location.pathname==="/")navigator.serviceWorker.register("/offline.js").catch(()=>{});
   const DEFAULT_ONEDRIVE_REQUEST_URL = "https://ykpaoschool-my.sharepoint.com/:f:/g/personal/graham_odonoghue_ykpaoschool_cn/IgCfBTewyURmTLKZ1OGQOi5PASsXMGMCyMUaW6AawHGMP1w";
   const DEFAULT_TEACHER_HASH = "e69b13a86701a495c2947f0a69553d64d14a922d84f86b68191124f275a319c3";
 
@@ -1169,8 +1170,138 @@
   let db=null, storageError=null, saveSerial=0, activeProject="", activeIdentity="";
   let legacy={};try{legacy=JSON.parse(stg.get("ykps_student_vault")||"{}")||{}}catch(e){}
   const dbReady=new Promise((resolve,reject)=>{const r=indexedDB.open("ykps_logbook_v2",1);r.onupgradeneeded=()=>r.result.createObjectStore("portfolios");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error("Database blocked"));});
-  function writeRecord(k,d){return new Promise((resolve,reject)=>{if(!db){reject(storageError||new Error("Storage unavailable"));return;}const t=db.transaction("portfolios","readwrite");t.objectStore("portfolios").put(d,k);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
-  try{db=await dbReady;const rows=await new Promise((resolve,reject)=>{const r=db.transaction("portfolios").objectStore("portfolios").getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});for(const d of rows){if(d.cls&&d.stu&&d.prj)vault[getPortfolioKey(d.cls,d.stu,d.prj)]=d;}for(const d of Object.values(legacy)){if(d.cls&&d.stu&&d.prj){const k=getPortfolioKey(d.cls,d.stu,d.prj);if(!vault[k]){await writeRecord(k,d);vault[k]=d;}}}}catch(e){storageError=e;for(const d of Object.values(legacy)){if(d.cls&&d.stu&&d.prj){const k=getPortfolioKey(d.cls,d.stu,d.prj);if(!vault[k])vault[k]=d;}}}
+  // Secure drafts stay under the original IndexedDB keys. No capability is exported.
+  const drafts=new Map(), localTags=new Map(), encoder=new TextEncoder();
+  const randomCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+  async function pinKey(pin,identity){
+    const base=await crypto.subtle.importKey("raw",encoder.encode(pin),"PBKDF2",false,["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt:encoder.encode("ykps-v1:"+identity),iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  }
+  async function crypt(key,bytes,context,opening=false){
+    const iv=opening?bytes.slice(0,12):crypto.getRandomValues(new Uint8Array(12));
+    const params={name:"AES-GCM",iv,additionalData:encoder.encode(context)};
+    if(opening)return crypto.subtle.decrypt(params,key,bytes.slice(12));
+    const cipher=await crypto.subtle.encrypt(params,key,bytes);
+    const out=new Uint8Array(12+cipher.byteLength);out.set(iv);out.set(new Uint8Array(cipher),12);return out;
+  }
+  const decode=bytes=>JSON.parse(new TextDecoder().decode(bytes));
+  const unlockedKeys=new Map();
+  async function unlockDrafts(cls,stu,pin,h){
+    const id=getProfileKey(cls,stu), key=await pinKey(pin,id), opened=[];
+    for(const [k,d] of Object.entries(vault)){
+      if(getProfileKey(d.cls,d.stu)!==id)continue;
+      if(d.sealed){
+        const {data,code}=decode(await crypt(key,d.sealed,k,true));
+        if(data.pinHash!==h)throw Error();
+        opened.push([k,data,{key,code,rev:d.rev,dirty:d.dirty}]);
+      }else if(d.pinHash&&d.pinHash!==h)throw Error();
+    }
+    for(const [k,data,state] of opened){vault[k]=data;drafts.set(k,state);}
+    unlockedKeys.set(id,key);
+    for(const [k,data,state] of opened){
+      state.saved=data;
+      if(state.dirty)queueSync(k,state,5000);
+    }
+  }
+  function changeRow(k,change){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("portfolios","readwrite"),store=tx.objectStore("portfolios"),read=store.get(k);
+      tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error("Concurrent local edit"));
+      read.onsuccess=()=>{
+        const old=read.result;
+        if(old?.tag!==localTags.get(k)){tx.abort();return;}
+        const next=change(old);
+        store.put(next,k);
+        tx.oncomplete=()=>{localTags.set(k,next.tag);resolve();};
+      };
+    });
+  }
+  function status(k,msg){
+    const state=drafts.get(k);if(state)state.message=msg;
+    if(k!==getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value))return;
+    for(const id of ["cloudNote","cloudWork"])if($(id))$(id).textContent=msg;
+  }
+  function queueSync(k,state,delay=5000){
+    clearTimeout(state.timer);
+    state.timer=setTimeout(()=>syncDraft(k,state),delay);
+  }
+  async function credentials(code,h){
+    const key=await pinKey(h,"cloud:"+code);
+    return {key,headers:{Authorization:"Bearer "+await sha256("access:"+code+":"+h)}};
+  }
+  const cloudRequest=options=>fetch("/api/portfolio",{...options,cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(30000)});
+  function markConflict(k,state){
+    state.conflict=true;
+    status(k,"Newer cloud copy · Local work kept. Use Recover / 云端有新版本，本地已保留");
+  }
+  async function checkHead(k,state){
+    const rev=state.rev;
+    try{
+      const {headers}=await credentials(state.code,state.saved.pinHash);
+      const r=await cloudRequest({method:"HEAD",headers});
+      if(drafts.get(k)!==state||state.rev!==rev||state.busy)return;
+      if(!r.ok)throw Error();
+      if(Number(r.headers.get("X-Head"))>rev)markConflict(k,state);
+    }catch{
+      if(drafts.get(k)===state&&!state.dirty)status(k,"Saved here · Cloud not checked / 已本地保存，云端待检查");
+    }
+  }
+  async function syncDraft(k,state){
+    if(state.busy||state.conflict||!state.dirty||drafts.get(k)!==state)return;
+    state.busy=true;
+    try{
+      const {key,headers}=await credentials(state.code,state.saved.pinHash);
+      const tag=localTags.get(k),rev=state.rev+1;
+      const data=encoder.encode(JSON.stringify(state.saved));
+      const compressed=await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+      const body=await crypt(key,compressed,"portfolio:"+rev);
+      if(body.length>8388608){status(k,"Cloud limit 8 MiB · Download an HTML backup / 请下载备份");return;}
+      const r=await cloudRequest({method:"PUT",headers:{...headers,"If-Match":String(rev-1)},body});
+      if(r.status===409){
+        markConflict(k,state);return;
+      }
+      if(r.status===503){
+        status(k,"Saved here · Cloud unavailable / 已保存在本机，云端不可用");
+        queueSync(k,state,300000);return;
+      }
+      if(r.status!==204)throw Error();
+      await enqueue(async()=>{
+        if(drafts.get(k)!==state)return;
+        const dirty=tag!==localTags.get(k);
+        await changeRow(k,old=>({...old,rev,dirty}));
+        state.rev=rev;state.dirty=dirty;
+        if(dirty)queueSync(k,state);
+        else status(k,"Cloud saved · v"+rev+" / 已保存到云端");
+      });
+    }catch{
+      status(k,"Saved here · Cloud pending / 已保存在本机，等待同步");
+      queueSync(k,state,60000);
+    }finally{state.busy=false;}
+  }
+  window.addEventListener("online",()=>drafts.forEach((s,k)=>queueSync(k,s,100)));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)drafts.forEach((s,k)=>queueSync(k,s,0));});
+  let writes=Promise.resolve();
+  function enqueue(fn){const result=writes.then(fn);writes=result.catch(()=>{});return result;}
+  function writeRecord(k,d){
+    const key=unlockedKeys.get(getProfileKey(d.cls,d.stu));
+    return enqueue(async()=>{
+      if(!d.pinHash||!key){
+        if(drafts.has(k)||vault[k]?.sealed)throw Error("Unlock required");
+        return changeRow(k,()=>({...d,tag:randomCode()}));
+      }
+      const state=drafts.get(k)||{key,code:randomCode(),rev:0};
+      drafts.set(k,state);
+      const dirty=!state.justRecovered;delete state.justRecovered;
+      const sealed=await crypt(key,encoder.encode(JSON.stringify({data:d,code:state.code})),k);
+      const {cls,stu,prj}=d;
+      await changeRow(k,()=>({cls,stu,prj,pinHash:"locked",sealed,rev:state.rev,dirty,tag:randomCode()}));
+      state.saved=d;state.dirty=dirty;
+      if(!dirty){status(k,"Cloud saved · v"+state.rev+" / 已保存到云端");return;}
+      if(!state.conflict)status(k,"Saved here · Cloud pending / 已保存在本机，等待同步");
+      queueSync(k,state);
+    });
+  }
+  try{db=await dbReady;const rows=await new Promise((resolve,reject)=>{const r=db.transaction("portfolios").objectStore("portfolios").getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});for(const d of rows){if(d.cls&&d.stu&&d.prj){const k=getPortfolioKey(d.cls,d.stu,d.prj);localTags.set(k,d.tag);vault[k]=d;}}for(const d of Object.values(legacy)){if(d.cls&&d.stu&&d.prj){const k=getPortfolioKey(d.cls,d.stu,d.prj);if(!vault[k]){await writeRecord(k,d);vault[k]=d;}}}}catch(e){storageError=e;for(const d of Object.values(legacy)){if(d.cls&&d.stu&&d.prj){const k=getPortfolioKey(d.cls,d.stu,d.prj);if(!vault[k])vault[k]=d;}}}
   try{subs=JSON.parse(stg.get("ykps_subs")||"{}")}catch(e){}
 
   const $=id=>document.getElementById(id);
@@ -1196,11 +1327,11 @@
     if(isDemo()){bar.classList.remove("locked");txt.textContent="Read-only exemplar / 只读范例";btnLock.classList.add("hidden");return;}
     if(locked){
       bar.classList.add("locked");
-      txt.innerHTML=`🔒 <strong>Protected Profile Locked:</strong> Enter <strong>${$("sStu").value}'s</strong> Personal PIN above and click <strong>🔑 Set / Unlock</strong> to view or edit.`;
+      txt.innerHTML=`🔒 <strong>Protected Profile Locked:</strong> Enter <strong>${esc($("sStu").value)}'s</strong> Personal PIN above and click <strong>🔑 Set / Unlock</strong> to view or edit.`;
       btnLock.classList.add("hidden");
     }else if(activePinHash){
       bar.classList.remove("locked");
-      txt.innerHTML=`🛡️ <strong>PIN-Protected &amp; Unlocked for ${$("sStu").value}:</strong> Only your PIN can load or overwrite this portfolio.`;
+      txt.innerHTML=`🛡️ <strong>PIN-Protected &amp; Unlocked for ${esc($("sStu").value)}:</strong> Only your PIN can load or overwrite this portfolio.`;
       btnLock.classList.remove("hidden");
     }else{
       bar.classList.remove("locked");
@@ -1585,6 +1716,7 @@
     if(!editable()||!stu)return false;
     const k=getPortfolioKey(cls,stu,prj),pin=profilePin(cls,stu);
     if(pin && (!sessionUnlocked||activePinHash!==pin))return false;
+    if(activePinHash&&getProfileKey(cls,stu)!==activeIdentity)return false;
     const payload=structuredClone(getData()),seq=++saveSerial;vault[k]=payload;
     activeIdentity=getProfileKey(cls,stu);activeProject=prj;
     $("saveStatus").textContent="Saving on this device… / 正在保存到本设备";
@@ -1592,7 +1724,7 @@
       await writeRecord(k,payload);
       if(seq===saveSerial){safetyRetry=false;stg.set("ykps_active_key_v2",k);const key='ykps_upload_safety::'+k, prior=safetyRead(key),now=Date.now();safetyWrite(key,{localAt:now,first:prior.first||now});$("saveStatus").textContent="Saved on this device / 已保存在本设备 · "+new Date().toLocaleTimeString();safetyUpdate();}
       return true;
-    }catch(e){const before=safetyRetry;safetyRetry=true;$("saveStatus").textContent="SAVE FAILED – download backup / 保存失败，请下载备份";safetyUpdate();if(!before)toast("Save failed. Download an HTML backup now. / 保存失败，请下载HTML备份。");return false;}
+    }catch(e){status(k,"Save failed · Download backup / 保存失败，请下载备份");const before=safetyRetry;safetyRetry=true;$("saveStatus").textContent="SAVE FAILED – download backup / 保存失败，请下载备份";safetyUpdate();if(!before)toast("Save failed. Download an HTML backup now. / 保存失败，请下载HTML备份。");return false;}
   }
   document.querySelectorAll("textarea, #extraNumber, #extraTitle").forEach(e=>{e.oninput=save});
   function checkProfileProtection(){
@@ -1612,25 +1744,39 @@
     refreshLocalDatalist();
     checkProfileProtection();
   };
-  $("sPrj").onchange=()=>{const cls=$("sCls").value,stu=$("sStu").value.trim(),prj=$("sPrj").value;renderMeta();if(getProfileKey(cls,stu)!==activeIdentity){checkProfileProtection();return;}const existing=vault[getPortfolioKey(cls,stu,prj)];activeProject=prj;activeIdentity=getProfileKey(cls,stu);if(existing&&editable()){setData(existing);}else{clearWork();}setEditorLocked(!editable());if(editable()&&stu)save();};
+  $("sPrj").onchange=()=>{const cls=$("sCls").value,stu=$("sStu").value.trim(),prj=$("sPrj").value;renderMeta();if(getProfileKey(cls,stu)!==activeIdentity){checkProfileProtection();return;}const existing=vault[getPortfolioKey(cls,stu,prj)];activeProject=prj;activeIdentity=getProfileKey(cls,stu);if(existing&&editable()){setData(existing);}else{clearWork();}setEditorLocked(!editable());if(editable()&&stu){
+      const k=currentKey(),state=drafts.get(k);
+      if(!existing||!state)save();
+      else{
+        state.saved=existing;status(k,state.message||(state.dirty?"Cloud pending / 等待同步":"Cloud saved · v"+state.rev));
+        if(state.dirty)queueSync(k,state,100);else checkHead(k,state);
+      }
+    }};
 
   $("bSetPin").onclick=async()=>{
     const cls=$("sCls").value,stu=$("sStu").value.trim(),pin=$("sPin").value.trim();
     if(!stu){toast("Enter your First Name + Last Initial first!");$("sStu").focus();return;}
     if(pin.length<4){toast("Personal PIN must be at least 4 characters.");$("sPin").focus();return;}
     const h=await sha256(pin);
+    try{await unlockDrafts(cls,stu,pin,h);}catch{toast("Incorrect PIN or unreadable draft / 密码不正确或无法读取");return;}
     if(cls!==$("sCls").value||stu!==$("sStu").value.trim()||isDemo())return;
     const k=getPortfolioKey(cls,stu,$("sPrj").value),existing=vault[k],known=profilePin(cls,stu);
     if(known && known!==h){toast("❌ Incorrect PIN for "+stu);return;}
     if(existing)setData(existing);
     activePinHash=h;sessionUnlocked=true;activeIdentity=getProfileKey(cls,stu);activeProject=$("sPrj").value;
     $("sPin").value="";setEditorLocked(false);
-    await save();toast(known?`🔓 Unlocked ${stu}'s portfolio!`:`🛡️ Personal PIN set for ${stu}!`);
+    const state=drafts.get(k);
+    if(existing&&state){
+      state.saved=existing;
+      status(k,state.message||(state.dirty?"Saved here · Cloud pending / 等待同步":"Cloud saved · v"+state.rev));
+      if(state.dirty)queueSync(k,state,100);else checkHead(k,state);
+    }else await save();
+    toast(known?`🔓 Unlocked ${stu}'s portfolio!`:`🛡️ Personal PIN set for ${stu}!`);
   };
   $("sPin").onkeydown=e=>{if(e.key==="Enter")$("bSetPin").click()};
 
   $("bLockNow").onclick=()=>{
-    sessionUnlocked=false;applyExtraMeta();
+    sessionUnlocked=false;applyExtraMeta();$("sPin").value="";
     S.forEach(x=>$(x[0]).value="");RF.forEach(x=>$(x[0]).value="");
     photos=[];stagePhotos={};stageAttachments={};stageCaptions={};snapshots=[];
     renderPh();renderStagePhotos();renderSnapshots();updCnt();
@@ -1661,7 +1807,7 @@
     $("phGrid").innerHTML="";
     photos.forEach((src,i)=>{
       const d=document.createElement("div");d.style.cssText="position:relative;width:90px;height:90px;border-radius:8px;overflow:hidden;border:1px solid var(--bd)";
-      d.innerHTML=`<img src="${src}" style="width:100%;height:100%;object-fit:cover"/><button type="button" style="position:absolute;top:2px;right:2px;background:#231815;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer">×</button>`;
+      d.innerHTML=`<img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover"/><button type="button" style="position:absolute;top:2px;right:2px;background:#231815;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer">×</button>`;
       d.querySelector("img").style.cursor="zoom-in";d.querySelector("img").onclick=()=>imagePreview(src);
       d.querySelector("button").onclick=()=>{if(!editable())return;photos.splice(i,1);renderPh();save()};
       $("phGrid").appendChild(d);
@@ -1714,6 +1860,71 @@
     return (m&&m[1]) ? JSON.parse(m[1]) : null;
   }
 
+  function currentKey(){return getPortfolioKey($("sCls").value,$("sStu").value,$("sPrj").value);}
+  document.addEventListener("click",async e=>{
+    if(e.target.closest("#cloudCode")){
+      const k=currentKey(),state=drafts.get(k);
+      if(!sessionUnlocked||isDemo()||!state||!state.saved)return toast("Save and unlock this project first.");
+      return askSecret("Confirm PIN / 确认密码",async pin=>{
+        if(await sha256(pin)!==state.saved.pinHash||!sessionUnlocked||currentKey()!==k)return toast("Incorrect PIN / 密码不正确");
+        prompt("Keep this private with your PIN. One code per project. / 请妥善保管项目恢复码",state.code);
+      });
+    }
+    if(!e.target.closest("#cloudRecover"))return;
+    const code=prompt("Private project recovery code / 项目恢复码")?.trim().toLowerCase();
+    if(!code)return;
+    if(!/^[a-f0-9]{32}$/.test(code))return toast("Invalid recovery code / 恢复码无效");
+    const version=prompt("Version number (blank for latest, last 3 kept) / 版本号，留空获取最新版","");
+    if(version===null)return;
+    askSecret("Enter PIN to recover / 输入密码恢复",pin=>recoverCloud(code,version,pin));
+  });
+  let secretAction=null;
+  function askSecret(title,action){
+    secretAction=action;
+    $("stuPinTitle").textContent=title;
+    $("stuPinDesc").textContent="Keep your project code private. / 请妥善保管恢复码。";
+    $("stuPinPromptIn").value="";$("stuPinErr").style.display="none";
+    $("stuPinMod").classList.add("open");$("stuPinPromptIn").focus();
+  }
+  async function recoverCloud(code,version,pin){
+    $("cloudRecover").disabled=true;
+    try{
+      const h=await sha256(pin);
+      const {key,headers}=await credentials(code,h);
+      if(version.trim())headers["X-Version"]=version.trim();
+      const response=await cloudRequest({headers});
+      if(!response.ok)throw Error();
+      const rev=Number(response.headers.get("X-Version")),head=Number(response.headers.get("X-Head"));
+      const packed=await crypt(key,new Uint8Array(await response.arrayBuffer()),"portfolio:"+rev,true);
+      const raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+      const d={...aClean(raw),pinHash:raw.pinHash};
+      if(d.pinHash!==h)throw Error();
+      if(!confirm("Recover cloud v"+rev+" / "+head+" · "+d.cls+" · "+d.stu+" · "+d.prjT+" · "+d.at+"? / 确认恢复？"))return;
+      pendingCloud={code,rev,head};
+      pendingUnlockAction=d;
+      $("stuPinPromptIn").value=pin;
+      await $("stuPinConfirm").onclick();
+    }catch{toast("Check code, PIN, connection and version. / 请检查恢复码、密码、网络和版本号");}
+    finally{$("cloudRecover").disabled=false;pendingUnlockAction=null;pendingCloud=null;}
+  }
+  let pendingCloud=null;
+  async function confirmRestore(d,pin){
+    const k=getPortfolioKey(d.cls,d.stu,d.prj);
+    await writes;
+    await unlockDrafts(d.cls,d.stu,pin,d.pinHash);
+    const old=vault[k], incoming=pendingCloud;
+    if(drafts.get(k)?.busy)throw Error();
+    if(old){
+      if(!confirm("Replace this device’s "+d.stu+" · "+d.prjT+"? Your current copy will download first. / 替换前将下载当前备份。"))return false;
+      dl(portfolioFilename(old,"html"),mkHtml(old),"text/html");
+    }
+    if(incoming){
+      if(incoming.rev!==incoming.head&&!confirm("Restore older v"+incoming.rev+" as a new cloud version? / 将旧版本另存为最新版本？"))return false;
+      clearTimeout(drafts.get(k)?.timer);
+      drafts.set(k,{code:incoming.code,rev:incoming.head,justRecovered:incoming.rev===incoming.head});
+    }
+    return true;
+  }
   $("resumeHtmlIn").onchange=function(e){
     const f=e.target.files[0];if(!f)return;
     const r=new FileReader();
@@ -1721,9 +1932,10 @@
       try{
         const parsed=parseHtmlPortfolio(ev.target.result);
         if(!parsed){toast("Could not read portfolio data from that file.");return;}
+        if(!parsed.pinHash&&vault[getPortfolioKey(parsed.cls,parsed.stu,parsed.prj)]&&!confirm("Replace existing local work? / 替换本地作品？"))return;
         if(!parsed.pinHash && profilePin(parsed.cls,parsed.stu)){toast("This profile is PIN protected; use a matching protected backup.");return;}
         if(parsed.pinHash){
-          pendingUnlockAction=parsed;
+          pendingCloud=null;pendingUnlockAction=parsed;
           $("stuPinTitle").textContent=`🔒 Unlock ${parsed.stu}'s Portfolio File`;
           $("stuPinDesc").textContent=`Enter ${parsed.stu}'s personal PIN to load this file and prevent accidental edits.`;
           $("stuPinPromptIn").value="";
@@ -1741,12 +1953,18 @@
     r.readAsText(f);e.target.value="";
   };
 
-  $("stuPinCancel").onclick=()=>{pendingUnlockAction=null;$("stuPinMod").classList.remove("open");};
+  $("stuPinCancel").onclick=()=>{secretAction=null;$("stuPinPromptIn").value="";pendingCloud=null;pendingUnlockAction=null;$("stuPinMod").classList.remove("open");};
   $("stuPinConfirm").onclick=async()=>{
-    if(!pendingUnlockAction)return;
-    const h=await sha256($("stuPinPromptIn").value.trim());
-    if(h===pendingUnlockAction.pinHash && (!profilePin(pendingUnlockAction.cls,pendingUnlockAction.stu)||profilePin(pendingUnlockAction.cls,pendingUnlockAction.stu)===h)){
-      const d=pendingUnlockAction;
+    const pin=$("stuPinPromptIn").value.trim(),d=pendingUnlockAction;
+    $("stuPinPromptIn").value="";
+    if(secretAction){
+      const action=secretAction;secretAction=null;$("stuPinMod").classList.remove("open");
+      return action(pin);
+    }
+    if(!d)return;
+    if(await sha256(pin)===d.pinHash){
+      try{if(!await confirmRestore(d,pin))return;}catch{toast("Check local PIN or wait for sync / 请检查密码或等待同步");return;}
+      pendingCloud=null;
       pendingUnlockAction=null;
       $("stuPinMod").classList.remove("open");
       $("demoBanner").style.display="none";
@@ -1766,7 +1984,8 @@
     const unit=d.extra?.title?.trim()||units[d.prj]||(isExtra(d.prj)?"Extra Project "+(d.extra?.number||""):d.prj);
     const clean=value=>Array.from(String(value||"").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}._-]+/gu,"-").replace(/^[.-]+|[.-]+$/g,"")).slice(0,32).join("")||"Unknown";
     const key="ykps_download_v1::"+getPortfolioKey(d.cls,d.stu,d.prj);
-    const [previous,time]=JSON.parse(stg.get(key)||"[0,0]");
+    let previous=0,time=0;
+    try{const pair=JSON.parse(stg.get(key));if(Array.isArray(pair)&&pair.length===2&&pair.every(Number.isSafeInteger)&&pair[1]<253402214400)[previous,time]=pair;}catch{}
     const version=previous+1, stamp=Math.max(Math.floor(now/1000),time+1);
     stg.set(key,JSON.stringify([version,stamp]));
     const shanghai=new Date((stamp+8*3600)*1000).toISOString().slice(0,19).replace("T","_").replaceAll(":","-");
@@ -1951,6 +2170,7 @@
     const s=subs[actKey];
     if(s){
       $("demoBanner").style.display="none";
+      if(profilePin(s.cls,s.stu))return toast("Unlock protected work with the student PIN first.");
       sessionUnlocked=true;
       setData(s);setEditorLocked(false);
       $("dtMod").classList.remove("open");$("mStu").click();
@@ -1960,6 +2180,7 @@
   $("dtResetPin").onclick=()=>{
     const s=subs[actKey];
     if(s){
+      if(Object.entries(vault).some(([k,d])=>getProfileKey(d.cls,d.stu)===getProfileKey(s.cls,s.stu)&&(d.sealed||drafts.has(k))))return toast("Encrypted work requires the original PIN.");
       s.pinHash="";
       const prefix=getProfileKey(s.cls,s.stu)+"::";for(const vk of Object.keys(vault).filter(k=>k.startsWith(prefix))){vault[vk].pinHash="";writeRecord(vk,vault[vk]).catch(()=>toast("PIN reset could not be saved"));}
       stg.set("ykps_subs",JSON.stringify(subs));
@@ -2311,14 +2532,14 @@ const auth=make('div','guided-card guided-form'),authTitle=make('h2'),authText=m
 bi($('bSetPin'),'Open project','打开项目');$('bSetPin').title='Set or enter your personal PIN / 设置或输入个人密码';
 const prjLabel=project.querySelector('label');bi(prjLabel,'4. Choose your project','选择项目');
 function renderProjects(){projectGrid.replaceChildren();const c=$('sCls').value;const available=Array.from($('sPrj').options).filter(o=>c==='TRIAL_TEST'||c==='WAGOLL_EXEMPLAR'||(c==='G8_STEAM'?o.value.startsWith('y8'):o.value.startsWith('y7')));for(const o of available){const b=make('button','guided-project');b.type='button';b.dataset.project=o.value;b.setAttribute('aria-pressed',String(o.selected));const t=TITLES[o.value];const en=make('span','en'),zh=make('span','zh');en.textContent=t[0];zh.textContent=t[1];b.append(image(o.value),en,zh);b.onclick=()=>{setSelect($('sPrj'),o.value);renderProjects();projectGrid.querySelector('[data-project="'+o.value+'"]')?.focus({preventScroll:true});};projectGrid.append(b);}}
-const recover=make('div','guided-card'),rt=make('h2'),rp=make('p');bi(rt,'Recover saved work','恢复已保存作品');bi(rp,'Choose your downloaded HTML backup. If it has a PIN, enter it when asked.','选择已下载的 HTML 备份，按提示输入个人密码。');recover.append(rt,rp,btn('guidedRecoverFile','Choose backup file','选择备份文件',()=>{$('resumeHtmlIn').click();},true),btn('guidedRecoverBack','Back','返回',()=>{restoreMode=false;route('welcome');}));screens.recover.append(recover);
-const homeHero=hero('welcome','My project','我的项目','',''),progress=make('div','guided-progress'),progressFill=make('span'),homeStatus=make('div','guided-kicker'),homeContinue=btn('guidedResumeStage','Continue','继续',()=>openWork('journal',nextPos()),true);homeContinue.classList.add('guided-main-continue');progress.append(progressFill);homeHero.copy.append(progress,homeStatus);screens.home.append(homeHero.h,homeContinue);const homeActions=make('div','guided-actions guided-home-actions');homeActions.append(btn('guidedJourney','My learning journey','我的学习旅程',()=>route('journey'),false,['See all stages and reflections','查看所有阶段与反思']),btn('guidedHelp','Help & examples','帮助与范例',()=>openWork('help')),btn('guidedHistory','Design history','设计历史',()=>openWork('history')),btn('guidedSubmit','Submit work','提交作品',()=>openWork('submit')));screens.home.append(homeActions);const hn=make('p','guided-home-note');bi(hn,'Your work saves on this device. You can revisit any stage.','作品保存在本设备，可返回任何阶段。');screens.home.append(hn);const hs=make('div','guided-subtle');hs.append(btn('guidedSettings','Project & portfolio settings','项目与作品设置',settings),btn('guidedLock','Lock & exit','锁定并退出',()=>{$('bLockNow').click();route('welcome');}));screens.home.append(hs);
+const recover=make('div','guided-card'),rt=make('h2'),rp=make('p');bi(rt,'Recover saved work','恢复已保存作品');bi(rp,'Choose your downloaded HTML backup. If it has a PIN, enter it when asked.','选择已下载的 HTML 备份，按提示输入个人密码。');recover.append(rt,rp,btn("cloudRecover","Recover from cloud","云端恢复",()=>{}),btn('guidedRecoverFile','Choose backup file','选择备份文件',()=>{$('resumeHtmlIn').click();},true),btn('guidedRecoverBack','Back','返回',()=>{restoreMode=false;route('welcome');}));screens.recover.append(recover);
+const homeHero=hero('welcome','My project','我的项目','',''),progress=make('div','guided-progress'),progressFill=make('span'),homeStatus=make('div','guided-kicker'),homeContinue=btn('guidedResumeStage','Continue','继续',()=>openWork('journal',nextPos()),true);homeContinue.classList.add('guided-main-continue');progress.append(progressFill);homeHero.copy.append(progress,homeStatus);screens.home.append(homeHero.h,homeContinue);const homeActions=make('div','guided-actions guided-home-actions');homeActions.append(btn('guidedJourney','My learning journey','我的学习旅程',()=>route('journey'),false,['See all stages and reflections','查看所有阶段与反思']),btn('guidedHelp','Help & examples','帮助与范例',()=>openWork('help')),btn('guidedHistory','Design history','设计历史',()=>openWork('history')),btn('guidedSubmit','Submit work','提交作品',()=>openWork('submit')));screens.home.append(homeActions);const hn=make('p','guided-home-note');bi(hn,'Your work saves on this device. You can revisit any stage.','作品保存在本设备，可返回任何阶段。');hn.id="cloudNote";screens.home.append(hn);const hs=make('div','guided-subtle');hs.append(btn("cloudCode","Private recovery code","项目恢复码",()=>{}),btn('guidedSettings' ,'Project & portfolio settings','项目与作品设置',settings),btn('guidedLock','Lock & exit','锁定并退出',()=>{$('bLockNow').click();route('welcome');}));screens.home.append(hs);
 function renderHome(){const t=title();bi(homeHero.t,...t);homeHero.img.src=ART[$('sPrj').value]||ART.welcome;bi(homeHero.p,'Welcome back, '+$('sStu').value.trim(),'欢迎回来，'+$('sStu').value.trim());const count=[...stageIds,...refIds].filter(has).length;progressFill.style.width=(count/15*100)+'%';homeStatus.textContent=count+' / 15 written sections · 已记录 '+count+' 项';const n=nextPos(),sel=$(n.part==='p1'?'selStageFilter':'selRefFilter'),label=Array.from(sel.options).find(o=>o.value===n.id)?.textContent||'';homeContinue.textContent='Continue → '+label+' / 继续';}
 const journey=make('div','guided-card'),jt=make('h2'),jp=make('p'),path=make('div','guided-path','guidedPath');bi(jt,'My learning journey','我的学习旅程');bi(jp,'Choose any stage. The tick means writing is present, not that your teacher has assessed it.','任选阶段。勾号表示已有文字记录，并不代表老师已评估。');journey.append(btn('guidedJourneyBack','← Project home','项目首页',()=>route('home')),jt,jp,path);screens.journey.append(journey);
 function renderJourney(){path.replaceChildren();const n=nextPos();for(const [part,ids,selId] of [['p1',stageIds,'selStageFilter'],['p2',refIds,'selRefFilter']]){const h=make('h3');bi(h,part==='p1'?'Design journal':'STEAM reflections',part==='p1'?'设计日志':'STEAM 反思');path.append(h);for(const [i,id] of ids.entries()){const b=make('button',n.id===id?'current':'');b.type='button';const icon=make('span'),label=make('span'),state=make('small');icon.textContent=has(id)?'✓':String(i+1);label.textContent=Array.from($(selId).options).find(o=>o.value===id)?.textContent||id;state.textContent=has(id)?'Written / 已填写':n.id===id?'Continue / 继续':'';b.append(icon,label,state);b.onclick=()=>openWork('journal',{part,id});path.append(b);}}path.append(btn('guidedJourneySubmit','Review & submit','检查并提交',()=>openWork('submit'),true));}
 const checklist=make('p','guided-home-note','guidedSubmissionChecklist');$('navSubmit').querySelector('ol').before(checklist);function updateChecklist(){const count=[...stageIds,...refIds].filter(has).length;bi(checklist,count+' of 15 written sections recorded. You may submit incomplete work if your teacher asks.', '已记录 '+count+' / 15 项。老师要求时可提交未完成作品。');}
 const reflectionNext=btn('guidedGoReflections','Continue to reflections','继续 STEAM 反思',()=>openWork('journal',{part:'p2',id:refIds[0]}),true);const submissionNext=btn('guidedGoSubmit','Review & submit','检查并提交',()=>openWork('submit'),true);$('p1').querySelector('.focus-bottom').after(reflectionNext);$('p2').querySelector('.focus-bottom').after(submissionNext);function endButtons(){reflectionNext.hidden=$('selStageFilter').value!==stageIds[8];submissionNext.hidden=$('selRefFilter').value!==refIds[5];}for(const id of ['selStageFilter','selRefFilter'])$(id).addEventListener('change',endButtons);endButtons();
-const workbar=make('div','guided-workbar','guidedWorkbar'),wt=make('div','guided-worktitle'),wi=image('welcome'),wn=make('strong');wt.append(wi,wn);workbar.append(btn('guidedHome','⌂ Home','首页',()=>{if(demo()){$('bExitDemo').click();}savePos();route('home');}),wt,btn('guidedMap','Learning journey','学习旅程',()=>{if(demo())$('bExitDemo').click();savePos();route('journey');}));stu.before(workbar);workbar.hidden=true;
+const workbar=make('div','guided-workbar','guidedWorkbar'),wt=make('div','guided-worktitle'),wi=image('welcome'),wn=make('strong');wt.append(wi,wn,make("small","","cloudWork"));workbar.append(btn('guidedHome','⌂ Home','首页',()=>{if(demo()){$('bExitDemo').click();}savePos();route('home');}),wt,btn('guidedMap','Learning journey','学习旅程',()=>{if(demo())$('bExitDemo').click();savePos();route('journey');}));stu.before(workbar);workbar.hidden=true;
 function renderWork(){wi.src=ART[$('sPrj').value]||ART.welcome;bi(wn,...title());}
 for(const id of ['selStageFilter','selRefFilter'])$(id).addEventListener('change',savePos);for(const b of document.querySelectorAll('[data-p]'))b.addEventListener('click',()=>queueMicrotask(savePos));
 for(const id of ['sCls','sPrj'])$(id).addEventListener('change',()=>{if(mode==='auth')renderProjects();if(mode==='work'){renderWork();}});
