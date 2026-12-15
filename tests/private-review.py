@@ -1,10 +1,10 @@
-"""Fictional submissions only. Run with local static server on 127.0.0.1:8793."""
+"""Fictional submissions only. Run with local static server on localhost:8797."""
 from playwright.sync_api import sync_playwright,expect
 import hashlib,json,io
 from reportlab.pdfgen import canvas
 import os
 
-url=os.getenv('REVIEW_TEST_URL','http://127.0.0.1:8793/')
+url=os.getenv('REVIEW_TEST_URL','http://localhost:8797/')
 passphrase='fictional review key'
 line='I tested two coils and measured 15 volts.'
 work=dict(cls='7B',stu='Test River',prj='y7_p1',st=dict(s1=line),rf={})
@@ -33,17 +33,19 @@ with sync_playwright() as pw:
           })})
         },configurable:true})""")
     p.goto(url)
-    p.wait_for_selector('#guidedTeacher')
+    assert not p.locator('#guidedTeacher').count()
     p.evaluate("guidedSplash.hidden=true")
-    expect(p.locator('#focusVersion')).to_contain_text('Guided Edition 2.2')
-    p.evaluate("h=>localStorage.setItem('ykps_teacher_hash',h)",hashlib.sha256(b'fiction').hexdigest())
-    p.click('#guidedTeacher')
-    p.fill('#pwIn','fiction')
+    expect(p.locator('#focusVersion')).to_contain_text('Guided Edition 2.3')
+    p.evaluate("h=>localStorage.setItem('ykps_teacher_hash',h)",hashlib.sha256(b'fictional teacher').hexdigest())
+    p.evaluate("location.hash='teacher'")
+    p.fill('#pwIn','fictional teacher')
+    if p.locator('#deviceCode').is_visible(): p.fill('#deviceCode','local-test-only-xxxxxxxxxxxxxxxxxxxxxxxxxxxx')
     p.click('#pwOk')
     p.wait_for_selector('#tchView')
     p.set_input_files('#tchLoadHtmlIn',dict(name='sample.html',mimeType='text/html',buffer=html.encode()))
     p.wait_for_selector('[data-submission]',state='attached')
     p.evaluate("document.querySelector('[data-tnav=assessment]').click()")
+    p.fill('#aSearch','Test River')
     p.locator('[data-submission]').first.click()
     p.locator('.a-rubric summary').first.click()
     assert p.locator('[data-band]').first.locator('option[value=A]').is_disabled()

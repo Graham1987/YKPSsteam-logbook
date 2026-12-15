@@ -69,6 +69,7 @@ function validate(d){
 function fromRecord(rec,sections){
   const d=rec.data,text=[],images=[];
   const add=(label,content)=>{if(content?.trim())text.push({label,text:content});};
+  add('Project brief',d.extra?.brief);
   for(const [k,label] of sections){
     add(label,d.st?.[k]||d.rf?.[k]);
     add(label+' · caption',d.stageCaptions?.[k]);
@@ -82,7 +83,7 @@ function fromRecord(rec,sections){
     submission:rec.id,year:d.prj.startsWith('y8')?'8':'7',text,marks:{},notes:'',
     scans:images.filter(Boolean).map(src=>({src,text:'',confirmed:false}))};
 }
-export async function openReview({records,active,years,sections,teacher}){
+export async function openReview({records,direct=false,active,years,sections,teacher}){
   if(!teacher()||document.querySelector('#privateReview'))return;
   const host=node(document.body,'div');host.id='privateReview';
   const root=host.attachShadow({mode:'closed'});node(root,'style',style);
@@ -92,11 +93,11 @@ export async function openReview({records,active,years,sections,teacher}){
   const main=node(shell,'main'),footer=node(shell,'footer'),status=node(footer,'span');
   status.setAttribute('role','status');
   const abort=new AbortController();
-  let db,index=[],d=null,dirty=false,busy=false,timer,vision=false,language=false;
+  let matching,db,index=[],d=null,dirty=false,busy=false,timer,vision=false,language=false;
   function message(s,bad=false){status.textContent=s;status.className=bad?'error':'';}
   function changed(){dirty=true;message('Unsaved changes · Save privately before closing.');}
   function close(){
-    clearTimeout(timer);observer.disconnect();abort.abort();db?.close();d=null;index=[];
+    matching?.abort();clearTimeout(timer);observer.disconnect();abort.abort();db?.close();d=null;index=[];
     main.replaceChildren();dialog.close();host.remove();
   }
   function leave(){if(!dirty||confirm('Discard unsaved review changes?'))close();}
@@ -142,12 +143,18 @@ export async function openReview({records,active,years,sections,teacher}){
       pass.value='';if(repeat)repeat.value='';
       if(db.fresh)await db.save(index);
       [language,vision]=(await Promise.all([availability(false),availability(true)])).map(x=>['available','downloadable','downloading'].includes(x));
-      library();
+      if(direct&&records[0]){
+        const saved=index.find(x=>x.submission===records[0].id);
+        if(saved){d=await db.load(saved.id);validate(d);message('Saved privately on this device.');}
+        else{d=fromRecord(records[0],sections);changed();}
+        if(teacher()&&!abort.signal.aborted)editor();
+      }else library();
     }),'primary');
     (repeat||pass).onkeydown=e=>{if(e.key==='Enter')go.click();};pass.focus();
   }
   function load(id){run('Opening review…',async()=>{d=await db.load(id);validate(d);dirty=false;editor();message('Saved privately on this device.');});}
   function library(){
+    matching?.abort();
     d=null;dirty=false;saveBtn.hidden=true;main.replaceChildren();dialog.scrollTop=0;
     message('Private to this browser · No JumpRope connection');
     const grid=node(main,'div',undefined,'layout');
@@ -187,12 +194,35 @@ export async function openReview({records,active,years,sections,teacher}){
       }),'danger');
     }
   }
-  function editor(){
+  function editor(focus){
     saveBtn.hidden=false;main.replaceChildren();dialog.scrollTop=0;
     const top=node(main,'div',undefined,'row');
     button(top,'‹ Reviews',()=>{if(!dirty||confirm('Discard unsaved changes?'))library();});
     node(top,'h2',d.title,'grow');
-    node(main,'p','Year '+d.year+' · AI drafts '+(language?'supported':'unavailable')+' · Handwriting recognition '+(vision?'supported':'unavailable')+'. '+(!vision||!language?'Manual review remains available. Use desktop Chrome with on-device AI for automation.':'First use may download a browser model. Evidence stays local.'),'sub');
+    const rows=standardsFor(d.year,years[d.year]),src=sources(d);
+    matching?.abort();matching=new AbortController();
+    const signal=matching.signal;
+    const panel=node(main,'article');
+    node(panel,'h2','AI feedback by standard · Year '+d.year);
+    const progress=node(panel,'p',src.length?'Finding evidence on this device… First use downloads about 33 MB.':'Add and verify a transcript below to match handwritten work.','sub');
+    const results=node(panel,'div');
+    if(src.length)import('./matcher.js').then(m=>m.matchWork(rows,src,signal)).then(({matches,limited})=>{
+      if(signal.aborted||!panel.isConnected)return;
+      const ranked=rows.filter(r=>matches[r.code]).sort((a,b)=>matches[b.code].score-matches[a.code].score);
+      progress.textContent=(ranked.length?'Possible matches · Check each quotation before grading.':'No clear match. Review the original work below.')+
+        (limited?' Only a sample was checked.':'')+' English text works best.';
+      for(const r of ranked){
+        const hit=matches[r.code],entry=details(results,(r.display||r.code)+' · '+r.name,r===ranked[0]);
+        node(entry,'p',hit.source,'sub');node(entry,'p','“'+hit.quote+'”','text');
+        node(entry,'p',hit.question);
+        button(entry,d.marks[r.code]?.quote?'Review grade':'Use evidence',()=>{
+          const m=d.marks[r.code]??={};
+          if(!m.quote&&!m.confirmed&&!m.grade){m.quote=hit.quote;m.source=hit.source;changed();}
+          editor(r.code);
+        },'primary');
+      }
+    }).catch(()=>{if(!signal.aborted)progress.textContent='AI matching could not load. Reopen online or check evidence manually below.';});
+    node(panel,'p',language?'Choose standards below to draft scores with on-device AI.':'This browser supports manual scoring. Enter 1–5 with a reason after checking the evidence.','hint');
     const grid=node(main,'div',undefined,'layout'),left=node(grid,'div'),right=node(grid,'div');
     const evidence=node(left,'article');node(evidence,'h2','1 · Student evidence');
     node(evidence,'p','Check the original work here. Cite a section or a verified page in the grade form.','sub');
@@ -238,7 +268,7 @@ export async function openReview({records,active,years,sections,teacher}){
         d.scans.splice(i,1);resetGrades();for(const m of Object.values(d.marks)){m.quote='';m.source='';}editor();
       },'danger');
     }
-    const rows=standardsFor(d.year,years[d.year]);
+
     const standards=node(right,'article');node(standards,'h2','2 · Choose standards');
     button(standards,'Select all academic standards',()=>{
       for(const r of rows)d.marks[r.code]??={};
@@ -257,7 +287,7 @@ export async function openReview({records,active,years,sections,teacher}){
       }
       d.notes=guidance.value;resetGrades();renderMarks();
     };
-    const src=sources(d),selected=rows.filter(r=>d.marks[r.code]);
+    const selected=rows.filter(r=>d.marks[r.code]);
     const ai=button(standards,'Draft evidence-based grades',()=>run('Checking standards…',async()=>{
       for(const row of selected){
         const m=d.marks[row.code];if(m.confirmed||m.grade||m.ai)continue;
@@ -269,7 +299,7 @@ export async function openReview({records,active,years,sections,teacher}){
       }
       message('Check the cited work before recording a grade. Save privately when ready.');
     }),'primary');
-    ai.disabled=!language||!src.length||!selected.length;
+    ai.hidden=!language;ai.disabled=!language||!src.length||!selected.length;
     node(standards,'p','No evidence means no grade. Only submitted text and verified page transcripts are used. Check image-only evidence yourself.','hint');
     const marks=node(right,'div');
     function renderMarks(){
@@ -298,7 +328,9 @@ export async function openReview({records,active,years,sections,teacher}){
       }
       updateSummary();
       for(const r of selected){
-        const m=d.marks[r.code],card=node(marks,'article');node(card,'h3',(r.display||r.code)+' · '+r.name);
+        const m=d.marks[r.code],card=node(marks,'article');
+        if(focus===r.code){focus=null;requestAnimationFrame(()=>card.scrollIntoView({block:'start'}));}
+        node(card,'h3',(r.display||r.code)+' · '+r.name);
         const guide=details(card,'Standard and learning scale · '+r.code);
         node(guide,'p',r.desc);
         node(guide,'p',criteria(r),'text');

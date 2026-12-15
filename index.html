@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="2.2">
+<html lang="en" data-release="2.3">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -161,7 +161,7 @@
       </div>
       <div class="pills">
         <button type="button" class="pill active" id="mStu"><span class="en">Student</span><span class="zh"> / 学生端</span></button>
-        <button type="button" class="pill" id="mTch"><span class="en">Teacher</span><span class="zh"> / 教师端</span></button>
+        <button type="button" class="pill" id="mTch" style="display:none"><span class="en">Teacher</span><span class="zh"> / 教师端</span></button>
       </div>
     </div>
   </div>
@@ -194,7 +194,7 @@
           <button type="button" class="btn btn-d" id="bNewStu" title="Switch to a new blank student session without deleting the previous student's saved draft">👤 New Student</button>
           <button type="button" class="btn btn-n" id="bBackup">⬇ Download Backup / 下载备份</button>
           <button type="button" class="btn btn-n" id="bPortfolioPreview">Preview portfolio / 预览作品集</button>
-          <button type="button" class="btn btn-p" id="bSub1">☁ Submit to Teacher / 提交给老师</button>
+          <button type="button" class="btn btn-n" id="oneDriveBackup">OneDrive backup / 备份</button><button type="button" class="btn btn-p" id="bSub1">☁ Submit to Teacher / 提交给老师</button>
         </div>
       </div>
 
@@ -366,7 +366,7 @@
     </div>
 
     <div class="card row" style="justify-content:space-between">
-      <span style="font-size:12px;color:var(--mut)"><strong>2-Step Submission:</strong> 1) Download portfolio → 2) Drag &amp; drop into YK Pao OneDrive upload tab.</span>
+      <span style="font-size:12px;color:var(--mut)"><strong>Direct submission:</strong> Wait for a teacher inbox receipt.</span>
       <div class="row">
         <button type="button" class="btn btn-p" id="bSub2">☁ Submit to Teacher / 提交给老师</button>
       </div>
@@ -374,12 +374,12 @@
   </div>
 
   <!-- TEACHER PORTAL WITH AUTO-POPULATING ONEDRIVE FOLDER SCANNER -->
-  <div id="tchView" class="hidden"><div class="card" id="assessmentCentre"><h2 style="color:var(--ykp-green-dark);margin:0">Assessment Centre / 评估中心</h2><button type="button" class="btn btn-p" id="openPrivateGrades">Preliminary grades · 初评</button><p>Write feedback in your own words. Individual standards are optional. No overall grade is calculated. / 自由撰写评语，单项等级选填，不自动计算总成绩。</p><p style="font-size:12px;color:var(--mut)">Import portfolios in Received work using Scan OneDrive Folder or Load .html Files. Private records are saved in this browser only; export backups to your school-approved storage.</p><div class="row"><button class="btn btn-n" id="aCSV">Export assessment CSV</button><button class="btn btn-n" id="aBackup">Private assessment backup</button><label class="btn">Restore assessment backup<input type="file" accept=".json" id="aRestore" style="display:none"></label></div><div class="g4"><label>Class / 班级<select id="aClass"><option value="ALL">All classes</option></select></label><label>Project / 项目<select id="aProject"><option value="ALL">All projects</option></select></label><label>Student / 学生<input id="aSearch" placeholder="Search student"></label><label>Assessment type / 评估类型<select id="aMode"><option value="formative">Formative / 形成性</option><option value="summative">Summative / 总结性</option></select></label></div><p id="aCounts"></p><p id="aStatus" role="status"></p><p class="revision-explainer">One current portfolio and one previous backup for each student and project. Remove hides a version here, not in OneDrive. / 每位学生每个项目保留当前版本和上一次备份；移除仅影响本页面。</p><div id="aList" style="max-height:420px;overflow:auto"></div><div id="aPanel" class="hidden" style="margin-top:14px"><h3 id="aTitle"></h3><p id="aVersion"></p><div class="row"><button class="btn btn-p" id="aSave">Save feedback / 保存评语</button><button class="btn btn-n" id="aNext">Save &amp; next / 保存并下一位</button><button class="btn" id="aFeedback">Download student feedback / 下载评语</button><button class="btn" id="aClose">Close / 关闭</button><label><input type="checkbox" id="aComplete" style="width:auto"> Reviewed / 已评阅</label></div><div class="a-layout" style="margin-top:12px"><div class="a-scroll"><h3>Student evidence / 学生证据</h3><div id="aEvidence"></div></div><div class="a-scroll"><h3>Written feedback / 文字评语</h3><div id="aFields"></div><h3>Optional standards / 单项标准（选填）</h3><div id="aRubrics"></div></div></div></div></div>
+  <div id="tchView" class="hidden"><div class="card" id="assessmentCentre"><h2 style="color:var(--ykp-green-dark);margin:0">Assessment Centre / 评估中心</h2><button type="button" class="btn btn-p" id="openPrivateGrades">Preliminary grades · 初评</button><p>Write feedback in your own words. Individual standards are optional. No overall grade is calculated. / 自由撰写评语，单项等级选填，不自动计算总成绩。</p><p style="font-size:12px;color:var(--mut)">Import portfolios in Received work using Scan OneDrive Folder or Load .html Files. Private records are saved in this browser only; export backups to your school-approved storage.</p><div class="row"><button class="btn btn-n" id="aCSV">Export assessment CSV</button><button class="btn btn-n" id="aBackup">Private assessment backup</button><label class="btn">Restore assessment backup<input type="file" accept=".json" id="aRestore" style="display:none"></label></div><div class="g4"><label>Class / 班级<select id="aClass"><option value="ALL">All classes</option></select></label><label>Project / 项目<select id="aProject"><option value="ALL">All projects</option></select></label><label>Student / 学生<input id="aSearch" placeholder="Search student"></label><label>Assessment type / 评估类型<select id="aMode"><option value="formative">Formative / 形成性</option><option value="summative">Summative / 总结性</option></select></label></div><p id="aCounts"></p><p id="aStatus" role="status"></p><p class="revision-explainer">One current portfolio and one previous backup for each student and project. Remove hides a version here, not in OneDrive. / 每位学生每个项目保留当前版本和上一次备份；移除仅影响本页面。</p><div id="aList" style="max-height:420px;overflow:auto"></div><div id="aPanel" class="hidden" style="margin-top:14px"><h3 id="aTitle"></h3><p id="aVersion"></p><div class="row"><button class="btn btn-p" id="aiForStudent">AI feedback by standard / 智能初评</button><button class="btn btn-n" id="aSave">Save feedback / 保存评语</button><button class="btn btn-n" id="aNext">Save &amp; next / 保存并下一位</button><button class="btn" id="aFeedback">Download student feedback / 下载评语</button><button class="btn" id="aClose">Close / 关闭</button><label><input type="checkbox" id="aComplete" style="width:auto"> Reviewed / 已评阅</label></div><div class="a-layout" style="margin-top:12px"><div class="a-scroll"><h3>Student evidence / 学生证据</h3><div id="aEvidence"></div></div><div class="a-scroll"><h3>Written feedback / 文字评语</h3><div id="aFields"></div><h3>Optional standards / 单项标准（选填）</h3><div id="aRubrics"></div></div></div></div></div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div>
-          <strong style="font-size:17px;color:var(--ykp-green-dark)">Educator Review Portal · YK Pao OneDrive 实时核查清单</strong>
-          <div style="font-size:12px;color:var(--mut)">Current portfolios: <strong id="stSub">0</strong> · Test Checks: <strong id="stPing">0</strong> · Missing (from local roster): <strong id="stMiss" style="color:var(--ykp-red)">0</strong></div>
+          <strong style="font-size:17px;color:var(--ykp-green-dark)">Teacher inbox / 教师收件箱</strong>
+          <div style="font-size:12px;color:var(--mut)">Submitted: <strong id="stSub">0</strong> · Resubmitted: <strong id="stAgain">0</strong> · Test Checks: <strong id="stPing">0</strong> · Missing (from local roster): <strong id="stMiss" style="color:var(--ykp-red)">0</strong></div>
         </div>
         <div class="row">
           <a class="btn btn-p" href="https://ykpaoschool-my.sharepoint.com" target="_blank">📁 Open YK Pao OneDrive</a>
@@ -396,6 +396,11 @@
         </div>
       </div>
 
+      <div id="directInbox" style="background:#eef7f1;padding:14px;border-radius:12px;margin:12px 0">
+        <div class="row"><strong id="inboxStatus" role="status">Direct submissions / 直接提交</strong>
+        <button class="btn btn-n" id="inboxRefresh" hidden>Refresh / 刷新</button></div>
+
+      </div>
       <div class="g2" style="margin-top:12px">
         <div style="background:var(--ykp-navy-tint);border:1px solid #b8d4ea;border-radius:11px;padding:12px">
           <label class="lbl" for="odLink" style="color:var(--ykp-navy)">YK Pao OneDrive "Request Files" Upload Link</label>
@@ -433,10 +438,10 @@
 
       <div class="row" style="justify-content:space-between;margin-top:12px">
         <div id="tChips" class="row"></div>
-        <select id="tStatusFilter" style="width:auto;font-size:12px;font-weight:600">
+        <select id="inboxProject" style="max-width:270px" aria-label="Project filter"><option value="">All projects / 全部项目</option></select><select id="tStatusFilter" style="width:auto;font-size:12px;font-weight:600">
           <option value="ALL">Show All Students</option>
           <option value="RECEIVED">✓ Received (Portfolio or Test Check)</option>
-          <option value="MISSING">⚠️ Missing / Not Yet Received</option>
+          <option value="AGAIN">Resubmitted / 再次提交</option><option value="MISSING">⚠️ Missing / Not Yet Received</option>
         </select>
       </div>
       <div id="tGrid" class="rgrid"></div>
@@ -469,6 +474,7 @@
       <input type="password" id="pwIn" placeholder="Enter teacher passcode" />
       <button type="button" class="eye-btn" data-eye="pwIn" title="Show / Hide Passcode" aria-label="Show or hide passcode">👁</button>
     </div>
+    <label id="devicePrompt" hidden>Teacher recovery code · Verify this browser for 30 days<input type="password" id="deviceCode" autocomplete="off"></label>
     <div id="pwErr" role="alert" style="color:var(--ykp-red);font-size:12px;display:none">Incorrect passcode / 密码错误</div>
     <details id="teacherReset" style="margin:14px 0">
       <summary style="cursor:pointer">Forgot teacher passcode? / 忘记教师密码？</summary>
@@ -509,7 +515,7 @@
 (async function(){
   if("serviceWorker" in navigator&&isSecureContext&&location.pathname==="/")navigator.serviceWorker.register("/offline.js").catch(()=>{});
   const DEFAULT_ONEDRIVE_REQUEST_URL = "https://ykpaoschool-my.sharepoint.com/:f:/g/personal/graham_odonoghue_ykpaoschool_cn/IgCfBTewyURmTLKZ1OGQOi5PASsXMGMCyMUaW6AawHGMP1w";
-  const DEFAULT_TEACHER_HASH = "e69b13a86701a495c2947f0a69553d64d14a922d84f86b68191124f275a319c3";
+
 
   const mem={};
   const stg={
@@ -1350,6 +1356,7 @@
 
   function refreshLocalDatalist(){
     const dlEl=$("localRosterList");dlEl.innerHTML="";
+    if(!inbox?.verified)return;
     let localR={};try{localR=JSON.parse(stg.get("ykps_private_rosters")||"{}")}catch(e){}
     const cls=$("sCls").value;
     (localR[cls]||[]).forEach(n=>{const o=document.createElement("option");o.value=n;dlEl.appendChild(o)});
@@ -1694,7 +1701,7 @@
     const s=safetyRead(),now=Date.now(),p=s.file&&!s.uploadCheck,offline=navigator.onLine===false;
     const reminder=s.localAt&&s.localAt>(s.backupAt||0)&&now-(s.backupAt||s.first||s.localAt)>300000;
     $('safetyDeviceStatus').textContent=safetyRetry?'Save failed; download a backup now / 保存失败，请下载备份':s.localAt?'Saved on this device · '+new Date(s.localAt).toLocaleTimeString()+' / 已保存在本设备':'Not yet saved here / 尚未保存在此设备';
-    $('safetyUploadStatus').textContent=s.uploadCheck?'You checked OneDrive. Your teacher still confirms receipt. / 你已检查 OneDrive，老师仍需确认接收。':p?'Download started; upload not confirmed. If it failed, retry with the same file. / 已开始下载，上传未确认。':offline?'Offline: keep a backup and upload once connected. / 当前离线，保留备份后再上传。':reminder?'Before you leave, download a copy of your latest work. / 离开前，请下载最新备份。':'A local save is not a submission. / 本地保存不代表提交。';
+    $('safetyUploadStatus').textContent=deliveryMessage(s)||(s.uploadCheck?'You checked OneDrive. Your teacher still confirms receipt. / 你已检查 OneDrive，老师仍需确认接收。':p?'Download started; upload not confirmed. If it failed, retry with the same file. / 已开始下载，上传未确认。':offline?'Offline: keep a backup and upload once connected. / 当前离线，保留备份后再上传。':reminder?'Before you leave, download a copy of your latest work. / 离开前，请下载最新备份。':'A local save is not a submission. / 本地保存不代表提交。');
   }
   function safetyUpload(file,odUrl){
     const banner=$('subBanner'),k=safetyKey();banner.style.display='block';banner.replaceChildren();
@@ -1716,7 +1723,7 @@
   }
   document.addEventListener('input',e=>{if(e.target.closest('#stuView')&&editable())safetyLast=Date.now();});
   setInterval(()=>{initSafety();if(!document.hidden&&editable()&&$('sStu').value.trim()&&safetyRetry&&Date.now()-safetyLast>5000)save();safetyUpdate();},30000);
-  window.addEventListener('load',initSafety);window.addEventListener('online',safetyUpdate);window.addEventListener('offline',safetyUpdate);
+  setTimeout(initSafety,100);window.addEventListener('load',initSafety);window.addEventListener('online',safetyUpdate);window.addEventListener('offline',safetyUpdate);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){initSafety();safetyUpdate();}else if(safetyRetry&&editable())save();});
 
   async function save(){
@@ -2039,24 +2046,199 @@
     const odUrl=getOneDriveLink();
     requestOneDriveTab(odUrl);
     dl(fileName, html, "text/html");
-    safetyWrite(safetyKey(),{backupAt:Date.now(),file:fileName,uploadCheck:0});
+    safetyWrite(safetyKey(),{backupAt:Date.now(),file:fileName,uploadCheck:0,delivery:''});
     safetyUpload(fileName,odUrl);
     toast("Portfolio download started; upload to OneDrive to submit. / 下载后请上传网盘。");
   }
   $("bPortfolioPreview").onclick=()=>{if(!editable()||!$("sStu").value.trim())return;const host=openJournalPreview("Portfolio preview / 作品集预览");const frame=document.createElement("iframe");frame.setAttribute("sandbox","");frame.style.cssText="width:100%;height:65vh;border:1px solid var(--bd)";frame.srcdoc=mkHtml(getData());host.append(frame);};
-  $("bSub1").onclick=$("bSub2").onclick=doSub;
+  $("bSub1").onclick=$("bSub2").onclick=submitDirect;
+  $("oneDriveBackup").onclick=doSub;
   $("bBackup").onclick=()=>{if(!editable()||!$("sStu").value.trim())return;const d=getData();dl(portfolioFilename(d,"html"),mkHtml(d),"text/html");safetyWrite(safetyKey(),{backupAt:Date.now()});safetyUpdate();toast("Backup download started. Check Downloads. / 备份已开始下载，请查看下载文件夹。");};
 
+  // A submission is an explicit copy, independent of private draft sync.
+  const inboxFetch=(path,opts={})=>fetch('/api/submissions'+path,{
+    cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(45000),...opts
+  });
+  let sending=false;
+  async function submitDirect(){
+    if(sending||!editable()||isDemo())return;
+    initSafety();
+    if(!sessionUnlocked||!activePinHash)return toast('Unlock your project first. / 请先解锁作品。');
+    const data=structuredClone(getData()),id=currentKey(),skey=safetyKey();
+    if(!data.stu||activeIdentity!==getProfileKey(data.cls,data.stu)||activeProject!==data.prj)
+      return toast('Open the project before submitting. / 请先打开作品。');
+    if(!revisionEvidence(data))return toast('Add work or evidence before submitting. / 请先添加内容。');
+    const copy=aClean(data);
+    copy.submittedAt=new Date().toISOString();
+    const file=portfolioFilename(data,'html');
+    // Keep the existing copy even if direct delivery fails.
+    dl(file,mkHtml({...data,submittedAt:copy.submittedAt,pinHash:''}),'text/html');
+    safetyWrite(skey,{file,uploadCheck:0,backupAt:Date.now(),delivery:'sending'});
+    sending=true;
+    $('bSub1').disabled=true;$('bSub2').disabled=true;
+    safetyUpdate();
+    try{
+      await writes;
+      const state=drafts.get(id);
+      if(!state?.saved||state.saved.pinHash!==data.pinHash)throw Error();
+      if(state.conflict)throw Error('conflict');
+      if(!state.rev){
+        await syncDraft(id,state);
+        for(let i=0;state.busy&&i<300;i++)await new Promise(resolve=>setTimeout(resolve,100));
+        if(!state.rev)throw Error();
+      }
+      const {headers}=await credentials(state.code,data.pinHash);
+      const bytes=encoder.encode(JSON.stringify(copy));
+      if(bytes.length>16777216)throw Error('size');
+      const body=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      if(body.byteLength>8388608)throw Error('size');
+      const res=await inboxFetch('',{method:'POST',headers,body});
+      if(!res.ok)throw Error(res.status===413?'size':'');
+      const receipt=await res.json();
+      if(!receipt.receipt||!receipt.received)throw Error();
+      safetyWrite(skey,{delivery:'confirmed',receipt:receipt.receipt,received:receipt.received,duplicate:receipt.duplicate});
+      if(id===currentKey()&&sessionUnlocked)toast('Received by the teacher inbox. / 教师收件箱已收到。');
+    }catch(err){
+      safetyWrite(skey,{delivery:'unconfirmed',failure:err.message});
+      if(id===currentKey()&&sessionUnlocked)toast('No receipt. Retry or upload the downloaded HTML to OneDrive. / 未确认，请重试或上传。');
+    }finally{
+      sending=false;
+      if(editable()){$('bSub1').disabled=false;$('bSub2').disabled=false;}
+      safetyUpdate();
+    }
+  }
+  function deliveryMessage(s){
+    if(s.delivery==='confirmed')return (s.duplicate?'Already submitted':'Submitted')+' · 已提交 · '+new Date(s.received).toLocaleString()+' · Receipt '+s.receipt.slice(0,8)+' · '+s.file;
+    if(s.delivery==='sending'&&sending)return 'Sending to teacher… / 正在提交…';
+    if(s.delivery)return (s.failure==='size'?'File too large. ':s.failure==='conflict'?'Cloud conflict. ':'')+
+      'No receipt. Retry or upload this file to OneDrive / 未确认，请重试或上传至 OneDrive · '+s.file;
+    return '';
+  }
+
+  // Teacher devices must prove the recovery code to the server. Encrypt the
+  // expiring read credential and offline cache with the teacher's local passcode.
+  let inbox=null;
+  const cacheKey='ykps_inbox_device_v1';
+  function inboxStatus(msg){$('inboxStatus').textContent=msg;}
+  function alive(session){return session===inbox&&aTeacher()&&!session.abort.signal.aborted;}
+  function stopInbox(){
+    inbox?.abort.abort();inbox=null;$('localRosterList').replaceChildren();
+    $('inboxRefresh').hidden=true;
+    $('dtTitle').textContent='';$('aSearch').value='';$('newPwIn').value='';
+    $('localRosterInput').value='';$('tChips').replaceChildren();
+    for(const [id,r] of assessRecords)if(r.direct)assessRecords.delete(id);
+    rebuildReceived();
+    for(const id of ['aList','aEvidence','aFields','aRubrics','aTitle','aVersion','dtBody','tGrid'])$(id).replaceChildren();
+    $('dtMod').classList.remove('open');
+  }
+  async function wrapDevice(key,token){
+    const data=await crypt(key,encoder.encode(JSON.stringify(token)),cacheKey);
+    return JSON.stringify(Array.from(data));
+  }
+  let lastTeacherActivity=0,loginAttempt=0;
+  for(const event of ['pointerdown','keydown','wheel','input'])addEventListener(event,()=>{
+    if(inbox)lastTeacherActivity=Date.now();
+  },true);
+  setInterval(()=>{if(inbox&&Date.now()-lastTeacherActivity>=900000)$('mStu').click();},5000);
+  addEventListener('pagehide',()=>{if(inbox)$('mStu').click();else clearTeacherReset();});
+  function teacherLink(){
+    if(location.hash==='#teacher'){
+      if($('guidedSplash'))$('guidedSplash').hidden=true;
+      if(!inbox)$('mTch').click();
+    }else if(inbox)$('mStu').click();
+    else if($('pwMod').classList.contains('open'))$('pwCan').click();
+  }
+  addEventListener('hashchange',teacherLink);
+  addEventListener('load',teacherLink);
+  async function storeDirect(r,session){
+    const sealed=await crypt(session.key,encoder.encode(JSON.stringify(r)),'submission:'+r.direct);
+    if(!alive(session))throw Error();
+    await aPut('submissions','direct:'+r.direct,{seq:r.direct,sealed});
+  }
+  async function downloadDirect(session,meta,read){
+    const chunks=[];
+    for(let i=0;i<Math.ceil(meta.size/1048576);i++){
+      const response=await read('?id='+encodeURIComponent(meta.receipt)+'&part='+i);
+      chunks.push(await response.arrayBuffer());
+    }
+    const blob=new Blob(chunks);
+    const sum=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+    const digest=Array.from(new Uint8Array(sum),x=>x.toString(16).padStart(2,'0')).join('');
+    if(blob.size!==meta.size||digest!==meta.digest)throw Error('Incomplete submission');
+    const raw=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    const data=aClean(raw);
+    const id=await sha256(JSON.stringify(data));
+    const rec={id,data,direct:meta.seq,receipt:meta.receipt,received:meta.received,submittedAt:meta.received};
+    await storeDirect(rec,session);
+    return rec;
+  }
+  async function pollInbox(session){
+    if(!session?.token||!alive(session)||session.busy)return;
+    session.busy=true;
+    const read=async path=>{
+      const response=await inboxFetch(path,{headers:{Authorization:'Bearer '+session.token},
+        signal:AbortSignal.any([session.abort.signal,AbortSignal.timeout(45000)])});
+      if(response.status===403||response.status===401)throw Error('expired');
+      if(!response.ok||!alive(session))throw Error();
+      return response;
+    };
+    let changed=false;
+    try{
+      if(!session.cursor)inboxStatus('Checking submissions… / 正在检查提交…');
+      for(;;){
+        const {messages}=await (await read('?after='+session.cursor)).json();
+        if(!alive(session))return;
+        $('inboxRefresh').hidden=false;
+        if(!session.cache){
+          session.cache=new Map((await aAll('submissions')).filter(r=>r.sealed).map(r=>[r.seq,r]));
+        }
+        for(const meta of messages){
+          if(!alive(session))return;
+          let r;
+          const cached=session.cache.get(meta.seq);
+          if(cached){
+            try{r=decode(await crypt(session.key,cached.sealed,'submission:'+meta.seq,true));}catch{}
+          }
+          if(!r||r.receipt!==meta.receipt)r=await downloadDirect(session,meta,read);
+          if(!alive(session))return;
+          session.cache.delete(meta.seq);
+          if(!assessRecords.has(r.id)){assessRecords.set(r.id,r);changed=true;}
+          session.cursor=meta.seq;
+        }
+        if(messages.length<20)break;
+      }
+      if(alive(session))inboxStatus('Connected · Checked '+new Date().toLocaleTimeString()+' · Refreshes every 30 seconds / 每30秒更新');
+    }catch(err){
+      if(!alive(session))return;
+      if(err.message==='expired'){
+        session.token=null;stg.del(cacheKey);
+        $('mStu').click();toast('Device access expired. Sign in again.');
+      }else inboxStatus('Sync incomplete. Keeping previous work and retrying. Check connection and browser storage.');
+    }finally{
+      session.busy=false;
+      if(changed&&alive(session)){rebuildReceived();renderTch();aList();}
+    }
+  }
+  $('inboxRefresh').onclick=()=>pollInbox(inbox);
+  setInterval(()=>{if(!document.hidden)pollInbox(inbox);},30000);
+  window.addEventListener('online',()=>pollInbox(inbox));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollInbox(inbox);});
+
   // Teacher Portal Authentication
-  $("mStu").onclick=()=>{if(assessActive){aSave();assessActive=null;$("aPanel").classList.add("hidden");}$("stuView").classList.remove("hidden");$("tchView").classList.add("hidden");$("mStu").classList.add("active");$("mTch").classList.remove("active")};
-  $("mTch").onclick=()=>{$("pwErr").style.display="none";$("pwIn").value="";$("pwMod").classList.add("open");$("pwIn").focus()};
-  $("pwCan").onclick=()=>{clearTeacherReset();$("pwMod").classList.remove("open");};
+  $("mStu").onclick=()=>{if(assessActive){aSave();assessActive=null;$("aPanel").classList.add("hidden");}stopInbox();if(location.hash==='#teacher')history.replaceState(null,'',location.pathname+location.search);$("stuView").classList.remove("hidden");$("tchView").classList.add("hidden");$("mStu").classList.add("active");$("mTch").classList.remove("active")};
+  $("mTch").onclick=()=>{
+    if(location.hash!=='#teacher'||inbox)return;
+    $('devicePrompt').hidden=!!stg.get(cacheKey);
+    $('teacherReset').open=!stg.get('ykps_teacher_hash');
+    $("pwErr").style.display="none";$("pwIn").value="";$("pwMod").classList.add("open");$("pwIn").focus()};
+  $("pwCan").onclick=()=>{clearTeacherReset();history.replaceState(null,'',location.pathname+location.search);$("pwMod").classList.remove("open");};
 
   let resetRequest;
   function clearTeacherReset(){
+    loginAttempt++;
     resetRequest?.abort();resetRequest=null;
     $("teacherReset").open=false;
-    for(const id of ["teacherCode","teacherNew","teacherRepeat","pwIn"])$(id).value="";
+    for(const id of ["deviceCode","teacherCode","teacherNew","teacherRepeat","pwIn"])$(id).value="";
     $("teacherNotice").textContent="";$("teacherApply").disabled=false;
   }
   $("teacherReset").ontoggle=()=>{if(!$("teacherReset").open)clearTeacherReset();else $("pwErr").style.display="none";};
@@ -2070,39 +2252,62 @@
     const controller=resetRequest=new AbortController();
     $("teacherApply").disabled=true;note.textContent="Checking code…";
     try{
-      const result=await fetch('/api/teacher-recovery',{method:'POST',cache:'no-store',redirect:'error',
+      const result=await fetch('/api/submissions?connect',{method:'POST',cache:'no-store',redirect:'error',
         credentials:'omit',signal:controller.signal,headers:{Authorization:'Bearer '+code}});
-      if(result.status!==204){
+      if(result.status!==200){
         note.textContent=result.status===429?"Recovery attempts paused. Try again in 15 minutes.":result.status===424?"Recovery isn’t set up on this deployment. Save TEACHER_RECOVERY_CODE as an 8-digit secret in Cloudflare Pages → Production, then retry the deployment.":result.status===503?"Recovery storage is temporarily unavailable. Try again later.":"Code rejected. Check the recovery code.";
         return;
       }
       const hash=await sha256(pass);
+      const wrapped=await wrapDevice(await pinKey(pass,'private-inbox-v1'),(await result.json()).token);
       if(controller.signal.aborted||!$("teacherReset").open)return;
       if(!stg.set("ykps_teacher_hash",hash)){note.textContent="Storage unavailable. Passcode could not be saved.";return;}
+      if(stg.set(cacheKey,wrapped))$('devicePrompt').hidden=true;
       clearTeacherReset();$("pwErr").style.display="none";$("pwIn").focus();
       toast("Teacher passcode updated on this browser. Enter it to unlock.");
     }catch{if(!controller.signal.aborted)note.textContent="Unable to verify. Check your connection.";}
     finally{if(resetRequest===controller)$("teacherApply").disabled=false;}
   };
   async function unlock(){
-    const rawPw=$("pwIn").value.trim();
-    const enteredHash=await sha256(rawPw);
-    const storedHash=stg.get("ykps_teacher_hash") || DEFAULT_TEACHER_HASH;
-    if(enteredHash===storedHash){
+    if(location.hash!=='#teacher'||inbox||$('pwOk').disabled||!$('pwMod').classList.contains('open'))return;
+    const attempt=++loginAttempt,pass=$('pwIn').value.trim(),code=$('deviceCode').value.trim();
+    const valid=()=>attempt===loginAttempt&&location.hash==='#teacher';
+    function fail(msg){if(valid()){$('pwErr').textContent=msg;$('pwErr').style.display='block';}}
+    $('pwOk').disabled=true;
+    try{
+      if(pass.length<12||await sha256(pass)!==stg.get('ykps_teacher_hash'))return fail('Incorrect passcode. Use Forgot teacher passcode to reset.');
+      const key=await pinKey(pass,'private-inbox-v1');
+      let token;
+      if(code){
+        const res=await inboxFetch('?connect',{method:'POST',headers:{Authorization:'Bearer '+code}});
+        if(!res.ok)return fail(res.status===429?'Try again in 15 minutes.':'Device verification failed. Check your recovery code.');
+        token=(await res.json()).token;
+        const wrapped=await wrapDevice(key,token);
+        if(valid())stg.set(cacheKey,wrapped);
+      }else{
+        try{token=decode(await crypt(key,Uint8Array.from(JSON.parse(stg.get(cacheKey))),cacheKey,true));}catch{}
+        const result=token&&await inboxFetch('?verify',{headers:{Authorization:'Bearer '+token}});
+        if(!valid())return;
+        if(result?.status!==204){$('devicePrompt').hidden=false;return fail('Verify this browser with your teacher recovery code.');}
+      }
+      if(!valid()||!/^[a-f0-9]{64}$/.test(token))return;
+      inbox={key,token,verified:true,abort:new AbortController(),cursor:0,busy:false};
+      lastTeacherActivity=Date.now();
       clearTeacherReset();
-      $("pwMod").classList.remove("open");$("stuView").classList.add("hidden");$("tchView").classList.remove("hidden");
-      $("mTch").classList.add("active");$("mStu").classList.remove("active");await initAssessment();renderTch();aList();
-    }else{
-      $("pwErr").style.display="block";
-    }
+      $('pwMod').classList.remove('open');$('stuView').classList.add('hidden');$('tchView').classList.remove('hidden');
+      $('mTch').classList.add('active');$('mStu').classList.remove('active');
+      await initAssessment();if(aTeacher()){renderTch();aList();pollInbox(inbox);}
+    }catch{fail('Teacher access requires an online connection. Please retry.');}
+    finally{$('pwOk').disabled=false;}
   }
   $("pwOk").onclick=unlock;$("pwIn").onkeydown=e=>{if(e.key==="Enter")unlock()};
   $("bLock").onclick=()=>$("mStu").click();
 
   $("bSavePw").onclick=async()=>{
     const np=$("newPwIn").value.trim();
-    if(np.length<6){toast("Passcode must be at least 6 characters.");return;}
+    if(!aTeacher()||np.length<12){toast("Passcode must be at least 12 characters.");return;}
     stg.set("ykps_teacher_hash", await sha256(np));
+    stg.del(cacheKey);
     $("newPwIn").value="";
     toast("✓ Teacher passcode updated (saved as SHA-256 hash locally)!");
   };
@@ -2110,12 +2315,14 @@
   $("odLink").value=getOneDriveLink();
   $("bOdOpen").href=getOneDriveLink();
   $("bOdSave").onclick=()=>{
+    if(!aTeacher())return;
     const val=$("odLink").value.trim() || DEFAULT_ONEDRIVE_REQUEST_URL;
     stg.set("ykps_od_req_link",val);$("odLink").value=val;$("bOdOpen").href=val;
     toast("✓ OneDrive Request Files link saved!");
   };
 
   $("bSaveLocalRoster").onclick=()=>{
+    if(!aTeacher())return;
     let localR={};try{localR=JSON.parse(stg.get("ykps_private_rosters")||"{}")}catch(e){}
     const cls=$("rosterClsSel").value;
     localR[cls]=$("localRosterInput").value.split(",").map(s=>s.trim()).filter(Boolean);
@@ -2137,18 +2344,29 @@
       await aArchive(d,f.lastModified);if(revisionEvidence(clean))added++;else blank++;
     }catch(e){failed++;}}
     rebuildReceived();
-    try{stg.set('ykps_subs',JSON.stringify(subs));}catch(e){aStatus('Received list is ready; local cache full. Export a private backup.',true);}
+    try{stg.set('ykps_subs',JSON.stringify(localSubmissions()));}catch(e){aStatus('Received list is ready; local cache full. Export a private backup.',true);}
     renderTch();aList();toast('Imported: '+added+' · duplicates ignored: '+duplicates+' · empty for review: '+blank+' · unreadable: '+failed);
   }
 
   $("tchScanFolderIn").onchange=function(e){ingestHtmlFiles(e.target.files);e.target.value="";};
   $("tchLoadHtmlIn").onchange=function(e){ingestHtmlFiles(e.target.files);e.target.value="";};
-  $("tStatusFilter").onchange=renderTch;
+  for(const project of P)$("inboxProject").add(new Option(project.t,project.id));
+  $("inboxProject").onchange=$("tStatusFilter").onchange=renderTch;
+  function localSubmissions(){
+    return Object.fromEntries(Object.entries(subs).filter(([k])=>!assessRecords.get(activeSubmissionIds.get(k))?.direct));
+  }
 
   function renderTch(){
-    const ks=Object.keys(subs);
-    const fullCnt=ks.filter(k=>!subs[k].isConnectionTest).length;
-    const pingCnt=ks.filter(k=>subs[k].isConnectionTest).length;
+    if(!aTeacher())return;
+    const project=$("inboxProject").value;
+    const ks=Object.keys(subs).filter(k=>!project||subs[k].prj===project);
+    const current=ks.filter(k=>actCls==="ALL"||subs[k].cls===actCls);
+    const hasWork=profile=>current.some(k=>!subs[k].isConnectionTest&&getProfileKey(subs[k].cls,subs[k].stu)===profile);
+    const repeated=new Set(revisionGroups(assessRecords.values()).filter(g=>g.previous).map(g=>g.current.id));
+    const again=k=>repeated.has(activeSubmissionIds.get(k));
+    $("stAgain").textContent=current.filter(again).length;
+    const fullCnt=current.filter(k=>!subs[k].isConnectionTest).length;
+    const pingCnt=current.filter(k=>subs[k].isConnectionTest).length;
     $("stSub").textContent=fullCnt;
     $("stPing").textContent=pingCnt;
     $("tChips").innerHTML="";
@@ -2156,10 +2374,10 @@
 
     // Count missing across local rosters
     let totalMissing=0;
-    Object.keys(localR).forEach(c=>{
-      (localR[c]||[]).forEach(name=>{ if(!Object.values(subs).some(d=>getProfileKey(d.cls,d.stu)===getProfileKey(c,name))) totalMissing++; });
+    Object.keys(localR).filter(c=>actCls==="ALL"||c===actCls).forEach(c=>{
+      (localR[c]||[]).forEach(name=>{ if(!hasWork(getProfileKey(c,name))) totalMissing++; });
     });
-    $("stMiss").textContent=totalMissing;
+    $("stMiss").textContent=Object.keys(localR).some(c=>(actCls==="ALL"||actCls===c)&&localR[c].length)?totalMissing:"—";
 
     const ab=document.createElement("button");ab.className="pill"+(actCls==="ALL"?" active":"");ab.textContent=`All (${ks.length})`;ab.onclick=()=>{actCls="ALL";renderTch()};$("tChips").appendChild(ab);
     CLASSES.filter(c=>c!=="WAGOLL_EXEMPLAR").forEach(c=>{
@@ -2169,7 +2387,7 @@
 
     $("tGrid").innerHTML="";
     const statusFilter=$("tStatusFilter").value;
-    const filteredKeys=ks.filter(k=> actCls==="ALL" ? true : k.startsWith(actCls+"::"));
+    const filteredKeys=current.filter(k=>statusFilter!=="AGAIN"||again(k));
 
     if(statusFilter!=="MISSING"){
       filteredKeys.forEach(k=>{
@@ -2177,30 +2395,35 @@
         const isPing=Boolean(s.isConnectionTest);
         const t=document.createElement("div");
         t.className="tile "+(isPing?"ping":"done");
-        t.innerHTML=`<span><strong>${esc(s.stu||"Student")}</strong> <small>(${esc(s.cls)})</small>${!isPing?`<br><small>${esc(s.prjT||s.prj||"")}</small>`:""}</span><span>${isPing?"🧪 Test OK":"✓ Portfolio"}</span>`;
-        t.onclick=()=>{actKey=k;$("dtTitle").textContent=(s.stu||"Student")+" ("+s.cls+") · "+(s.prjT||s.prj||"");$("dtBody").replaceChildren();const frame=document.createElement("iframe");frame.setAttribute("sandbox","");frame.style.cssText="width:100%;height:60vh;border:0";frame.srcdoc=mkHtml(s);$("dtBody").append(frame);$("dtMod").classList.add("open");};
+        t.innerHTML=`<span><strong>${esc(s.stu||"Student")}</strong> <small>(${esc(s.cls)})</small>${!isPing?`<br><small>${esc(s.prjT||s.prj||"")}</small>`:""}</span><span>${isPing?"🧪 Test OK":again(k)?"↻ Resubmitted":"✓ Submitted"}</span>`;
+        t.onclick=()=>{if(!aTeacher())return;actKey=k;$('dtEd').hidden=$('dtResetPin').hidden=!!assessRecords.get(activeSubmissionIds.get(k))?.direct;$("dtTitle").textContent=(s.stu||"Student")+" ("+s.cls+") · "+(s.prjT||s.prj||"");$("dtBody").replaceChildren();const frame=document.createElement("iframe");frame.setAttribute("sandbox","");frame.style.cssText="width:100%;height:60vh;border:0";frame.srcdoc=mkHtml(s);$("dtBody").append(frame);$("dtMod").classList.add("open");};
+        if(!isPing){
+          const ai=document.createElement('button');ai.className='btn btn-p';ai.textContent='AI feedback by standard';
+          ai.onclick=e=>{e.stopPropagation();showPrivate(activeSubmissionIds.get(k));};t.append(ai);
+        }
         $("tGrid").appendChild(t);
       });
     }
 
-    if(statusFilter!=="RECEIVED"){
+    if(statusFilter==="MISSING"||statusFilter==="ALL"){
       const rosterClasses=actCls==="ALL"?Object.keys(localR):[actCls];
       rosterClasses.forEach(c=>{
         (localR[c]||[]).forEach(name=>{
           const k=getProfileKey(c,name);
-          if(!Object.values(subs).some(d=>getProfileKey(d.cls,d.stu)===k)){
+          if(!hasWork(k)){
             const t=document.createElement("div");t.className="tile missing";
-            t.innerHTML=`<span><strong>${name}</strong> <small>(${c})</small></span><span>⚠️ Not Sent</span>`;
+            t.innerHTML=`<span><strong>${esc(name)}</strong> <small>(${esc(c)})</small></span><span>Outstanding</span>`;
             $("tGrid").appendChild(t);
           }
         });
       });
     }
   }
-  $("dtAssess").onclick=async()=>{if(!aTeacher())return;const d=subs[actKey];if(!d||d.isConnectionTest){toast("This is a connection test, not a portfolio.");return;}try{const rec=assessRecords.get(activeSubmissionIds.get(actKey));if(!rec)return;$("dtMod").classList.remove("open");await aOpen(rec.id,$("aMode").value);}catch(e){toast("Unable to open assessment: "+e.message);}};
+  $("dtAssess").onclick=async()=>{if(!aTeacher())return;const d=subs[actKey];if(!d||d.isConnectionTest){toast("This is a connection test, not a portfolio.");return;}try{const rec=assessRecords.get(activeSubmissionIds.get(actKey));if(!rec)return;$("dtMod").classList.remove("open");$('navGoAssessment').click();await aOpen(rec.id,$("aMode").value);}catch(e){toast("Unable to open assessment: "+e.message);}};
   $("dtCls").onclick=()=>$("dtMod").classList.remove("open");
-  $("dtDl").onclick=()=>{const s=subs[actKey];if(s)dl(portfolioFilename(s,"html"),mkHtml(s),"text/html")};
+  $("dtDl").onclick=()=>{if(!aTeacher())return;const s=subs[actKey];if(s)dl(portfolioFilename(s,"html"),mkHtml(s),"text/html")};
   $("dtEd").onclick=()=>{
+    if(!aTeacher()||assessRecords.get(activeSubmissionIds.get(actKey))?.direct)return;
     if(!confirm("Teacher override loads a copy into the student editor on this device. For feedback, use Assessment Centre instead. Continue?"))return;
     const s=subs[actKey];
     if(s){
@@ -2213,29 +2436,33 @@
     }
   };
   $("dtResetPin").onclick=()=>{
+    if(!aTeacher()||assessRecords.get(activeSubmissionIds.get(actKey))?.direct)return;
     const s=subs[actKey];
     if(s){
       if(Object.entries(vault).some(([k,d])=>getProfileKey(d.cls,d.stu)===getProfileKey(s.cls,s.stu)&&(d.sealed||drafts.has(k))))return toast("Encrypted work requires the original PIN.");
       s.pinHash="";
       const prefix=getProfileKey(s.cls,s.stu)+"::";for(const vk of Object.keys(vault).filter(k=>k.startsWith(prefix))){vault[vk].pinHash="";writeRecord(vk,vault[vk]).catch(()=>toast("PIN reset could not be saved"));}
-      stg.set("ykps_subs",JSON.stringify(subs));
+      stg.set("ykps_subs",JSON.stringify(localSubmissions()));
       renderTch();
       toast(`✓ Reset PIN for ${s.stu}`);
     }
   };
-  $("bExp").onclick=()=>dl("YKPS_STEAM_All.json",JSON.stringify(subs,null,2),"application/json");
+  $("bExp").onclick=()=>aTeacher()&&dl("YKPS_STEAM_All.json",JSON.stringify(subs,null,2),"application/json");
 
   // Teacher assessment: independent records, no calculated grade. Local teacher device only.
   let assessDb=null, assessRecords=new Map(), assessMarks=new Map(), assessActive=null, assessMode="formative", assessInit=null, assessQueue=Promise.resolve(), assessFailed=false;
   const A_BANDS=[['','Not assessed / 未评估'],['NA','Not applicable / 不适用'],['A*','A* — Exceeds'],['A','A — Meets'],['B','B — Approaching'],['C','C — Beginning'],['D','D — Not yet'],['E','E — Incomplete']];
   const A_FIELDS=[['general','Free-written assessment / 自由评语'],['www','What went well / 优点'],['ebi','Even better if / 改进建议'],['next','Next steps / 下一步'],['observations','Classroom observations (private) / 课堂观察（教师私用）']];
-  const aTeacher=()=>!$('tchView').classList.contains('hidden');
-  $("openPrivateGrades").onclick=async()=>{
+  const aTeacher=()=>inbox?.verified===true&&!$('tchView').classList.contains('hidden');
+  $('aiForStudent').onclick=()=>showPrivate(assessActive);
+  $('openPrivateGrades').onclick=()=>showPrivate();
+  async function showPrivate(id){
     if(!aTeacher())return;
     try{
       const {openReview}=await import("./teacher/review.js");
       await initAssessment();
-      if(aTeacher())openReview({records:aFiltered(),active:assessActive,years:{7:Y7_ROWS,8:Y8_ROWS},
+      if(id&&!assessRecords.has(id))return;
+      if(aTeacher())openReview({records:id?[assessRecords.get(id)]:aFiltered(),direct:!!id,active:id||assessActive,years:{7:Y7_ROWS,8:Y8_ROWS},
         sections:[...S,...RF],teacher:aTeacher});
     }catch{aStatus("Could not load private review. Check your connection and retry.",true);}
   };
@@ -2311,7 +2538,7 @@
     return (cls==='ALL'||r.data.cls===cls)&&(prj==='ALL'||r.data.prj===prj)&&(!q||r.data.stu.toLowerCase().includes(q));
   }
   async function writeRevision(r, updates){
-    const next={...r,...updates};await aPut('submissions',next.id,next);assessRecords.set(next.id,next);
+    const next={...r,...updates};if(r.direct)await storeDirect(next,inbox);else await aPut('submissions',next.id,next);if(!aTeacher())return;assessRecords.set(next.id,next);
     rebuildReceived();renderTch();aList();return next;
   }
   async function flipRevision(id,remove){
@@ -2345,7 +2572,7 @@
   function initAssessment(){
     if(assessInit)return assessInit;assessInit=(async()=>{try{
       assessDb=await new Promise((res,rej)=>{const r=indexedDB.open('ykps_teacher_assessment_v1',1);r.onupgradeneeded=()=>{r.result.createObjectStore('submissions');r.result.createObjectStore('marks');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(Error('Database blocked'));});
-      for(const r of await aAll('submissions'))assessRecords.set(r.id,r);
+      for(const r of await aAll('submissions'))if(!r.sealed)assessRecords.set(r.id,r);
       for(const m of await aAll('marks'))assessMarks.set(m.id,m);
       for(const d of Object.values(subs)){if(d&&!d.isConnectionTest)try{await aArchive(d);}catch(e){aStatus('Some old cached submissions could not be archived. Re-import the original from OneDrive.',true);}}
       rebuildReceived();aStatus('Local assessment storage ready. OneDrive originals are unchanged. / 本地评估存储已就绪。');
@@ -2510,15 +2737,15 @@
   const hnote=make('p','nav-note');hnote.append(bi('Writing support is also available in your journal.','学习日志中也可选择写作支架。'));help.append(hnote);
   const helpSupport=make('div','nav-actions');for(const [val,en,zh] of [['core','Guiding questions','引导问题'],['eal','Sentence starters','句式支架'],['ext','Extension challenges','拓展挑战']]){const b=button('navSupport_'+val,en,zh);b.onclick=()=>{$('selScaffold').value=val;$('selScaffold').dispatchEvent(new Event('change',{bubbles:true}));studentRoute('journal');};helpSupport.append(b);}help.append(helpSupport);
   const rub=make('details','nav-advanced','navRubrics');const rs=make('summary');rs.append(bi('Assessment standards & rubrics','评价标准与量规'));rub.append(rs,$('p3'));help.append(rub);rub.addEventListener('toggle',()=>{if(rub.open)show($('p3'),true);});
-  const submit=make('section','card','navSubmit');heading(submit,'Submit to teacher','提交给老师','Submit only when your teacher asks. Your working portfolio stays on this device.','老师要求时再提交，原作品仍保存在本设备。');
-  const ol=make('ol','nav-steps');for(const [en,zh] of [['Preview your portfolio if needed.','需要时先预览作品集。'],['Download it and open the school upload page.','下载作品集并打开学校上传页面。'],['Choose the downloaded file, upload it, and look for the green tick.','选择下载的文件，上传并确认绿色勾号。']]){const li=make('li');li.append(bi(en,zh));ol.append(li);}submit.append(ol);
-  const sa=make('div','nav-actions');sa.append(oldActions.querySelector('#bPortfolioPreview'),oldActions.querySelector('#bSub1'));sa.querySelector('#bSub1').textContent='Download & open upload page / 下载并打开上传页面';submit.append(sa);
-  const note=make('p','nav-note');note.append(bi('Downloading is not submission. Your teacher does not need your personal PIN to read the file.','仅下载不代表提交，老师无需你的个人密码即可阅读。'));submit.append(note);
+  const submit=make('section','card','navSubmit');heading(submit,'Submit to teacher','提交给老师','Send a copy when your teacher asks. Your draft stays private.','老师要求时再提交，原作品仍保存在本设备。');
+  const ol=make('ol','nav-steps');for(const [en,zh] of [['Preview your portfolio if needed.','需要时先预览作品集。'],['Click Submit and wait for a receipt.','点击提交并等待回执。'],['Keep the HTML copy. Use OneDrive if delivery fails.','保留 HTML 副本。若提交失败，请上传至 OneDrive。']]){const li=make('li');li.append(bi(en,zh));ol.append(li);}submit.append(ol);
+  const sa=make('div','nav-actions');sa.append(oldActions.querySelector('#bPortfolioPreview'),oldActions.querySelector('#bSub1'),oldActions.querySelector('#oneDriveBackup'));submit.append(sa);
+  const note=make('p','nav-note');note.append(bi('OneDrive backup opens the school upload page. Upload the downloaded HTML there if needed.','OneDrive 备份需要手动上传下载的 HTML 文件。'));submit.append(note);
   const sett=make('section','card','navStudentSettings');heading(sett,'Portfolio settings','作品集设置','Keep a backup, continue saved work or test the upload connection.','备份、继续已保存作品或测试上传连接。');
   const sta=make('div','nav-actions');sta.append(oldActions.querySelector('#bBackup'),oldActions.querySelector('label:has(#resumeHtmlIn)'),oldActions.querySelector('#bTestPing'),oldActions.querySelector('#bNewStu'));sett.append(sta);const stnote=make('p','nav-note');stnote.append(bi('A personal backup does not send work to your teacher. After continuing saved work, choose My journal.','个人备份不会提交给老师。恢复作品后请选择我的学习日志。'));sett.append(stnote);
   const panels={journal,help,history,submit,settings:sett};let current='journal',showProfile=false;
   const snav=nav('studentNavigation',[
-    ['journal','My journal','我的学习日志','Write & add evidence','写作与证据'],['help','Examples & help','范例与帮助','WAGOLLs & support','范例与支架'],['history','Design history','设计历史','Save & compare versions','保存与对比版本'],['submit','Submit to teacher','提交给老师','Preview & upload','预览与上传']
+    ['journal','My journal','我的学习日志','Write & add evidence','写作与证据'],['help','Examples & help','范例与帮助','WAGOLLs & support','范例与支架'],['history','Design history','设计历史','Save & compare versions','保存与对比版本'],['submit','Submit to teacher','提交给老师','Preview & send','预览与上传']
   ],'snav',studentRoute);
   head.after(snav);snav.after(journal,help,history,submit,sett);oldFooter.classList.add('hidden');
   // Original bottom submission control is retained for compatibility, not duplicated on screen.
@@ -2547,10 +2774,10 @@
   admin.append(receive.querySelector('.g2'),$('localRosterInput').closest('div').parentElement);const aExports=$('aCSV').parentElement;admin.append(aExports,$('bExp'));
   const classTitle=make('h2','nav-heading','navReceiveTitle');receiveTop.before(classTitle);const description=make('p','nav-desc','navReceiveDesc');classTitle.after(description);
   const teacherNav=nav('teacherNavigation',[
-    ['received','Received work','已收作品','Import submissions','导入作品'],['overview','Class overview','班级概览','Received & missing','接收与缺交'],['assessment','Assessment centre','评估中心','Read & write feedback','阅读与评语'],['admin','Administration','管理','Settings & backups','设置与备份']
+    ['received','Received work','已收作品','Direct & imported work','导入作品'],['overview','Class overview','班级概览','Received & missing','接收与缺交'],['assessment','Assessment centre','评估中心','Read & write feedback','阅读与评语'],['admin','Administration','管理','Settings & backups','设置与备份']
   ],'tnav',teacherRoute);
   tch.prepend(teacherTop,teacherNav,$('aStatus'));tch.append(admin);const overviewMarks=make('p','nav-note','navMarkCounts');description.after(overviewMarks);const updateMarkCounts=()=>{overviewMarks.textContent=$('aCounts').textContent;};new MutationObserver(updateMarkCounts).observe($('aCounts'),{childList:true,subtree:true});updateMarkCounts();
-  function teacherRoute(k){show(receive,k==='received'||k==='overview');show(receiveActions,k==='received');show(assess,k==='assessment');show(admin,k==='admin');show(overviewMarks,k==='overview');press(teacherNav,'tnav',k);classTitle.replaceChildren(bi(k==='overview'?'Class overview':'Received work',k==='overview'?'班级概览':'已收作品'));description.replaceChildren(bi(k==='overview'?'Check received and missing submissions using your roster.':'Import downloaded or synced OneDrive HTML files, then open Assessment centre to mark.',k==='overview'?'按班级名单核对接收与缺交。':'导入下载或同步的作品集，再进入评估中心批阅。'));}
+  function teacherRoute(k){show(receive,k==='received'||k==='overview');show(receiveActions,k==='received');show(assess,k==='assessment');show(admin,k==='admin');show(overviewMarks,k==='overview');press(teacherNav,'tnav',k);classTitle.replaceChildren(bi(k==='overview'?'Class overview':'Received work',k==='overview'?'班级概览':'已收作品'));description.replaceChildren(bi(k==='overview'?'Check received and missing submissions using your roster.':'Direct submissions appear here. Scan OneDrive once for earlier files.',k==='overview'?'按班级名单核对接收与缺交。':'直接提交自动显示。旧文件请从 OneDrive 导入。'));}
   const goMark=button('navGoAssessment','Open assessment centre','进入评估中心');goMark.onclick=()=>teacherRoute('assessment');receiveActions.append(goMark);
   const importMore=button('navImportMore','Import more work','导入更多作品');importMore.onclick=()=>teacherRoute('received');assess.querySelector('h2').after(importMore);
   teacherRoute('received');
@@ -2617,7 +2844,7 @@ function setSelect(sel,v){if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Ev
 function openWork(dest='journal',p){route('work');document.querySelector('[data-snav='+dest+']').click();if(dest==='submit')updateChecklist();if(dest==='journal'&&p){document.querySelector('[data-p='+p.part+']').click();setSelect($(p.part==='p1'?'selStageFilter':'selRefFilter'),p.id);}savePos();window.scrollTo(0,0);}
 function settings(){route('work');if($('navSettings').getAttribute('aria-pressed')!=='true')$('navSettings').click();document.body.classList.add('guided-settings');}
 function authenticate(fresh){restoreMode=false;if(fresh&&unlocked())$('bLockNow').click();if(fresh){$('bNewStu').click();}authTitle.textContent=fresh?'Start a new project / 开始新项目':'Continue your work / 继续学习';route('auth');}
-const wel=hero('welcome','Welcome to STEAM','欢迎来到 STEAM','Imagine · Design · Create · Improve','想象 · 设计 · 创造 · 改进');screens.welcome.append(wel.h);const wa=make('div','guided-actions');wa.append(btn('guidedContinue','Continue my work','继续学习',()=>authenticate(false),true,['Open your existing portfolio','打开已有作品集']),btn('guidedNew','Start a new project','开始新项目',()=>authenticate(true),false,['Choose your class and project','选择班级与项目']));screens.welcome.append(wa);const ws=make('div','guided-subtle');ws.append(btn('guidedRecover','Recover saved work','恢复作品',()=>{restoreMode=true;route('recover');}),btn('guidedTeacher','Teacher access','教师入口',()=>{$('mTch').click();}));screens.welcome.append(ws);const release=make('small','guided-home-note');release.textContent='Guided Edition '+document.documentElement.dataset.release;screens.welcome.append(release);
+const wel=hero('welcome','Welcome to STEAM','欢迎来到 STEAM','Imagine · Design · Create · Improve','想象 · 设计 · 创造 · 改进');screens.welcome.append(wel.h);const wa=make('div','guided-actions');wa.append(btn('guidedContinue','Continue my work','继续学习',()=>authenticate(false),true,['Open your existing portfolio','打开已有作品集']),btn('guidedNew','Start a new project','开始新项目',()=>authenticate(true),false,['Choose your class and project','选择班级与项目']));screens.welcome.append(wa);const ws=make('div','guided-subtle');ws.append(btn('guidedRecover','Recover saved work','恢复作品',()=>{restoreMode=true;route('recover');}));screens.welcome.append(ws);const release=make('small','guided-home-note');release.textContent='Guided Edition '+document.documentElement.dataset.release;screens.welcome.append(release);
 const auth=make('div','guided-card guided-form'),authTitle=make('h2'),authText=make('p');bi(authText,'Choose your class, name, PIN and project. Then select Open project.','选择班级、姓名、个人密码和项目，然后打开项目。');const authFields=make('div'),projectGrid=make('div','guided-grid','guidedProjectGrid'),authOpen=make('div','guided-actions'),authFoot=make('div','guided-subtle');authFoot.append(btn('guidedAuthBack','Back to welcome','返回首页',()=>route('welcome')));auth.append(authTitle,authText,authFields,projectGrid,authOpen,authFoot);screens.auth.append(auth);
 // Same original PIN button; no replacement authentication or duplicate form fields.
 bi($('bSetPin'),'Open project','打开项目');$('bSetPin').title='Set or enter your personal PIN / 设置或输入个人密码';

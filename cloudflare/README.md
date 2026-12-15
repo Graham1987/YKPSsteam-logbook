@@ -35,3 +35,15 @@ Use a disposable local Pages/Workers emulator with a local DB binding, the migra
     python tests/browser.py
 
 The tests use fictional work only. The browser test suppresses external OneDrive navigation. Keep the encrypted-draft reader when rolling back the UI. The original build cannot read encrypted rows and could overwrite them.
+
+## Guided Edition 2.3
+
+Use the development site root for students and /#teacher for staff. The fragment only opens sign-in. Teacher access requires a private browser passcode and a server-verified device. First use or expiry requires the existing TEACHER_RECOVERY_CODE. With no local passcode, use the reset form to set one. Device tokens are encrypted locally and expire after 30 days. Rotating the Cloudflare secret invalidates device access at the next check. Lock before leaving. Use a dedicated teacher browser profile. Legacy imports and manual feedback retain their local storage format. Private AI reviews require their separate encryption passphrase.
+
+Submit creates a separate teacher-readable snapshot in D1. This copy uses Cloudflare storage encryption and is accessible to database administrators. Draft recovery remains separate. The inbox creates its tables on demand. It caps submissions at 8 MiB compressed, 16 MiB expanded, 50 distinct versions per portfolio credential and 192 MiB of compressed payloads overall. Monitor D1 and Workers limits. Keep the HTML backup and use the OneDrive upload if there is no receipt. Existing OneDrive uploads still require import. Counts use the local roster. Student names are self-reported.
+
+AI evidence matching runs locally on English text and verified transcripts. It samples up to 72 excerpts and suggests quotations for review. Similarity is never converted into a grade. Generative drafts and automatic handwriting transcription require browser LanguageModel support. Confirm the source and reason for every score. No grades go to students through this feature.
+
+The assets in teacher/model include the quantized Xenova/all-MiniLM-L6-v2 model and vocabulary at revision 751bff37182d3f1213fa05d7196b954e230abad9 (Apache 2.0, see LICENSE), and ONNX Runtime Web 1.20.1 (MIT, see ort-license). The SHA-256 digest of mini.onnx is afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1.
+
+For teacher tests use a disposable local Pages instance on localhost port 8797 with the fictional binding from tests/inbox.py. Run python tests/inbox.py, python tests/teacher-recovery.py and MOCK_AI=1 python tests/private-review.py. Never use test credentials on a deployed site.
