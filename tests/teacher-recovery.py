@@ -1,10 +1,11 @@
 """Run with the local Pages emulator and a fictional TEACHER_RECOVERY_CODE binding."""
+import os
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     p=b.new_page()
     p.set_default_timeout(5000)
-    p.goto('http://localhost:8794/')
+    p.goto(os.getenv('LOCAL_RECOVERY_URL','http://localhost:8794/'))
     p.wait_for_selector('#guidedTeacher')
     p.evaluate('guidedSplash.hidden=true')
     p.click('#guidedTeacher')
@@ -15,7 +16,7 @@ with sync_playwright() as pw:
     p.click('#teacherApply')
     expect(p.locator('#teacherNotice')).to_contain_text('rejected')
     assert not p.evaluate("localStorage.getItem('ykps_teacher_hash')")
-    p.fill('#teacherCode','local-test-only-'+'x'*28)
+    p.fill('#teacherCode',os.getenv('TEST_RECOVERY_CODE','local-test-only-'+'x'*28))
     p.click('#teacherApply')
     expect(p.locator('#teacherNew')).to_be_hidden()
     p.fill('#pwIn','Fictional password')

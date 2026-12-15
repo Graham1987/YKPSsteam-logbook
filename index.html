@@ -473,7 +473,7 @@
     <details id="teacherReset" style="margin:14px 0">
       <summary style="cursor:pointer">Forgot teacher passcode? / 忘记教师密码？</summary>
       <p style="font-size:13px">Use the private Cloudflare recovery code to set a passcode for this browser only. Encrypted reviews keep their own passphrase.</p>
-      <label class="lbl">Recovery code<input type="password" autocomplete="off" id="teacherCode" maxlength="512"></label>
+      <label class="lbl">Recovery code<input type="password" placeholder="8 digits or existing long code" autocomplete="off" id="teacherCode" maxlength="512"></label>
       <label class="lbl">New teacher passcode (12+ characters)<input type="password" autocomplete="new-password" id="teacherNew"></label>
       <label class="lbl">Confirm new passcode<input type="password" autocomplete="new-password" id="teacherRepeat"></label>
       <button type="button" class="btn btn-p" id="teacherApply">Set new passcode</button>
@@ -2066,14 +2066,14 @@
     if(pass.length<12||pass!==$("teacherRepeat").value.trim()||pass===code){
       note.textContent="Use a separate passcode of at least 12 characters and repeat it exactly.";return;
     }
-    if(!/^[!-~]{32,512}$/.test(code)){note.textContent="Use the 32+ character recovery code from your administrator.";return;}
+    if(!/^(?:[0-9]{8}|[!-~]{32,512})$/.test(code)){note.textContent="Enter your 8-digit recovery code or existing long code.";return;}
     const controller=resetRequest=new AbortController();
     $("teacherApply").disabled=true;note.textContent="Checking code…";
     try{
       const result=await fetch('/api/teacher-recovery',{method:'POST',cache:'no-store',redirect:'error',
         credentials:'omit',signal:controller.signal,headers:{Authorization:'Bearer '+code}});
       if(result.status!==204){
-        note.textContent=result.status===503?"Recovery is not configured. Set TEACHER_RECOVERY_CODE in Cloudflare Pages and redeploy.":"Code rejected. Check the recovery code.";
+        note.textContent=result.status===429?"Recovery attempts paused. Try again in 15 minutes.":result.status===503?"Recovery unavailable. Check TEACHER_RECOVERY_CODE and the DB binding in Cloudflare Pages, then redeploy.":"Code rejected. Check the recovery code.";
         return;
       }
       const hash=await sha256(pass);
