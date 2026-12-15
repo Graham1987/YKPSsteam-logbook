@@ -2059,7 +2059,7 @@
     for(const id of ["teacherCode","teacherNew","teacherRepeat","pwIn"])$(id).value="";
     $("teacherNotice").textContent="";$("teacherApply").disabled=false;
   }
-  $("teacherReset").ontoggle=()=>{if(!$("teacherReset").open)clearTeacherReset();};
+  $("teacherReset").ontoggle=()=>{if(!$("teacherReset").open)clearTeacherReset();else $("pwErr").style.display="none";};
   $("teacherApply").onclick=async()=>{
     const code=$("teacherCode").value.trim(),pass=$("teacherNew").value.trim();
     const note=$("teacherNotice");
@@ -2073,7 +2073,7 @@
       const result=await fetch('/api/teacher-recovery',{method:'POST',cache:'no-store',redirect:'error',
         credentials:'omit',signal:controller.signal,headers:{Authorization:'Bearer '+code}});
       if(result.status!==204){
-        note.textContent=result.status===429?"Recovery attempts paused. Try again in 15 minutes.":result.status===503?"Recovery unavailable. Check TEACHER_RECOVERY_CODE and the DB binding in Cloudflare Pages, then redeploy.":"Code rejected. Check the recovery code.";
+        note.textContent=result.status===429?"Recovery attempts paused. Try again in 15 minutes.":result.status===424?"Recovery isn’t set up on this deployment. Save TEACHER_RECOVERY_CODE as an 8-digit secret in Cloudflare Pages → Production, then retry the deployment.":result.status===503?"Recovery storage is temporarily unavailable. Try again later.":"Code rejected. Check the recovery code.";
         return;
       }
       const hash=await sha256(pass);

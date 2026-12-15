@@ -5,7 +5,7 @@ export async function onRequest({request,env}){
   if(request.method!=='POST')return reply(405);
   if(request.headers.get('Origin')!==new URL(request.url).origin)return reply(403);
   const secret=env.TEACHER_RECOVERY_CODE?.trim()||'';
-  if(!valid(secret))return reply(503);
+  if(!valid(secret))return reply(424);
   const supplied=request.headers.get('Authorization')||'';
   if(!supplied.startsWith('Bearer ')||!valid(supplied.slice(7)))return reply(403);
   if(secret.length===8){
