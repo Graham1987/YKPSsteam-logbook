@@ -86,9 +86,6 @@ with sync_playwright() as pw:
           })})
         }})""")
     t.get_by_text('AI mark this section',exact=True).first.click()
-    t.get_by_label('Review passphrase').fill('fictional review pass')
-    t.get_by_label('Confirm passphrase').fill('fictional review pass')
-    t.get_by_text('Create & open').click()
     dlg=t.locator('#privateReview dialog')
     expect(dlg.locator('.answer blockquote')).to_be_visible(timeout=45000)
     dlg.get_by_text('View original',exact=False).first.click()
@@ -114,8 +111,6 @@ with sync_playwright() as pw:
     expect(dlg.locator('footer')).to_contain_text('Saved privately')
     dlg.get_by_text('Lock & close').click()
     t.click('#aiForStudent')
-    t.get_by_label('Review passphrase').fill('fictional review pass')
-    dlg.get_by_text('Unlock',exact=True).click()
     expect(dlg.locator('.quick .good')).to_contain_text('Fictional note on the revised sides.')
     expect(dlg.locator('.quick .good')).to_contain_text('3 / 5')
     if mock:

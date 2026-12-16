@@ -94,7 +94,7 @@ function fromRecord(rec,sections){
     submission:rec.id,year:d.prj.startsWith('y8')?'8':'7',text,marks:{},notes:'',
     scans:images.filter(Boolean).map(src=>({src,text:'',confirmed:false}))};
 }
-export async function openReview({initial,practice=false,records,direct=false,active,years,sections,teacher}){
+export async function openReview({sessionKey,initial,practice=false,records,direct=false,active,years,sections,teacher}){
   if(!teacher()||document.querySelector('#privateReview'))return;
   const host=node(document.body,'div');host.id='privateReview';
   const root=host.attachShadow({mode:'closed'});node(root,'style',style);
@@ -142,33 +142,33 @@ export async function openReview({initial,practice=false,records,direct=false,ac
     await db.save(next,d.id,d);index=next;dirty=false;message('Saved privately on this device.');
   }
   const saveBtn=button(footer,'Save privately',()=>run('Saving…',save),'primary');saveBtn.hidden=true;
-  function unlock(){
-    const card=node(main,'article',undefined,'lock');
-    node(card,'h2',db.fresh?'Create a private review space':'Unlock private reviews');
-    node(card,'p','Scans, reasons and grades stay encrypted in this browser. Only use a teacher device. No student sharing or export.');
-    node(card,'p','Keep this separate passphrase safe. It cannot be reset. Clearing browser data removes these reviews. Auto-lock after 15 minutes of inactivity. Save before leaving.','hint');
-    const pass=input(card,'Review passphrase','','password');
-    const repeat=db.fresh?input(card,'Confirm passphrase','','password'):null;
-    const go=button(card,db.fresh?'Create & open':'Unlock',()=>run('Unlocking…',async()=>{
-      if(pass.value.length<12||repeat&&pass.value!==repeat.value)throw Error('Use at least 12 characters and matching entries.');
-      try{index=await db.unlock(pass.value);}catch{throw Error('Unable to unlock. Check your review passphrase.');}
-      pass.value='';if(repeat)repeat.value='';
-      if(db.fresh)await db.save(index);
+  async function enter(){
+      index=db.index;
       language=['available','downloadable','downloading'].includes(await availability(false));
+      if(!teacher()||abort.signal.aborted)return;
       if(direct&&records[0]){
         const saved=index.find(x=>x.submission===records[0].id);
         if(saved){d=await db.load(saved.id);validate(d);message('Saved privately on this device.');}
         else{d=fromRecord(records[0],sections);changed();}
         if(teacher()&&!abort.signal.aborted)editor();
       }else library();
-    }),'primary');
-    (repeat||pass).onkeydown=e=>{if(e.key==='Enter')go.click();};pass.focus();
   }
   function load(id){run('Opening review…',async()=>{d=await db.load(id);validate(d);dirty=false;editor();message('Saved privately on this device.');});}
   function library(){
     matching?.abort();
     d=null;dirty=false;saveBtn.hidden=true;main.replaceChildren();dialog.scrollTop=0;
     message('Private to this browser · No JumpRope connection');
+    if(db.legacy){
+      const link=details(main,'Bring in older encrypted reviews');
+      node(link,'p','Only older reviews need their original passphrase once. You can keep marking without it. Originals stay encrypted on this browser.');
+      const previous=input(link,'Previous review passphrase','','password');
+      button(link,'Import older reviews',()=>run('Checking older reviews…',async()=>{
+        try{index=await db.importLegacy(previous.value);}
+        catch(e){throw Error(e.name==='OperationError'?'Unable to unlock older reviews. Originals are unchanged.':'Import failed. Check storage or reopen reviews. Originals are unchanged.');}
+        if(abort.signal.aborted)return;
+        previous.value='';library();message('Older reviews copied. Use your teacher login from now on.');
+      }));
+    }
     const grid=node(main,'div',undefined,'layout');
     const card=node(grid,'article');
     node(card,'h2','Start with paper');
@@ -212,6 +212,7 @@ export async function openReview({initial,practice=false,records,direct=false,ac
     const top=node(main,'div',undefined,'row');
     if(!practice)button(top,'‹ Reviews',()=>{if(!dirty||confirm('Discard unsaved changes?'))library();});
     node(top,'h2',d.title,'grow');
+    if(db?.legacy)node(main,'p','Older reviews are stored separately. Use ‹ Reviews to import them once.','hint');
     const rows=standardsFor(d.year,years[d.year]),src=sources(d);
     matching?.abort();matching=new AbortController();
     const signal=matching.signal;
@@ -438,6 +439,11 @@ export async function openReview({initial,practice=false,records,direct=false,ac
     if(!abort.signal.aborted){editor();message('Practice only · Scores disappear when you close.');}
     return;
   }
-  try{db=await vault();if(!abort.signal.aborted)unlock();else db.close();}
-  catch{message('Private storage unavailable. Check browser permissions.',true);}
+  try{
+    db=await vault(sessionKey);
+    if(abort.signal.aborted||!teacher()){db.close();return;}
+    await enter();
+  }catch(e){
+    message(e.name==='OperationError'?'Reviews are protected by an earlier teacher password. Use teacher recovery to restore that password on this browser.':'Private storage unavailable. Reopen reviews and check browser permissions.',true);
+  }
 }

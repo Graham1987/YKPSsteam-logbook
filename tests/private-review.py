@@ -5,7 +5,6 @@ from reportlab.pdfgen import canvas
 import os
 
 url=os.getenv('REVIEW_TEST_URL','http://localhost:8797/')
-passphrase='fictional review key'
 line='I tested two coils and measured 15 volts.'
 work=dict(cls='7B',stu='Test River',prj='y7_p1',st=dict(s1=line),rf={})
 html='<script id="ykps-portfolio-data" type="application/json">'+json.dumps(work)+'</script>'
@@ -60,9 +59,6 @@ with sync_playwright() as pw:
     dlg=p.locator('#privateReview dialog')
     btn=lambda x:dlg.get_by_role('button',name=x,exact=True)
     field=lambda x:dlg.get_by_label(x,exact=False)
-    field('Review passphrase').fill(passphrase)
-    field('Confirm passphrase').fill(passphrase)
-    btn('Create & open').click()
     btn('Open student work').click()
     dlg.locator('.manual > summary').click()
     field('7.ST.TSE.1').first.check()
@@ -82,11 +78,6 @@ with sync_playwright() as pw:
     btn('Lock & close').click()
     assert not p.locator('#privateReview').count()
     p.click('#openPrivateGrades')
-    field('Review passphrase').fill('wrong password')
-    btn('Unlock').click()
-    expect(dlg.locator('footer')).to_contain_text('Unable to unlock')
-    field('Review passphrase').fill(passphrase)
-    btn('Unlock').click()
     btn('Open student work').click()
     expect(dlg.locator('.good:visible')).to_contain_text('7.ST.TSE.1')
     expect(dlg.locator('.good:visible')).to_contain_text('4 / 5')
@@ -122,8 +113,6 @@ with sync_playwright() as pw:
     assert not dlg.locator('.good:visible').count()
     btn('Lock & close').click()
     p.click('#openPrivateGrades')
-    field('Review passphrase').fill(passphrase)
-    btn('Unlock').click()
     expect(btn('Open student work')).to_be_visible()
     p.evaluate('document.getElementById("mStu").click()')
     expect(p.locator('#privateReview')).to_have_count(0)

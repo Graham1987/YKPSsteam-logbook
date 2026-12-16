@@ -108,37 +108,77 @@ async function unseal(key,id,record){
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv,additionalData:enc.encode(id)},key,record.box);
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-export async function vault(){
+// The verified teacher session unwraps a random review key. The old index and
+// its records remain untouched, including when a legacy unlock fails.
+const slot='teacher-index-v2';
+const keyLabel='teacher-review-key-v2';
+async function writeReviews(db,version,header,changes=[]){
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('reviews','readwrite'),store=tx.objectStore('reviews');
+    const current=store.get(slot);
+    current.onsuccess=()=>{
+      if(current.result?.version!==version){tx.abort();return;}
+      store.put(header,slot);
+      for(const [id,value] of changes){
+        if(value)store.put(value,'review:'+id);
+        else store.delete('review:'+id);
+      }
+    };
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(Error('Save blocked. Check space or reopen if another tab changed this review.'));
+  });
+}
+export async function changeReviewKey(before,after){
   const db=await openDB();
-  const header=await read(db,'index');
-  let key,version=header?.version;
-  const salt=header?.salt||crypto.getRandomValues(new Uint8Array(16));
-  return {
-    fresh:!header,
-    close(){key=null;db.close();},
-    async unlock(pass){
-      const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
-      key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-      return header?unseal(key,'index',header):[];
-    },
-    async load(id){return unseal(key,id,await read(db,id));},
-    async save(index,id,data){
-      const next={...await seal(key,'index',index),salt,version:crypto.randomUUID()};
-      const body=data?await seal(key,id,data):null;
-      await new Promise((resolve,reject)=>{
-        const tx=db.transaction('reviews','readwrite'),store=tx.objectStore('reviews');
-        const current=store.get('index');
-        current.onsuccess=()=>{
-          if(current.result?.version!==version){tx.abort();return;}
-          store.put(next,'index');
-          if(body)store.put(body,id);
-          else if(id)store.delete(id);
-        };
-        tx.oncomplete=()=>{version=next.version;resolve();};
-        tx.onabort=()=>reject(Error('Save blocked. Check space or reopen if another tab changed this review.'));
-      });
+  try{
+    const h=await read(db,slot);
+    if(!h)return;
+    const raw=await unseal(before,keyLabel,h.wrap);
+    const wrap=await seal(after,keyLabel,raw);
+    await writeReviews(db,h.version,{...h,wrap,version:crypto.randomUUID()});
+  }finally{db.close();}
+}
+export async function vault(sessionKey){
+  const db=await openDB();
+  try{
+    const legacy=await read(db,'index');
+    let header=await read(db,slot);
+    const raw=header?await unseal(sessionKey,keyLabel,header.wrap):Array.from(crypto.getRandomValues(new Uint8Array(32)));
+    let key=await crypto.subtle.importKey('raw',new Uint8Array(raw),'AES-GCM',false,['encrypt','decrypt']);
+    const wrap=header?.wrap||await seal(sessionKey,keyLabel,raw);
+    const index=header?await unseal(key,slot,header):[];
+    async function commit(list,changes,linked=header?.linked){
+      const next={...await seal(key,slot,list),wrap,linked,version:crypto.randomUUID()};
+      await writeReviews(db,header?.version,next,changes);
+      header=next;
     }
-  };
+    if(!header)await commit([],[]);
+    return {
+      index,legacy:!!legacy&&!header.linked,
+      close(){key=null;db.close();},
+      async load(id){return unseal(key,id,await read(db,'review:'+id));},
+      async save(list,id,data){
+        const body=data?await seal(key,id,data):null;
+        await commit(list,[[id,body]]);
+      },
+      async importLegacy(pass){
+        const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+        const old=await crypto.subtle.deriveKey({name:'PBKDF2',salt:legacy.salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+        const list=await unseal(old,'index',legacy);
+        const changes=[],copies=[];
+        for(const entry of list){
+          const data=await unseal(old,entry.id,await read(db,entry.id));
+          const id=crypto.randomUUID();
+          copies.push({...entry,id});
+          changes.push([id,await seal(key,id,{...data,id})]);
+        }
+        const current=await unseal(key,slot,header);
+        await commit([...current,...copies],changes,true);
+        this.legacy=false;
+        return [...current,...copies];
+      }
+    };
+  }catch(e){db.close();throw e;}
 }
 export async function photo(blob){
   const bitmap=await createImageBitmap(blob);

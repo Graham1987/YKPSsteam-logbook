@@ -412,7 +412,7 @@
         </div>
 
         <div style="background:#f8f7f3;border:1px solid var(--bd);border-radius:11px;padding:12px">
-          <label class="lbl" for="newPwIn">Change Teacher Passcode (Stored as SHA-256 Hash Locally)</label>
+          <label class="lbl" for="newPwIn">Change teacher password for sign-in and private marking</label>
           <div class="row">
             <div class="pw-wrap">
               <input type="password" id="newPwIn" placeholder="Enter new teacher passcode..." />
@@ -478,7 +478,7 @@
     <div id="pwErr" role="alert" style="color:var(--ykp-red);font-size:12px;display:none">Incorrect passcode / 密码错误</div>
     <details id="teacherReset" style="margin:14px 0">
       <summary style="cursor:pointer">Forgot teacher passcode? / 忘记教师密码？</summary>
-      <p style="font-size:13px">Use the private Cloudflare recovery code to set a passcode for this browser only. Encrypted reviews keep their own passphrase.</p>
+      <p style="font-size:13px">Use the private Cloudflare recovery code to set a passcode for this browser only. Use your teacher password for private marking too. Resetting it cannot decrypt older reviews. If you know your current password, change it in Administration to keep access.</p>
       <label class="lbl">Recovery code<input type="password" placeholder="8 digits or existing long code" autocomplete="off" id="teacherCode" maxlength="512"></label>
       <label class="lbl">New teacher passcode (12+ characters)<input type="password" autocomplete="new-password" id="teacherNew"></label>
       <label class="lbl">Confirm new passcode<input type="password" autocomplete="new-password" id="teacherRepeat"></label>
@@ -2379,10 +2379,23 @@
   $("bSavePw").onclick=async()=>{
     const np=$("newPwIn").value.trim();
     if(!aTeacher()||np.length<12){toast("Passcode must be at least 12 characters.");return;}
-    stg.set("ykps_teacher_hash", await sha256(np));
-    stg.del(cacheKey);
-    $("newPwIn").value="";
-    toast("✓ Teacher passcode updated (saved as SHA-256 hash locally)!");
+    const session=inbox;
+    $('bSavePw').disabled=true;
+    try{
+      const {changeReviewKey}=await import('./teacher/local.js');
+      const key=await pinKey(np,'private-inbox-v1');
+      const wrapped=await wrapDevice(key,session.token),hash=await sha256(np);
+      if(!alive(session))return;
+      await changeReviewKey(session.key,key);
+      if(!stg.set('ykps_teacher_hash',hash)){
+        await changeReviewKey(key,session.key);
+        throw Error();
+      }
+      if(!stg.set(cacheKey,wrapped))stg.del(cacheKey);
+      session.key=key;
+      toast('Teacher password updated for sign-in and private reviews.');
+    }catch{toast('Could not change the password. Check storage and reopen your reviews.');}
+    finally{$('newPwIn').value='';$('bSavePw').disabled=false;}
   };
 
   $("odLink").value=getOneDriveLink();
@@ -2550,8 +2563,9 @@
         st:{s2:'I measured the length and width of the fabric. The area was 20 cm × 12 cm = 240 cm².',
             s4:'I sketched two designs and chose a blue spiral because my user wanted a pattern that was easy to recognise.',
             s8:'My first prototype failed. I tested it again and changed the design to solve the problem. I tied the bands tighter and the second sample had clearer lines.'}}};
-      if(aTeacher())openReview({initial,practice,records:practice?[sample]:id?[assessRecords.get(id)]:aFiltered(),direct:practice||!!id,active:id||assessActive,years:{7:Y7_ROWS,8:Y8_ROWS},
-        sections:[...S,...RF],teacher:aTeacher});
+      const session=inbox;
+      if(session&&alive(session))await openReview({sessionKey:session.key,initial,practice,records:practice?[sample]:id?[assessRecords.get(id)]:aFiltered(),direct:practice||!!id,active:id||assessActive,years:{7:Y7_ROWS,8:Y8_ROWS},
+        sections:[...S,...RF],teacher:()=>alive(session)});
     }catch{aStatus("Could not load private review. Check your connection and retry.",true);}
   };
   function aStatus(msg,bad=false){$('aStatus').textContent=msg;$('aStatus').style.color=bad?'#A11F20':'#004405';}
