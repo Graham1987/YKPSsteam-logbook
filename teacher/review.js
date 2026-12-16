@@ -166,7 +166,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
       await refresh();
       if(!abort.signal.aborted&&teacher()){draw();message(syncStatus());}
     }));
-    node(inbox,'p','Choose Review with AI, then a section or standard. Check the evidence and add your private observations before approving.','hint');
+    node(inbox,'p','Review with AI checks the whole submission. Verify each suggestion before approving.','hint');
     const search=input(inbox,'Find a student, class or project','','search');
     const body=node(inbox,'div');
     function draw(){
@@ -255,14 +255,14 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
     const top=node(main,'div',undefined,'row');
     if(!practice)button(top,'‹ Reviews',()=>{if(!dirty||confirm('Discard unsaved changes?'))library();});
     node(top,'h2',d.title,'grow');
-    if(db?.legacy)node(main,'p','Older reviews are stored separately. Use ‹ Reviews to import them once.','hint');
+
     const rows=standardsFor(d.year,years[d.year]),src=sources(d);
     matching?.abort();matching=new AbortController();
     const signal=matching.signal;
     if(src.length){
-      quickMark({host:main,rows,src,d,signal,language,message,initial,
+      quickMark({host:main,rows,src,d,signal,language,message,initial,automatic:!practice&&!initial&&!expanded&&!focus,changed,
         commit:async(row,record)=>run('Saving checked grade…',async()=>{
-          d.marks[row.code]=record;changed();
+          d.marks[row.code]=record;delete d.drafts?.[row.code];changed();
           editor();
           if(practice){dirty=false;message('Practice only · Nothing was saved.');}
           else await save();
@@ -311,6 +311,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
       }),'primary');
     }
     function resetGrades(){
+      matching?.abort();delete d.drafts;
       for(const m of Object.values(d.marks)){delete m.ai;delete m.check;m.confirmed=false;m.grade='';}
       changed();
     }

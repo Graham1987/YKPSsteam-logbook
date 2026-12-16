@@ -24,9 +24,9 @@ function showSource(parent,item,sources,scans){
   fold.ontoggle=()=>{if(fold.open)text.scrollTop=mark.offsetTop-36;};
 }
 
-export function quickMark({host,rows,src,d,signal,language,message,commit,initial}){
+export function quickMark({host,rows,src,d,signal,language,message,commit,initial,automatic=false,changed}){
   let current,sequence=0,edited=false;
-  const panel=add(host,'article','','quick');
+  let panel=add(host,'article','','quick');
   const approved=add(panel,'div');
   function summary(){
     approved.replaceChildren();
@@ -54,6 +54,95 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
     }
   }
   summary();
+  if(automatic){
+    const progress=add(panel,'p','Reading submitted text and verified scans…','sub');
+    progress.setAttribute('role','status');
+    const cards=add(panel,'div');
+    const pending=add(panel,'details');
+    const count=add(pending,'summary','');
+    pending.hidden=true;
+    let skipped=0,total=0,errors=0;
+    function skip(row){
+      pending.hidden=false;
+      count.textContent='Ungraded · '+(++skipped);
+      add(pending,'p',nameOf(row));
+    }
+    function card(row,item){
+      total++;
+      const box=add(cards,'article');
+      add(box,'h2',nameOf(row)+' · '+item.grade+' / 5');
+      add(box,'strong','Why this score');
+      add(box,'p',item.reason);
+      add(box,'blockquote',item.quote);
+      showSource(box,item,src,d.scans);
+      if(item.grade!=='5'){
+        add(box,'strong','For level '+(+item.grade+1));
+        add(box,'p',item.gap);
+      }else add(box,'strong','Highest level reached');
+      const note=add(add(box,'label','My observations (optional)'),'textarea');
+      note.value=item.note||'';
+      note.oninput=()=>{item.note=note.value;changed();};
+      const edit=add(box,'details');
+      add(edit,'summary','Change score');
+      const grade=add(edit,'select');
+      for(const value of scores)grade.add(new Option(value+' / 5',value,false,value===item.grade));
+      const why=add(add(edit,'label','My justification'),'textarea');
+      const next=add(add(edit,'label','Next step'),'textarea');
+      why.disabled=next.disabled=true;
+      const approve=action(box,'Approve & save',()=>{
+        const decision=grade.value===item.grade?item:{...item,grade:grade.value,reason:why.value.trim(),gap:grade.value==='5'?'':next.value.trim()};
+        if(readyToApprove(decision)&&supported(decision,src))
+          commit(row,{...decision,ai:{...item,note:undefined},confirmed:true});
+      },'primary');
+      grade.onchange=why.oninput=next.oninput=()=>{
+        why.disabled=grade.value===item.grade;
+        next.disabled=why.disabled||grade.value==='5';
+        approve.disabled=grade.value!==item.grade&&(!supported({...item,grade:grade.value,reason:why.value},src)||
+          !readyToApprove({...item,grade:grade.value,reason:why.value,gap:next.value}));
+      };
+    }
+    async function mark(){
+      const work=[];
+      for(const row of rows){
+        const m=d.marks[row.code],item=d.drafts?.[row.code];
+        if(m?.confirmed||m?.grade||m?.reason)continue;
+        if(supported(item,src))card(row,item);
+        else if(item===null)skip(row);
+        else work.push(row);
+      }
+      if(!language){
+        progress.textContent='On-device AI is unavailable. Open this review in Chrome with its built-in AI enabled, or use section review below.';
+        return;
+      }
+      for(const [i,row] of work.entries()){
+        if(signal.aborted)return;
+        progress.textContent='Checking '+(i+1)+' of '+work.length+' · '+nameOf(row);
+        let item;
+        try{
+          item=await suggest(row,src,d.notes,AbortSignal.any([signal,AbortSignal.timeout(45000)]));
+        }catch(e){
+          if(signal.aborted)return;
+          errors++;
+          if(e.name==='TimeoutError'||errors>=2){
+            progress.textContent='AI stopped before completing this review. Save any results and reopen to retry.';
+            return;
+          }
+        }
+        if(signal.aborted)return;
+        if(!supported(item,src)||!src.some(s=>s.label===item.source&&s.text.includes(item.quote))){
+          if(item)(d.drafts??={})[row.code]=null;
+          skip(row);continue;
+        }
+        (d.drafts??={})[row.code]=item;
+        card(row,item);changed();
+      }
+      progress.textContent=total+' preliminary suggestions · '+(errors?'Some checks failed. Reopen to retry.':'Only scores with a verified quotation are shown.');
+    }
+    mark().catch(()=>{if(!signal.aborted)progress.textContent='AI review interrupted. Reopen to retry.';});
+    const more=add(panel,'details');
+    add(more,'summary','Review individual sections or adjust a score');
+    panel=more;
+  }
   add(panel,'h2','Mark a section · Year '+d.year);
   add(panel,'p','Choose a section, or use Standards to check across the portfolio. Credit demonstrated understanding in either language. Brief answers count. Leave unsupported work ungraded.','sub');
   const layout=add(panel,'div','','quickGrid'),nav=add(layout,'div'),answer=add(layout,'div','','answer');

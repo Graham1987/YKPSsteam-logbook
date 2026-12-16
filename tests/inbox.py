@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     review.get_by_role('searchbox').fill(student_name)
     expect(review.get_by_text('Earlier versions',exact=False)).to_be_visible()
     review.get_by_role('button',name='Review with AI').click()
-    expect(review.locator('.quickGrid')).to_be_visible()
+    expect(review.locator('.quick [role=status]')).to_be_visible()
     t.once('dialog',lambda d:d.accept())
     review.get_by_role('button',name='Lock & close').click()
     t.click('#bLock')

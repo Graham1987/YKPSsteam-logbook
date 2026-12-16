@@ -28,7 +28,7 @@ with sync_playwright() as pw:
           availability:async()=> 'available',
           create:async()=>({destroy(){},prompt:async req=>Array.isArray(req)?
           'I tested two coils and measured 15 volts.':JSON.stringify({
-             grade:'4',gap:'No explanation of the underlying physical principle.',quote:'two coils',reason:'This compares the coils through a recorded test.'
+             grade:'4',gap:'No explanation of the underlying physical principle.',quote:req.includes('7.ST.TSE.1')?'two coils':'fabricated quote',reason:'This compares the coils through a recorded test.'
           })})
         },configurable:true})""")
     p.goto(url)
@@ -61,6 +61,21 @@ with sync_playwright() as pw:
     field=lambda x:dlg.get_by_label(x,exact=False)
     dlg.get_by_role('searchbox').fill('Test River')
     btn('Review with AI').click()
+    if os.getenv('AUTO_CHECK'):
+        expect(btn('Approve & save')).to_have_count(1)
+        expect(dlg.locator('.quick')).to_contain_text('For level 5')
+        field('My observations').fill('Fictional teacher observation')
+        btn('Approve & save').click()
+        expect(dlg.locator('footer')).to_contain_text('Saved privately')
+        btn('Lock & close').click()
+        p.click('#openPrivateGrades')
+        btn('Resume review').click()
+        expect(dlg.locator('.quick .good')).to_contain_text('Fictional teacher observation')
+        expect(dlg.locator('.quick .good')).to_contain_text('4 / 5')
+        assert not errors,errors
+        print('Automatic marking passed')
+        browser.close()
+        raise SystemExit
     dlg.locator('.manual > summary').click()
     field('7.ST.TSE.1').first.check()
     field('Evidence source').select_option(index=1)
