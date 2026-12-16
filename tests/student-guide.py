@@ -2,8 +2,8 @@ from playwright.sync_api import sync_playwright,expect
 import sys
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-    for width,height in [(1190,850),(375,700),(320,560)]:
-        p=browser.new_page(ignore_https_errors=True,viewport=dict(width=width,height=height))
+    for width,height,dpr in [(1190,850,2),(375,700,3),(320,560,2)]:
+        p=browser.new_page(ignore_https_errors=True,device_scale_factor=dpr,viewport=dict(width=width,height=height))
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.set_default_timeout(7500)
@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         p.wait_for_selector('#guideNext')
         p.keyboard.press('Escape')
         expect(p.locator('#guideCount')).to_have_text('1 / 4')
-        assert p.evaluate('guidedSplash.open && [...guidedSplash.querySelectorAll("article img")].filter(i=>i.naturalWidth>0).length===4 && guidedSplash.scrollWidth<=guidedSplash.clientWidth')
+        assert p.evaluate('guidedSplash.open && [...guidedSplash.querySelectorAll("article img")].filter(i=>i.naturalWidth>=i.clientWidth*devicePixelRatio).length===4 && guidedSplash.scrollWidth<=guidedSplash.clientWidth')
         p.click('#guideNext')
         expect(p.locator('#guideCount')).to_have_text('2 / 4')
         p.click('#guideBack')

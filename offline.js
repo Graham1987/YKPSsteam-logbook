@@ -1,6 +1,6 @@
 // Only cache public student assets. Never intercept API calls or exports.
 const cacheName='ykps-shell-v1';
-const pictures=['start','project','journal','submit'].map(name=>'/guide/'+name+'.jpg');
+const pictures=['start','project','journal','submit'].map(name=>'/guide/'+name+'.png');
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(cacheName).then(cache=>cache.addAll(['/',...pictures]))
 ));
