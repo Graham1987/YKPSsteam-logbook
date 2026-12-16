@@ -4,7 +4,7 @@ const style=`
 *{box-sizing:border-box}
 button,input,textarea,select{font:inherit;color:inherit;padding:9px 12px;border:1px solid #b8d1be;border-radius:13px;background:white;max-width:100%}
 button{font-weight:600;cursor:pointer}button:hover{border-color:#398455;background:#f5faef}button:disabled{opacity:.55;cursor:default}
-.open{position:fixed;bottom:calc(15px + env(safe-area-inset-bottom));right:16px;z-index:180;display:flex;align-items:center;gap:9px;background:#124832;color:white;border:2px solid #fbd744;padding:5px 14px 5px 6px;border-radius:34px;box-shadow:0 4px 16px #052c2133}
+.open{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:16px;z-index:180;display:flex;align-items:center;gap:9px;background:#124832;color:white;border:2px solid #fbd744;padding:5px 14px 5px 6px;border-radius:34px;box-shadow:0 4px 16px #052c2133}
 .open:hover,.go,.go:hover{background:#126041;color:white}
 img{width:48px;height:48px;object-fit:contain}
 dialog{color:inherit;background:#f6f8ef;padding:0;border:0;border-radius:20px;width:min(430px,96vw);max-width:96vw;max-height:94dvh;box-shadow:0 18px 70px #00241442;margin:auto 2vw 2vh auto}
@@ -22,7 +22,7 @@ form{border-top:1px solid #d5e3d7}form input{flex:1;min-width:100px}
 footer{padding-top:0}footer button{border:0;padding:4px 0;color:#805016;font-size:14px}
 textarea,select{display:block;width:100%;margin:7px 0}
 [hidden]{display:none!important}
-@media(max-width:650px){.open span{display:none}.open{right:7px;bottom:6px;padding:3px}.open img{width:40px;height:40px}input{font-size:16px}}
+@media(max-width:650px){.open span{display:none}.open{right:12px;bottom:calc(72px + env(safe-area-inset-bottom));padding:3px}.open img{width:40px;height:40px}input{font-size:16px}}
 `;
 const mascot=new URL('./pomelo.webp',import.meta.url).href;
 const icon='<img alt="" src="'+mascot+'">';
