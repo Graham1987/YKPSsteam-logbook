@@ -18,6 +18,7 @@ def page(b):
 def teacher(t):
     t.evaluate('h=>localStorage.setItem("ykps_teacher_hash",h)',hashlib.sha256(b'fictional teacher').hexdigest())
     t.evaluate("location.hash='teacher'")
+    t.click('#twEnter')
     t.fill('#pwIn','fictional teacher')
     if t.locator('#deviceCode').is_visible(): t.fill('#deviceCode','local-test-only-xxxxxxxxxxxxxxxxxxxxxxxxxxxx')
     t.click('#pwOk')

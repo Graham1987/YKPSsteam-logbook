@@ -38,6 +38,7 @@ with sync_playwright() as pw:
     expect(p.locator('#focusVersion')).to_contain_text('Guided Edition 2.5')
     p.evaluate("h=>localStorage.setItem('ykps_teacher_hash',h)",hashlib.sha256(b'fictional teacher').hexdigest())
     p.evaluate("location.hash='teacher'")
+    p.click('#twEnter')
     p.fill('#pwIn','fictional teacher')
     if p.locator('#deviceCode').is_visible(): p.fill('#deviceCode','local-test-only-xxxxxxxxxxxxxxxxxxxxxxxxxxxx')
     p.click('#pwOk')

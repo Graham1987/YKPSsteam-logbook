@@ -2149,6 +2149,7 @@
   setInterval(()=>{if(inbox&&Date.now()-lastTeacherActivity>=900000)$('mStu').click();},5000);
   addEventListener('pagehide',()=>{if(inbox)$('mStu').click();else clearTeacherReset();});
   function teacherLink(){
+    if(location.hash!=='#teacher')$('teacherWelcome')?.remove();
     if(location.hash==='#teacher'){
       if($('guidedSplash')?.open)$('guidedSplash').close();
       if(!inbox)$('mTch').click();
@@ -2235,6 +2236,68 @@
   $("mStu").onclick=()=>{if(assessActive){aSave();assessActive=null;$("aPanel").classList.add("hidden");}stopInbox();if(location.hash==='#teacher')history.replaceState(null,'',location.pathname+location.search);$("stuView").classList.remove("hidden");$("tchView").classList.add("hidden");$("mStu").classList.add("active");$("mTch").classList.remove("active")};
   $("mTch").onclick=()=>{
     if(location.hash!=='#teacher'||inbox)return;
+    welcomeTeacher();
+  };
+  let guideAfterLogin=false;
+  function welcomeTeacher(){
+    if($('teacherWelcome')||$('pwMod').classList.contains('open'))return;
+    const welcome=document.createElement('dialog');
+    welcome.id='teacherWelcome';
+    welcome.setAttribute('aria-labelledby','teacherTitle');
+    welcome.innerHTML=`<style>
+    html:has(#teacherWelcome[open]){overflow:hidden}
+    #teacherWelcome{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:24px;width:min(880px,94vw);max-height:94dvh;overflow:auto;background:#103e32;color:white;box-shadow:0 22px 70px #001e1960}
+    #teacherWelcome::backdrop{background:#092e25f5}
+    #teacherWelcome .tw-body{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:4%;padding:6%}
+    #teacherWelcome svg{width:100%;display:block}
+    #teacherWelcome small{font-size:12px;letter-spacing:1.4px;color:#d6eea0;font-weight:700}
+    #teacherWelcome h1{font-size:clamp(30px,3.7vw,44px);line-height:1.1;letter-spacing:-1px;color:white;margin:16px 0}
+    #teacherWelcome h1 span{display:block;font-size:.68em;margin-top:10px;color:#dbebdf}
+    #teacherWelcome p{font-size:16px;line-height:1.55;margin:8px 0;color:#d9eee6}
+    #teacherWelcome button{background:#ffdc60;color:#123d31;font:inherit;font-weight:750;cursor:pointer;border:1px solid transparent;padding:14px;border-radius:12px;width:100%;margin-top:16px}
+    #teacherWelcome #twGuide{color:white;border-color:#90b3a7;background:transparent;margin-top:10px;font-size:14px}
+    #teacherWelcome button:hover{filter:brightness(1.1);box-shadow:0 0 0 2px #ffffff60}
+    #teacherWelcome button:focus-visible{outline:3px solid white;outline-offset:3px}
+    @media(max-width:660px){#teacherWelcome .tw-body{display:block;text-align:center;padding:22px 6%}#teacherWelcome svg{height:min(26dvh,180px);margin-bottom:12px}#teacherWelcome p{font-size:14px}#teacherWelcome h1{margin:12px 0}}
+    </style>
+    <div class="tw-body">
+    <svg viewBox="0 0 320 350" aria-hidden="true">
+      <defs><pattern id="twDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="#c7e6a7" opacity=".35"/></pattern></defs>
+      <rect width="320" height="350" fill="url(#twDots)"/>
+      <circle cx="157" cy="178" r="139" fill="#23634c"/>
+      <g transform="rotate(-9 150 179)">
+        <rect x="56" y="59" width="187" height="255" rx="16" fill="#082f29"/>
+        <rect x="51" y="49" width="187" height="255" rx="16" fill="#a6ca66"/>
+        <rect x="64" y="63" width="161" height="225" rx="8" fill="#fffbea"/>
+        <rect x="104" y="40" width="82" height="36" rx="9" fill="#ffda55"/>
+        <circle cx="145" cy="52" r="6" fill="#345b3e"/>
+        <path d="M87 110H193M87 124H150" stroke="#194d3a" stroke-width="8" stroke-linecap="round"/>
+        <path d="M115 160H194M115 198H180M115 236H193" stroke="#9ec3a7" stroke-width="8" stroke-linecap="round"/>
+        <path d="M82 157l6 7 12-15M82 195l6 7 12-15M82 233l6 7 12-15" fill="none" stroke="#288057" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g transform="rotate(28 238 221)"><rect x="224" y="143" width="26" height="126" rx="4" fill="#ffd656"/><path d="M224 269h26l-13 33Z" fill="#f4d6a4"/><path d="M232 289h10l-5 13Z" fill="#102e27"/><path d="M224 160h26" stroke="#fbfff0" stroke-width="8"/></g>
+      <circle cx="240" cy="91" r="46" fill="#f9cf43"/><path d="M240 48Q241 15 282 19Q276 49 240 48M240 48Q201 50 197 21Q236 19 240 48" fill="#b7d866"/>
+      <path d="M219 90l14 14 28-31" stroke="#125043" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div><small>YK PAO SCHOOL · STEAM</small>
+    <h1 id="teacherTitle">Teacher workspace<span lang="zh">教师工作区</span></h1>
+    <p>Review portfolios, check the evidence and record mastery for each standard.</p>
+    <p lang="zh">查看学生作品集，核对学习证据，记录每项标准的掌握程度。</p>
+    <button id="twEnter" type="button">Teacher sign-in · 教师登录 →</button>
+    <button id="twGuide" type="button">Sign in & view marking guide<br>登录并查看评估指南</button></div></div>`;
+    document.body.append(welcome);
+    welcome.oncancel=e=>e.preventDefault();
+    function enter(withGuide){
+      welcome.close();welcome.remove();
+      if(location.hash!=='#teacher'||inbox)return;
+      guideAfterLogin=withGuide;
+      showTeacherLogin();
+    }
+    $('twEnter').onclick=()=>enter(false);
+    $('twGuide').onclick=()=>enter(true);
+    welcome.showModal();
+  }
+  function showTeacherLogin(){
     $('devicePrompt').hidden=!!stg.get(cacheKey);
     $('teacherReset').open=!stg.get('ykps_teacher_hash');
     $("pwErr").style.display="none";$("pwIn").value="";$("pwMod").classList.add("open");$("pwIn").focus()};
@@ -2303,7 +2366,10 @@
       clearTeacherReset();
       $('pwMod').classList.remove('open');$('stuView').classList.add('hidden');$('tchView').classList.remove('hidden');
       $('mTch').classList.add('active');$('mStu').classList.remove('active');
-      await initAssessment();if(aTeacher()){renderTch();aList();pollInbox(inbox);}
+      await initAssessment();if(aTeacher()){
+        renderTch();aList();pollInbox(inbox);
+        if(guideAfterLogin){guideAfterLogin=false;$('teacherGuide').click();}
+      }
     }catch{fail('Teacher access requires an online connection. Please retry.');}
     finally{$('pwOk').disabled=false;}
   }

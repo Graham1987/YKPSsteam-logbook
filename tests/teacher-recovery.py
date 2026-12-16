@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     p.goto(os.getenv('LOCAL_RECOVERY_URL','http://localhost:8797/'))
     p.click('#guideSkip')
     p.evaluate("location.hash='teacher'")
+    p.click('#twEnter')
     p.fill('#teacherNew','Fictional password')
     p.fill('#teacherRepeat','Fictional password')
     p.fill('#teacherCode','z'*40)
