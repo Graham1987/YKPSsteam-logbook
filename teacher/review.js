@@ -1,6 +1,6 @@
 import {quickMark} from './quick.js';
 import {guides} from './guides.js';
-import {availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,scanLimit,cited,supported} from './local.js';
+import {nextLevel,readyToApprove,availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,scanLimit,cited,supported} from './local.js';
 
 const style=`
 :host{font:15px/1.5 system-ui;color:#17352e}
@@ -348,7 +348,9 @@ export async function openReview({initial,practice=false,records,direct=false,ac
           node(line,'strong',m.grade+' / 5');
           node(entry,'p',m.source,'sub');
           node(entry,'p','“'+m.quote.trim()+'”','text');
-          node(entry,'p',m.reason,'text');
+          if(m.note)node(entry,'p','My notes · '+m.note,'text');
+          if(supported(m.ai,src))node(entry,'p','AI suggestion · '+m.ai.grade+' / 5 · '+m.ai.reason,'text');
+          node(entry,'p',m.reason,'text');if(m.gap)node(entry,'p','Next level · '+m.gap,'text');
         }
       }
       updateSummary();
@@ -375,8 +377,10 @@ export async function openReview({initial,practice=false,records,direct=false,ac
           node(card,'strong','AI draft · '+m.ai.grade+' / 5');
           node(card,'blockquote',m.ai.source+'\n“'+m.ai.quote+'”');
           node(card,'p',m.ai.reason);
+          if(m.ai.gap)node(card,'p','Next level · '+m.ai.gap);
+          if(!m.confirmed)button(card,'Dismiss AI draft',()=>{delete m.ai;changed();renderMarks();});
           if(!m.confirmed)button(card,'Use this evidence and reason',()=>{
-            Object.assign(m,{source:m.ai.source,quote:m.ai.quote,reason:m.ai.reason,grade:'',confirmed:false});changed();renderMarks();
+            Object.assign(m,{gap:'',source:m.ai.source,quote:m.ai.quote,reason:m.ai.reason,grade:'',confirmed:false});changed();renderMarks();
           });
         }else if(m.check)node(card,'p','Review manually · No verified AI citation.','hint');
         if(!src.length){node(card,'p','Awaiting student evidence.');continue;}
@@ -390,24 +394,38 @@ export async function openReview({initial,practice=false,records,direct=false,ac
           quote.value=value;quote.oninput();
         });
         const reason=input(card,'Why does this evidence meet the descriptor?',m.reason||'','area');
+        const note=input(card,'My private notes · optional',m.note||'','area');
+        note.oninput=()=>{m.note=note.value;changed();updateSummary();};
         const band=select(card,'Mastery out of 5',[['','Ungraded'],...scores.map(b=>[b,b+' / 5'])],m.grade||'');
+        const target=node(card,'p','','sub');
+        const gap=input(card,'What is missing for the next level? (8+ characters)',m.gap||'','area');
         const proof=node(card,'p',undefined,'sub');
         const check=tick(card,'I verified the source and the grade against the standard',m.confirmed,on=>{
-          m.confirmed=on&&supported(m,src);changed();updateSummary();
+          m.confirmed=on&&readyToApprove(m)&&supported(m,src);changed();updateSummary();
         });
         function refresh(){
-          band.disabled=!cited(m,src);check.disabled=!supported(m,src);
-          proof.textContent=band.disabled?'Add an exact quote (4+ characters) and explain the link to the descriptor (12+ characters).':'Exact quotation matched. Check its relevance before confirming.';
+          band.disabled=!cited(m,src);check.disabled=!supported(m,src)||(!m.confirmed&&!readyToApprove(m));
+          target.textContent=nextLevel(r,m.grade);
+          gap.parentElement.hidden=!target.textContent;
+          proof.textContent=band.disabled?'Use the whole response for quotes under 4 characters. Add an exact quote and explain the link to the descriptor (12+ characters).':'Exact quotation matched. Check its relevance before confirming.';
         }
         function revise(){
           m.source=source.value;m.quote=quote.value;m.reason=reason.value;
-          m.grade=band.value='';m.confirmed=check.checked=false;
+          m.gap=gap.value='';m.grade=band.value='';m.confirmed=check.checked=false;
           changed();refresh();
           updateSummary();
         }
         source.onchange=()=>{original.value=src.find(s=>s.label===source.value)?.text||'';quote.value='';revise();};
         quote.oninput=reason.oninput=revise;
-        band.onchange=()=>{m.grade=cited(m,src)?band.value:'';m.confirmed=check.checked=false;changed();refresh();updateSummary();};
+        gap.oninput=()=>{m.gap=gap.value.trim();m.confirmed=check.checked=false;changed();refresh();updateSummary();};
+        band.onchange=()=>{
+          if(m.grade&&m.grade!==band.value){
+            m.reason=reason.value='';m.grade=band.value='';m.gap=gap.value='';
+            m.confirmed=check.checked=false;changed();refresh();updateSummary();reason.focus();
+            return message('Explain the revised decision, then choose its score.');
+          }
+          m.gap=gap.value=(m.ai?.grade===band.value&&m.ai.quote===m.quote&&m.ai.reason===m.reason?m.ai.gap:'')||'';
+          m.grade=cited(m,src)?band.value:'';m.confirmed=check.checked=false;changed();refresh();updateSummary();};
         refresh();
       }
     }

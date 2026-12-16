@@ -29,7 +29,7 @@ with sync_playwright() as pw:
           availability:async()=> 'available',
           create:async()=>({destroy(){},prompt:async req=>Array.isArray(req)?
           'I tested two coils and measured 15 volts.':JSON.stringify({
-             grade:'4',quote:'two coils',reason:'This compares the coils through a recorded test.'
+             grade:'4',gap:'No explanation of the underlying physical principle.',quote:'two coils',reason:'This compares the coils through a recorded test.'
           })})
         },configurable:true})""")
     p.goto(url)
@@ -71,6 +71,8 @@ with sync_playwright() as pw:
     assert field('Mastery out of 5').is_disabled()
     field('Exact quotation').fill('measured 15 volts')
     field('Mastery out of 5').select_option('4')
+    assert field('I verified the source').is_disabled()
+    field('What is missing').fill('The student has not explained the physical mechanism.')
     field('I verified the source').check()
     expect(dlg.locator('.good:visible')).to_contain_text('7.ST.TSE.1')
     expect(dlg.locator('.good:visible')).to_contain_text('4 / 5')
@@ -110,6 +112,8 @@ with sync_playwright() as pw:
     field('Exact quotation').fill('two coils')
     field('Why does').fill('The two coil trials support the investigation.')
     field('Mastery out of 5').select_option('4')
+    assert field('I verified the source').is_disabled()
+    field('What is missing').fill('The student has not explained the physical mechanism.')
     field('I verified the source').check()
     expect(dlg.locator('.good:visible')).to_contain_text('Page 1')
     p.on('dialog',lambda d:d.accept())

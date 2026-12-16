@@ -1,5 +1,6 @@
 """Disposable local Pages instance only. Fictional submissions."""
-import hashlib
+import hashlib,os
+student_name='Fictional River '+os.urandom(4).hex()
 from playwright.sync_api import sync_playwright,expect
 url='http://localhost:8797/'
 errors=[]
@@ -49,7 +50,7 @@ with sync_playwright() as pw:
     t.select_option('#inboxProject','y7_p1')
     expect(t.locator('#inboxStatus')).to_contain_text('Connected')
     p.click('#guidedContinue')
-    p.fill('#sStu','Fictional River')
+    p.fill('#sStu',student_name)
     p.fill('#sPin','462815')
     p.click('#bSetPin')
     p.wait_for_selector('#cloudCode')
@@ -59,12 +60,12 @@ with sync_playwright() as pw:
     send(p)
     assert 'Already submitted' in p.locator('#safetyUploadStatus').text_content()
     t.click('#inboxRefresh')
-    expect(t.locator('#tGrid')).to_contain_text('Fictional River')
+    expect(t.locator('#tGrid')).to_contain_text(student_name)
     edit(p,'I tested the cardboard prototype twice and changed the sides after the first test failed.')
     send(p)
     t.evaluate("dispatchEvent(new Event('online'))")
     expect(t.locator('#tGrid')).to_contain_text('Resubmitted')
-    expect(t.locator('#tGrid')).to_contain_text('Fictional River')
+    expect(t.locator('#tGrid')).to_contain_text(student_name)
     t.click('#bLock')
     assert not t.locator('#tGrid').text_content()
     t.reload()
@@ -72,9 +73,17 @@ with sync_playwright() as pw:
     t.click('#guideSkip')
     teacher(t)
     expect(t.locator('#tGrid')).to_contain_text('Resubmitted')
-    t.locator('#tGrid .tile').filter(has_text='Fictional River').first.click()
+    t.locator('#tGrid .tile').filter(has_text=student_name).first.click()
     t.click('#dtAssess')
     t.wait_for_selector('#aiForStudent')
+    mock=os.getenv('MOCK_AI')
+    if mock:
+        t.evaluate("""Object.defineProperty(window,'LanguageModel',{value:{
+          availability:async()=> 'available',create:async()=>({destroy(){},prompt:async()=>JSON.stringify({
+            grade:'4',quote:'changed the sides',reason:'The student describes an adjustment after a failed test.',
+            gap:'No evaluation of the final result against the original target.'
+          })})
+        }})""")
     t.get_by_text('AI mark this section',exact=True).first.click()
     t.get_by_label('Review passphrase').fill('fictional review pass')
     t.get_by_label('Confirm passphrase').fill('fictional review pass')
@@ -83,9 +92,22 @@ with sync_playwright() as pw:
     expect(dlg.locator('.answer blockquote')).to_be_visible(timeout=45000)
     dlg.get_by_text('View original',exact=False).first.click()
     assert dlg.locator('mark').inner_text() in 'I tested the cardboard prototype twice and changed the sides after the first test failed.'
+    if mock:
+        expect(dlg.locator('.answer')).to_contain_text('Suggested mastery · 4 / 5')
+        dlg.get_by_text('3',exact=True).click()
+        assert dlg.get_by_label('Reason for this score').input_value()==''
     assert dlg.get_by_text('Verify & approve').is_disabled()
     dlg.get_by_label('Reason for this score').fill('The failed test is followed by a specific change to the sides.')
     dlg.get_by_text('3',exact=True).click()
+    assert dlg.get_by_text('Verify & approve').is_disabled()
+    dlg.get_by_label('What is missing').first.fill('No retest demonstrating improved performance.')
+    dlg.get_by_text('5',exact=True).click()
+    assert dlg.get_by_label('What is missing').first.input_value()==''
+    assert dlg.get_by_text('Verify & approve').is_disabled()
+    dlg.get_by_text('3',exact=True).click()
+    dlg.get_by_label('Reason for this score').fill('The failed test is followed by a specific change to the sides.')
+    dlg.get_by_label('What is missing').first.fill('No retest demonstrating improved performance.')
+    dlg.get_by_label('My private notes').first.fill('Fictional note on the revised sides.')
     dlg.get_by_text('Verify & approve').click()
     expect(dlg.locator('.quick .good')).to_contain_text('3 / 5')
     expect(dlg.locator('footer')).to_contain_text('Saved privately')
@@ -93,7 +115,11 @@ with sync_playwright() as pw:
     t.click('#aiForStudent')
     t.get_by_label('Review passphrase').fill('fictional review pass')
     dlg.get_by_text('Unlock',exact=True).click()
+    expect(dlg.locator('.quick .good')).to_contain_text('Fictional note on the revised sides.')
     expect(dlg.locator('.quick .good')).to_contain_text('3 / 5')
+    if mock:
+        for text in ['Teacher decision · 3 / 5','Original AI suggestion · 4 / 5','an adjustment after a failed test','specific change to the sides','No retest','No evaluation']:
+            expect(dlg.locator('.quick .good')).to_contain_text(text)
     t.evaluate('mStu.click()')
     expect(t.locator('#privateReview')).to_have_count(0)
     assert p.request.get(url+'api/submissions').status==401

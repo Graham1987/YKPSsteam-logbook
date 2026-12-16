@@ -1,4 +1,4 @@
-import {criteria,suggest,supported,scores} from './local.js';
+import {nextLevel,readyToApprove,criteria,suggest,supported,scores} from './local.js';
 
 const nameOf=r=>(r.display||r.code)+' · '+r.name.split(' · ')[0];
 function add(parent,tag,text,cls){
@@ -36,12 +36,26 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
     for(const r of done){
       const m=d.marks[r.code],entry=add(approved,'details','','good');
       add(entry,'summary',nameOf(r)+' · '+m.grade+' / 5');
-      add(entry,'blockquote',m.quote);add(entry,'p',m.reason);showSource(entry,m,src,d.scans);
+      add(entry,'strong','Teacher decision · '+m.grade+' / 5');
+      add(entry,'blockquote',m.quote);
+      add(entry,'p',m.reason);
+      if(m.note)add(entry,'p','My notes · '+m.note,'text');
+      if(m.gap)add(entry,'p','Next level · '+m.gap);
+      showSource(entry,m,src,d.scans);
+      if(supported(m.ai,src)){
+        add(entry,'strong','Original AI suggestion · '+m.ai.grade+' / 5');
+        add(entry,'p',m.ai.reason);
+        if(m.ai.gap)add(entry,'p','Next level · '+m.ai.gap);
+        if(m.ai.source!==m.source||m.ai.quote!==m.quote){
+          add(entry,'blockquote',m.ai.quote);
+          showSource(entry,m.ai,src,d.scans);
+        }
+      }
     }
   }
   summary();
   add(panel,'h2','Mark a section · Year '+d.year);
-  add(panel,'p','Choose a section or a standard. Check the highlighted work before approving a score.','sub');
+  add(panel,'p','Choose a section, or use Standards to check across the portfolio. Credit demonstrated understanding in either language. Brief answers count. Leave unsupported work ungraded.','sub');
   const layout=add(panel,'div','','quickGrid'),nav=add(layout,'div'),answer=add(layout,'div','','answer');
   const tabs=add(nav,'div','','row'),list=add(nav,'div','','choices');
   const bySource=action(tabs,'Sections',()=>populate(true)),byCode=action(tabs,'Standards',()=>populate(false));
@@ -111,27 +125,51 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
       if(draft){
         add(area,'strong','Suggested mastery · '+draft.grade+' / 5');
         add(area,'p',draft.reason);
+        if(draft.gap)add(area,'p','Next level · '+draft.gap);
+
       }else if(hit)add(area,'p',hit.question,'hint');
       const guide=add(area,'details');add(guide,'summary','Learning scale · 1–5');
       add(guide,'p',chosen.desc);add(guide,'p',criteria(chosen),'text');
       const reason=add(add(area,'label','Reason for this score'),'textarea');
       reason.value=draft?.reason||'';reason.placeholder='Explain how the quote meets this standard (12+ characters).';
+      const note=add(add(area,'label','My private notes · optional'),'textarea');
+      note.placeholder='Record your observations or why you agree or disagree.';
+      note.value=old?.note||'';
+      note.oninput=()=>{edited=true;};
       let grade=draft?.grade||'';
+      const target=add(area,'p','','sub');
+      const gap=add(add(area,'label','What is missing for the next level?'),'textarea');
+      gap.placeholder='Identify the specific evidence still needed (8+ characters).';
+      gap.value=draft?.gap||'';
       const buttons=add(area,'div','','row'),descriptor=add(area,'p','','sub');
-      for(const band of scores)action(buttons,band,()=>{edited=true;grade=band;refresh();});
+      for(const band of scores)action(buttons,band,()=>{
+        if(grade!==band){
+          gap.value='';
+          if(grade)reason.value='';
+        }
+        edited=true;grade=band;refresh();
+      });
       const approve=action(area,existing?'Replace checked score':'Verify & approve',async()=>{
-        const record={source:evidence.source,quote:evidence.quote,reason:reason.value.trim(),grade,confirmed:true};
-        if(!supported(record,src)||stop.aborted||id!==sequence)return;
+        const record={note:note.value.trim(),ai:draft||old?.ai,gap:grade==='5'?'':gap.value.trim(),source:evidence.source,quote:evidence.quote,reason:reason.value.trim(),grade,confirmed:true};
+        if(!readyToApprove(record)||!supported(record,src)||stop.aborted||id!==sequence)return;
         if(old&&Object.keys(old).length&&!confirm('Replace the existing review for '+nameOf(chosen)+'?'))return;
         approve.disabled=true;
         await commit(chosen,{...record,...(old?.previous?{previous:old.previous}:{})});
       },'primary');
+      action(area,existing?'Dismiss · Keep checked score':'Reject suggestion · Leave ungraded',()=>{
+        answer.replaceChildren();
+        add(answer,'p',existing?'Suggestion dismissed. Previous approval kept.':'Ungraded · No score saved.');
+        edited=false;
+      });
       function refresh(){
         for(const b of buttons.children)b.setAttribute('aria-pressed',String(grade===b.textContent));
         descriptor.textContent=grade?criteria(chosen).split('\n').find(x=>x.startsWith(grade+' '))||'':'Choose mastery from 1 to 5.';
-        approve.disabled=!supported({...evidence,grade,reason:reason.value},src);
+        target.textContent=nextLevel(chosen,grade);
+        gap.parentElement.hidden=!target.textContent;
+        const candidate={...evidence,grade,reason:reason.value,gap:gap.value};
+        approve.disabled=!supported(candidate,src)||!readyToApprove(candidate);
       }
-      reason.oninput=()=>{edited=true;refresh();};refresh();
+      gap.oninput=reason.oninput=()=>{edited=true;refresh();};refresh();
     }
     check().catch(()=>{if(!stop.aborted){state.textContent='Unable to check this section. Use manual review below.';message('Check your connection and retry.',true);}});
   }

@@ -74,10 +74,10 @@ function chunks(sources){
     const pieces=[];
     for(const match of s.text.matchAll(/[^.!?。！？\n]+[.!?。！？]?/gu)){
       const quote=match[0].trim();
-      if(quote.length<12||/\[unclear\]/i.test(quote))continue;
+      if(!quote||/\[unclear\]/i.test(quote))continue;
       for(let i=0;i<quote.length;i+=300){
         const part=quote.slice(i,i+300).trim();
-        if(part.length>=12)pieces.push({quote:part,source:s.label});
+        if(/[\p{L}\p{N}]/u.test(part))pieces.push({quote:part,source:s.label});
       }
     }
     return pieces;
