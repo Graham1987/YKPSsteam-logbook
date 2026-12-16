@@ -2945,7 +2945,14 @@ html:has(#guidedSplash[open]){overflow:hidden}
 #guideIntro img{margin:18px 0;width:100%;max-height:48dvh}
 #guideIntro h1 span{display:block}
 #guideIntro p{color:#d8ebd1}
-#guideIntro .guided-progress span{animation:guidedLoad 2.4s linear forwards}
+#guideIntro #guideStart{background:#fada56;color:#103a23;border:0;cursor:pointer;font:inherit;font-size:18px;font-weight:800;line-height:1.4;padding:13px 24px;border-radius:14px;margin-top:16px}
+#guideIntro #guideStart:hover{background:#ffe88b}
+#guideStart:focus-visible{outline:3px solid white;outline-offset:4px}
+#guideIntro .guided-splash-inner{margin:auto}
+#guideIntro .guided-splash-inner img{display:block;margin:16px auto;max-height:39dvh}
+#guideIntro .guided-splash-inner p{font-size:clamp(15px,2vw,18px);margin-top:14px}
+@media(max-width:760px),(max-height:640px){#guidedSplash #guideIntro{padding:62px 0 24px}#guideIntro .guided-splash-inner img{max-height:28dvh;margin:10px auto}}
+@media(max-height:600px){#guideIntro .guided-splash-inner img{max-height:20dvh}#guideIntro #guideStart{margin-top:6px}}
 #guidedSplash [hidden]{display:none!important}
 @media(max-width:600px){
 #guidedSplash header{padding:12px 105px 12px 5%}
@@ -2964,7 +2971,9 @@ html:has(#guidedSplash[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){#guideIntro .guided-progress{display:none}}
 </style>
-<div id="guideIntro"><div class="guided-splash-inner"><small>YK PAO SCHOOL · 包玉刚实验学校</small><h1>STEAM Workshop<span>STEAM 工作坊</span></h1><p>Imagine · Design · Create · Improve<br>想象 · 设计 · 创造 · 改进</p><div class="guided-progress"><span></span></div></div></div>
+<div id="guideIntro"><div class="guided-splash-inner"><small>YK PAO SCHOOL · 包玉刚实验学校</small><h1>STEAM Workshop Logbook<span>STEAM 工作坊日志</span></h1>
+<p>From natural dyes to smart homes, record your ideas, tests and improvements here.<br>从天然染色到智能家居，在这里记录你的创意、测试和改进。</p>
+<button type="button" id="guideStart">View guide · 查看指南 →</button></div></div>
 <button type="button" id="guideSkip">Skip · 跳过</button>
 <header hidden><small>YK PAO SCHOOL · STEAM LOGBOOK</small><h1 id="guideTitle">Logbook guide · 使用指南</h1></header>
 <section hidden tabindex="0" aria-label="Scroll through four steps / 滚动浏览四个步骤">
@@ -3024,9 +3033,8 @@ function showTutorial(){
 }
 if(location.hash==='#teacher'&&!$('mTch').disabled)$('mTch').click();
 else{
+  $('guideStart').onclick=showTutorial;
   guide.showModal();
-  const introTimer=setTimeout(showTutorial,2400);
-  guide.addEventListener('close',()=>clearTimeout(introTimer),{once:true});
 }
 return true;}
 if(!init()){const obs=new MutationObserver(()=>{if(init())obs.disconnect();});obs.observe(document.body,{childList:true,subtree:true});}
