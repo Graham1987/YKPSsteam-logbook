@@ -41,7 +41,7 @@ function showContext(host,row,evidence,src,scans){
   showSource(host,{source:other.label,quote},src,scans);
 }
 const pairedGuide='Read the user need together with the project brief. Credit a concrete design idea even if the description of the user is brief. Explain the connection in the reason and quote the exact design feature. Do not infer a working prototype or user testing.';
-export function quickMark({host,rows,src,d,signal,language,deepSeek=false,message,commit,initial,automatic=false,changed}){
+export function quickMark({host,rows,src,d,signal,language,deepSeek=false,message,commit,initial,practice=false,automatic=false,changed}){
   let current,sequence=0,edited=false;
   let panel=add(host,'article','','quick');
   const approved=add(panel,'div');
@@ -49,7 +49,7 @@ export function quickMark({host,rows,src,d,signal,language,deepSeek=false,messag
     approved.replaceChildren();
     const done=rows.filter(r=>d.marks[r.code]?.confirmed&&supported(d.marks[r.code],src));
     if(!done.length)return;
-    add(approved,'h3','Checked for JumpRope · '+done.length);
+    add(approved,'h3',(practice?'Practice decisions · ':'Checked for JumpRope · ')+done.length);
     for(const r of done){
       const m=d.marks[r.code],entry=add(approved,'details','','good');
       add(entry,'summary',nameOf(r)+' · '+m.grade+' / 5');
@@ -107,7 +107,7 @@ export function quickMark({host,rows,src,d,signal,language,deepSeek=false,messag
       const why=add(add(edit,'label','My justification'),'textarea');
       const next=add(add(edit,'label','Next step'),'textarea');
       why.disabled=next.disabled=true;
-      const approve=action(box,'Approve & save',()=>{
+      const approve=action(box,practice?'Approve in practice':'Approve & save',()=>{
         const decision=grade.value===item.grade?item:{...item,grade:grade.value,reason:why.value.trim(),gap:grade.value==='5'?'':next.value.trim()};
         if(readyToApprove(decision)&&supported(decision,src))
           commit(row,{...decision,ai:{...item,note:undefined},confirmed:true});

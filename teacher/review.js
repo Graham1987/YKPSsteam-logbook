@@ -105,10 +105,11 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
   const main=node(shell,'main'),footer=node(shell,'footer'),status=node(footer,'span');
   status.setAttribute('role','status');
   const abort=new AbortController();
-  let deepSeek=enabled();
+  let deepSeek=enabled(),rehearse=false;
+  if(practice)node(root,'style','dialog::backdrop{background:#103e30}');
   let watcher,matching,db,index=[],d=null,dirty=false,busy=false,timer,language=false;
   function message(s,bad=false){status.textContent=s;status.className=bad?'error':'';}
-  function changed(){dirty=true;message('Unsaved changes · Save privately before closing.');}
+  function changed(){if(practice)return;dirty=true;message('Unsaved changes · Save privately before closing.');}
   function close(){
     matching?.abort();clearTimeout(timer);observer.disconnect();watcher?.disconnect();abort.abort();db?.close();d=null;index=[];
     main.replaceChildren();dialog.close();host.remove();
@@ -281,8 +282,37 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
     const rows=standardsFor(d.year,years[d.year]),src=sources(d);
     matching?.abort();matching=new AbortController();
     const signal=matching.signal;
+    if(practice){
+      const practiceBox=node(main,'article');
+      const controls=node(practiceBox,'div',undefined,'row');
+      const engine=deepSeek?'DeepSeek':'Chrome AI';
+      node(controls,'strong','Fictional work · '+engine+(language?'':' unavailable'),'grow');
+      const test=button(controls,rehearse?'Return to sections':'Test live AI',()=>{
+        rehearse=!rehearse;editor();
+      },'primary');
+      test.disabled=!language;
+      button(controls,'Show worked example',()=>{
+        matching.abort();
+        main.replaceChildren();
+        const card=node(main,'article');
+        node(card,'small','FICTIONAL WORK · PREWRITTEN EXAMPLE · NO LIVE AI');
+        node(card,'h2','7.ST.CD.1 · Creative Ideas · 4 / 5');
+        const sketch=src.find(s=>s.label.startsWith('4. '));
+        node(card,'strong',sketch.label);
+        node(card,'blockquote',sketch.text);
+        node(card,'h3','Why this score');
+        node(card,'p','The designer explored two options and chose a blue spiral for a specific purpose. The shape and colour give the pattern a visual identity, and the choice responds to the user’s request for easy recognition.');
+        node(card,'h3','For level 5');
+        node(card,'p','Test both patterns with the user. Record which one they recognise faster, revise the design using that feedback and show the change in a second sketch.');
+        button(card,'Return to practice',()=>{rehearse=false;editor();},'primary');
+        message('Worked example only · No grade saved.');
+      });
+      node(practiceBox,'p',rehearse?'Checking the design standard using fictional work. The worked example is available at any time.':'Try a live design assessment or show a prepared example without waiting for AI.','sub');
+      if(rehearse)node(practiceBox,'blockquote',src.find(s=>s.label.startsWith('4. ')).text);
+      message('Practice only · Disconnect the projector before closing.');
+    }
     if(src.length){
-      quickMark({host:main,rows,src,d,signal,language,deepSeek,message,initial,automatic:!practice&&!initial&&!expanded&&!focus,changed,
+      quickMark({host:main,rows:rehearse?rows.filter(r=>r.key==='S.3A'):rows,src,d,signal,language,deepSeek,message,initial,practice,automatic:(!practice||rehearse)&&!initial&&!expanded&&!focus,changed,
         commit:async(row,record)=>run('Saving checked grade…',async()=>{
           d.marks[row.code]=record;delete d.drafts?.[row.code];changed();
           editor();
@@ -501,8 +531,8 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
   if(practice){
     if(!records[0]||records[0].id!=='practice-test'){close();return;}
     d=fromRecord(records[0],sections);
-    language=(await availability(false))==='available';
-    if(!abort.signal.aborted){editor();message('Practice only · Scores disappear when you close.');}
+    language=deepSeek||(await availability(false))==='available';
+    if(!abort.signal.aborted)editor();
     return;
   }
   try{
