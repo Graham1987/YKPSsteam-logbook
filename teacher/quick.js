@@ -83,22 +83,35 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
     if(matchMedia('(max-width:760px)').matches)answer.scrollIntoView({block:'start'});
     const inputs=source?[source]:src;
     async function check(){
-      const {matchWork}=await import('./matcher.js');
-      const {matches,limited}=await matchWork(row?[row]:rows,inputs,stop);
+      let matches={},limited=false,offline=false;
+      try{
+        const {matchWork}=await import('./matcher.js');
+        ({matches,limited}=await matchWork(row?[row]:rows,inputs,stop));
+      }catch{offline=true;}
       if(stop.aborted)return;
       const ranked=(row?[row]:rows).filter(r=>matches[r.code]).sort((a,b)=>matches[b.code].score-matches[a.code].score);
-      const chosen=row||ranked[0];
+      // A heading can route a response for review, but cannot prove mastery.
+      const stage=source?.label.match(/^([1-9])\. /)?.[1];
+      const keys={1:'3A',2:'2A',3:'3A',4:'3A',5:'2C',6:'1A',7:'4A',8:'4B',9:'3C'};
+      const context=stage&&rows.find(r=>r.key==='S.'+keys[stage]);
+      const chosen=row||(stage==='1'&&context)||ranked[0]||context;
+      const excerpt=source?.text.trim().slice(0,600);
+      const readable=excerpt&&/[\p{L}\p{N}]/u.test(excerpt)&&!/^\[unclear\]$/i.test(excerpt);
       if(!chosen){
-        state.textContent='No clear match. No score assigned. Use Standards to check a specific criterion.';
+        state.textContent='Choose the standard this passage could demonstrate. Check the wording against its learning scale.';
         if(source)add(answer,'p',source.text,'original text');
+        for(const r of rows)action(answer,nameOf(r),()=>start(source,r,btn));
         return;
       }
-      const hit=matches[chosen.code];
+      const hit=matches[chosen.code]||(readable?{source:source.label,quote:excerpt,
+        question:'Check which words demonstrate this skill. What would the student need to show next?'}:null);
       state.textContent=limited?'Sampled longer work. Check the full source.':'';
+      if(offline)add(answer,'p','Automatic matching unavailable. Review the original below.','hint');
+      if(source&&!matches[chosen.code])add(answer,'small',row?'Teacher-selected standard':'Suggested from the section heading · Verify against the response');
       add(answer,'h3',nameOf(chosen));
-      if(source&&ranked.length>1){
+      if(source){
         const other=add(answer,'details');add(other,'summary','Other possible standards');
-        for(const r of ranked.slice(1))action(other,nameOf(r),()=>start(source,r,btn));
+        for(const r of rows.filter(r=>r!==chosen))action(other,nameOf(r),()=>start(source,r,btn));
       }
       const old=d.marks[chosen.code];
       const existing=old?.confirmed&&supported(old,src);
@@ -116,7 +129,7 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
           if(supported(result,inputs))draft=result;
         }catch{if(stop.aborted)return;}
         if(stop.aborted)return;
-        state.textContent=draft?'Preliminary AI suggestion':'No supported AI score. Check the evidence yourself.';
+        state.textContent=draft?'Preliminary AI suggestion':'The model couldn’t verify a score. Review the passage against the scale.';
       }
       const evidence=draft||hit;
       if(!evidence){add(area,'p','Insufficient evidence · No score assigned.');return;}
@@ -127,7 +140,22 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
         add(area,'p',draft.reason);
         if(draft.gap)add(area,'p','Next level · '+draft.gap);
 
-      }else if(hit)add(area,'p',hit.question,'hint');
+      }else if(hit){
+        if(stage==='1'&&chosen.key==='S.3A'){
+          const t=hit.quote;
+          const who=t.match(/\b(?:teachers?|students?|users?|parents?|children|classmates?|people)\b|老师|教师|学生|同学|用户|家长/i);
+          const need=t.match(/\b(?:questions?|help|alert|signal|notify|notice|remind|needs?|cannot|struggle)\b|提问|问题|帮助|提醒|通知|需要|困难/i);
+          const feature=t.match(/\b(?:alarm|button|buzzer|LED|sensor|light|display|switch|app|device)\b|按键|按钮|蜂鸣器|灯|传感器|开关|装置/i);
+          if(who&&need&&feature){
+            const alert=/\b(?:alarm|alert|signal|notify|notice|remind)\b|提醒|通知/i.test(t);
+            if(alert)add(area,'p','The response mentions “'+who[0]+'” and proposes an alert. Check who triggers it, who receives it and when. A plan can show design thinking without proving the circuit works.');
+            else add(area,'p','Check how the proposed feature “'+feature[0]+'” connects “'+who[0]+'” to “'+need[0]+'”. A specific solution to a user problem can demonstrate design thinking in one sentence.');
+            if(alert)add(area,'p','Ask how the user would notice the signal without disrupting others. What would make light or sound the better choice?');
+            if(chosen.code==='8.S.3A')add(area,'p','Compare with level 3 if the idea is the student’s own. For level 4, look for an intentional visual and functional choice. Why would this design suit the user better than an alternative?','hint');
+          }else add(area,'p','Who faces the problem? Look for a specific design choice that helps them. If only the need is described, check the sketches for the proposed solution.','hint');
+        }else add(area,'p',hit.question,'hint');
+        add(area,'p',chosen.desc,'sub');
+      }
       const guide=add(area,'details');add(guide,'summary','Learning scale · 1–5');
       add(guide,'p',chosen.desc);add(guide,'p',criteria(chosen),'text');
       const reason=add(add(area,'label','Reason for this score'),'textarea');
