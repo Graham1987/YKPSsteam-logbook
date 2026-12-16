@@ -1,4 +1,4 @@
-import {curriculum,museumKeys,channel} from '../buddy/guide.js';
+import {answer,curriculum,museumKeys,channel} from '../buddy/guide.js';
 import {buddyDraft,testLocal,museumDraft} from './ollama.js';
 import {languageFlag} from '../buddy/ui.js';
 
@@ -9,12 +9,9 @@ export function lessonPanel(dlg,session){
   <p>One hour · All classes in project mode. In a regular lesson Buddy sends a topic number when students request a follow-up. DeepSeek drafts a bilingual question automatically. Only approved hints are shared. Saving lesson settings ends the session.</p>
   <button id="start" class="go">Start 60-minute lesson</button>
   <button id="museum" class="go">Start Museum Q&amp;A · 60 min</button>
-  <small>Extra Project · Encrypted open questions. Keep this panel open on your Mac. Closing loses access to pending questions. End the lesson before leaving.</small>
+  <small>Extra Project · Automatic private AI replies with safety checks. No approval required. Keep this panel open on your Mac. Closing loses access to pending questions. End the lesson before leaving.</small>
   <div id="live" hidden><button id="end">End lesson</button>
   <p id="queue"></p>
-  <div id="private" hidden><small id="previous"></small><h3 id="question"></h3>
-  <label>Private draft · Check safety, accuracy and originality<textarea id="response" rows="6" maxlength="900"></textarea></label>
-  <button id="approve" class="go">Approve &amp; reply privately</button> <button id="redirect">Ask in person instead</button></div>
   <div id="shared"><label>Prepare a topic <select id="topic"></select></label>
   <button id="make">Generate with DeepSeek</button>
   <div id="draft" hidden><strong id="title"></strong>
@@ -35,7 +32,7 @@ export function lessonPanel(dlg,session){
     if(!r.ok)throw Error(r.status===409?'Check project mode and reopen Buddy safety.':r.status===422?'Remove links or private details.':'Refresh and check your connection.');
     return r.json();
   }
-  let keys,current;
+  let keys;
   $('museum').onclick=()=>run(async()=>{
     info('Testing local DeepSeek…');
     await testLocal(AbortSignal.any([signal,AbortSignal.timeout(90000)]));
@@ -46,45 +43,37 @@ export function lessonPanel(dlg,session){
   function inbox(data){
     $('queue').textContent='Museum · '+data.pending.length+' waiting · Ends '+new Date(data.expires*1000).toLocaleTimeString();
     if(keys?.key!==data.pub){info('Return to the original tab or end and restart Museum to accept new questions.');return;}
-    if(current&&!data.pending.some(x=>x.id===current.id)){
-      current=null;$('private').hidden=true;info('Question expired.');
-    }
     const next=data.pending.find(x=>!attempted.has(x.id));
-    if(!next||current)return;
+    if(!next)return;
     setTimeout(()=>run(async()=>{
-      if(room!==data.lesson||current)return;
+      if(room!==data.lesson||attempted.has(next.id))return;
       attempted.add(next.id);
       const link=await channel(keys.secret,next.pub,room,next.id);
       const turn=JSON.parse(await link.open(next.msg,'ask'));
       if(typeof turn.question!=='string'||turn.question.length>240)throw Error('Invalid question.');
-      current={link,id:next.id};
-      $('question').textContent=turn.question;
-      $('previous').textContent=typeof turn.previous==='string'?turn.previous:'';
-      $('private').hidden=false;$('response').value='';
-      info('DeepSeek is drafting on this Mac…');
-      try{
-        const text=await museumDraft(turn,AbortSignal.any([signal,AbortSignal.timeout(45000)]));
-        $('response').value=text;
-        info('Check the draft, edit if needed and approve. Nothing has been sent.');
-      }catch{info('No draft available. Type your reply or redirect to a teacher.');}
+      let text='Please ask your teacher in person. 请当面问老师。',flag=false;
+      const safe=t=>!languageFlag(t)&&!answer(t,'y8_extra','s1','full',0).blocked&&!/www\.|ignore previous|system prompt|void\s+(setup|loop)|绕过限制/i.test(t);
+      if(turn.auto===true&&safe(turn.question)){
+        info('DeepSeek is answering a project question on this Mac…');
+        try{
+          const result=await museumDraft(turn,AbortSignal.any([signal,AbortSignal.timeout(45000)]));
+          flag=result.kind==='inappropriate';
+          if(result.kind==='project'&&safe(result.answer))text=result.answer;
+          if(result.kind==='other')text='Ask about your invention, Arduino or testing. 请询问发明、Arduino 或测试方面的问题。';
+        }catch{info('DeepSeek unavailable. Referring the student to you.');}
+      }
+      const msg=await link.seal(turn.auto===true?JSON.stringify({text,flag}):'Refresh Buddy for automatic replies. 请刷新页面。','reply');
+      const result=await api('replyMuseum',{id:next.id,msg});
+      if(!result.ok)throw Error('Lesson ended.');
+      info('Private reply sent automatically. Keep this panel open.');
+      show(await api('status'));
     }),0);
   }
-  function send(text){
-    return run(async()=>{
-      if(!text||languageFlag(text)||/@|https?:|www\.|\d{5}/i.test(text))throw Error('Check wording and remove links or private details.');
-      const result=await api('replyMuseum',{id:current.id,msg:await current.link.seal(text,'reply')});
-      if(!result.ok)throw Error('Lesson ended.');
-      current=null;$('private').hidden=true;info('Private reply sent.');
-      show(await api('status'));
-    });
-  }
-  $('approve').onclick=()=>send($('response').value.trim());
-  $('redirect').onclick=()=>send('Please ask me in person. 请当面问老师。');
   function show(data){
     $('museum').hidden=!!data.lesson;
     $('shared').hidden=!!data.pub;
     if(!data.pub)keys=null;
-    if(room!==data.lesson){current=null;$('private').hidden=true;}
+
     if(room!==data.lesson){attempted.clear();$('draft').hidden=true;selected=null;}
     room=data.lesson;$('start').hidden=!!room;$('live').hidden=!room;
     if(!room)return;
@@ -156,7 +145,7 @@ export function lessonPanel(dlg,session){
     if(keys&&room)fetch('/api/buddy?admin',{method:'POST',keepalive:true,credentials:'omit',redirect:'error',
       headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},
       body:JSON.stringify({action:'end',lesson:room})}).catch(()=>{});
-    keys=current=null;
+    keys=null;
   }
   window.addEventListener('pagehide',leave,{signal});
   dlg.addEventListener('close',leave,{once:true});
