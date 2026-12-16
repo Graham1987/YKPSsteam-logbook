@@ -6,6 +6,9 @@ dest=Path(sys.argv[1])
 dest.mkdir(exist_ok=False)
 api='https://ykps-steam-logbook-dev.pages.dev'
 s=(root/'index.html').read_text()
+# Exclude the private teacher folder shortcut from the student build.
+s=''.join(line for line in s.splitlines(keepends=True) if 'Open YK Pao OneDrive</a>' not in line)
+assert 'YKPS_STEAM_Portfolios_2026_2027' not in s
 for prefix in ['fetch("/api/portfolio"', "fetch('/api/submissions'"]:
     assert s.count(prefix)==1
     s=s.replace(prefix,prefix.replace('/api/',api+'/api/'))
