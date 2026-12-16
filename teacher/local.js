@@ -103,6 +103,23 @@ export function reviewSession(sources,report){
     }
   };
 }
+// A choice justified solely by a preference does not demonstrate how the
+// feature works. Check the cited passage in context, even for a short quote.
+function designLimit(row,item,sources){
+  if(row.key!=='S.3A'||!['4','5'].includes(item.grade))return null;
+  const source=sources.find(s=>s.label===item.source&&s.text.includes(item.quote));
+  if(!source)return null;
+  const text=source.text.trim();
+  const choice=/\b(?:chose|picked|selected|decided on|went with)\b|选择了?|选用|挑了/i;
+  const preference=/\b(?:because|since|as|to meet)\b[^.!?\n]*?\b(?:user|client|customer|they|friend|student|teacher)s?\b\s+(?:wanted|preferred|liked|asked for|needed|requested)\b|(?:用户|顾客|客户|同学|老师)(?:喜欢|想要|希望|需要|要求)/i;
+  const explanation=/\b(?:unlike|instead of|compared|whereas|than|contrast(?:s|ed|ing)?|makes?|helps?|lets?|allows?|improves?|reduces?|stands? out|so that|tested|revised|combined|adapted)\b|相比|对比|方便|从而|使得|更容易|测试|修改|结合/i;
+  if(!choice.test(text)||!preference.test(text)||explanation.test(text))return null;
+  if(/[.!?。！？\n]\s*\S/u.test(text)||/\[unclear\]/i.test(text))return null;
+  return {source:source.label,quote:text,grade:'3',moderated:true,
+    reason:'The student links a specific design choice to a user preference. The cited work does not yet show what makes the idea original or how the feature meets that need.',
+    gap:'Show the chosen feature in a sketch or example and explain how it works better for the user than another option.'};
+}
+
 export async function suggest(row,sources,notes,signal,batch,deepSeek=false){
   if(deepSeek&&!batch)batch=localSession();
   const task=(audit=false)=>async (model,shared=false,report=()=>{})=>{
@@ -139,8 +156,13 @@ export async function suggest(row,sources,notes,signal,batch,deepSeek=false){
   // A fresh session checks the same sources without seeing the first answer.
   const second=await assess(true);
   if(!supported(second,sources))return {grade:'',invalid:true,reason:'Mastery could not be verified.'};
-  if(+second.grade>+first.grade)return first;
-  return second;
+  const selected=+second.grade>+first.grade?first:second;
+  if(+selected.grade<4)return selected;
+  const limit=designLimit(row,selected,sources);
+  if(!limit)return selected;
+  // Preserve a stronger verified citation from the other pass at the same level.
+  if(first.grade===second.grade&&!designLimit(row,first,sources))return first;
+  return limit;
 
 }
 

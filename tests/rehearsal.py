@@ -31,6 +31,8 @@ with sync_playwright() as pw:
     expect(dlg).to_contain_text('For level 4')
     click('Return to practice')
     click('Test live AI')
+    expect(dlg.locator('.quick')).to_contain_text('Creative Ideas · 3 / 5')
+    expect(dlg.locator('.quick')).to_contain_text('For level 4')
     click('Approve in practice')
     expect(dlg).to_contain_text('Practice decisions')
     click('Lock & close')

@@ -62,3 +62,18 @@ for(const year of [7,8]){
  }
 }
 console.log('Both years passed simulated exceptional mastery checks');
+for(const year of [7,8]){
+ const design={code:year+'.S.3A',key:'S.3A',name:'Creative Ideas'};
+ for(const [text,expected] of [
+  ['I sketched two designs and chose a blue spiral because my user wanted a pattern that was easy to recognise.','3'],
+  ['I picked a stripe because my client liked simple patterns.','3'],
+  ['我选择了绿色圆形，因为用户喜欢简单的图案。','3'],
+  ['I chose a spiral because my user wanted a visible grip. Unlike stripes, its raised centre guides fingers to the switch.','4'],
+  ['我选用了凸起的圆形，因为用户需要触摸定位，方便盲人找到按钮。','4']]){
+   const batch={run:(signal,fn)=>fn({prompt:async()=>JSON.stringify({...response,quote:text})})};
+   const item=await suggest(design,[{label:'Design',text}],'',signal,batch);
+   assert.equal(item.grade,expected);
+   assert.equal(item.quote,text);
+ }
+}
+console.log('Design preference and application cases passed')

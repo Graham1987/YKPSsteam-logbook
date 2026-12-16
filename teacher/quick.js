@@ -89,6 +89,7 @@ export function quickMark({host,rows,src,d,signal,language,deepSeek=false,messag
       total++;
       const box=add(cards,'article');
       add(box,'h2',nameOf(row)+' · '+item.grade+' / 5');
+      if(item.moderated)add(box,'small','Rubric adjustment · Design choice needs further justification');
       add(box,'strong','Why this score');
       add(box,'p',item.reason);
       add(box,'blockquote',item.quote);
@@ -288,7 +289,7 @@ export function quickMark({host,rows,src,d,signal,language,deepSeek=false,messag
           failure=e.name==='TimeoutError'?'AI timed out. Select the section to retry.':'AI could not finish. Check the selected model in Reviews and retry.';
         }finally{clearInterval(timer);}
         if(stop.aborted)return;
-        state.textContent=failure||(draft?'Preliminary AI suggestion':'AI left this standard ungraded. Check the original evidence below.');
+        state.textContent=failure||(draft?.moderated?'Rubric adjustment · Design choice needs further justification':draft?'Preliminary AI suggestion':'AI left this standard ungraded. Check the original evidence below.');
       }
       const evidence=draft||hit;
       if(!evidence){add(area,'p','Insufficient evidence · No score assigned.');return;}
