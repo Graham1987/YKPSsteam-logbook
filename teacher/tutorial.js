@@ -2,7 +2,7 @@ const steps=[
   ['Find the work','In Received work, choose AI marking beside a student. Your teacher sign-in also opens private reviews. Class overview shows resubmissions and missing work against your roster. To practise without saving, choose Try marking Test.','inbox'],
   ['Choose one section','Click any section to check it against Year 7 or Year 8 standards. Switch to Standards to search across the whole submission. From the feedback editor, AI mark this section takes you straight to the answer.','sections'],
   ['Check the quote','Open View original to see the exact words highlighted in context. For verified scans you can also check the original page. If the evidence is weak, leave it ungraded.','evidence'],
-  ['Approve a score','Check the learning scale, explain the score and select 1–5. Supported browsers may propose a draft. Verify & approve saves a private score. Enter the checked scores in JumpRope yourself. The illustration uses fictional work.','approve'],
+  ['Approve a score','Check the evidence against the 1–5 scale. A 4 (A) shows solid understanding and application of the standard. A 5 (A*) shows exceptional mastery. Verify & approve saves a private score. Enter the checked scores in JumpRope yourself. The illustration uses fictional work.','approve'],
   ['Mark paper work','Open Assessment centre → Preliminary grades. Enter a student reference, choose the year and select New scan review. Add photos or a PDF, then choose Read all blank pages on device. Correct and confirm each page before marking. Use Save privately to keep the scan.','scan']
 ];
 export function tutorial(parent){
