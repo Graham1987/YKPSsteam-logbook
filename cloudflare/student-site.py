@@ -18,7 +18,9 @@ s=s[:start]+"""  function clearTeacherReset(){}
   $('pwMod').remove();
   $('mTch').disabled=true;
 """+s[end:]
-s=s.replace('  async function showPrivate(id){','  async function showPrivate(id){return;')
+start=s.index("  $('practiceTest').onclick=")
+end=s.index('  function aStatus(',start)
+s=s[:start]+"  function showPrivate(){}\n"+s[end:]
 assert 'TEACHER_RECOVERY_CODE' not in s
 import shutil
 shutil.copytree(root/'guide',dest/'guide')

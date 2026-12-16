@@ -1,3 +1,4 @@
+import {quickMark} from './quick.js';
 import {guides} from './guides.js';
 import {availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,scanLimit,cited,supported} from './local.js';
 
@@ -23,7 +24,17 @@ img{max-width:100%;display:block;cursor:zoom-in}.zoom{overflow:auto;max-height:6
 .score{display:flex;align-items:center;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}
 .score span{flex:1}.score strong{white-space:nowrap}
 .lock{max-width:480px;margin:5vh auto}.shell{display:flex;flex-direction:column;min-height:100%}
-@media(max-width:760px){.layout{display:block}main{padding:9px}article,.panel{padding:12px}header,footer{padding:10px}}
+.quickGrid{display:grid;grid-template-columns:minmax(240px,33%) minmax(0,1fr);gap:18px}
+.choices{display:grid;gap:5px;margin-top:10px;max-height:48vh;overflow:auto}
+.choices button{text-align:left;padding:12px}
+.answer{background:#f6faf7;padding:17px;border-radius:12px;scroll-margin-top:105px;min-width:0}
+.answer blockquote{font-size:17px}
+.original{position:relative;max-height:220px;overflow:auto;padding:12px;background:white;border:1px solid #dae4dd}
+mark{background:#ffe591}
+.quick button[aria-pressed=true]{background:#d8f1df;border-color:#166242;color:#0c4836}
+.quick .answer .row button{flex:1;font-size:18px}
+.quick .answer .primary{width:100%}
+@media(max-width:760px){.quickGrid{display:block}.choices{max-height:200px;margin-bottom:10px}.layout{display:block}main{padding:9px}article,.panel{padding:12px}header,footer{padding:10px}}
 `;
 function node(parent,tag,text,cls){
   const el=document.createElement(tag);
@@ -83,7 +94,7 @@ function fromRecord(rec,sections){
     submission:rec.id,year:d.prj.startsWith('y8')?'8':'7',text,marks:{},notes:'',
     scans:images.filter(Boolean).map(src=>({src,text:'',confirmed:false}))};
 }
-export async function openReview({records,direct=false,active,years,sections,teacher}){
+export async function openReview({initial,practice=false,records,direct=false,active,years,sections,teacher}){
   if(!teacher()||document.querySelector('#privateReview'))return;
   const host=node(document.body,'div');host.id='privateReview';
   const root=host.attachShadow({mode:'closed'});node(root,'style',style);
@@ -101,6 +112,7 @@ export async function openReview({records,direct=false,active,years,sections,tea
     main.replaceChildren();dialog.close();host.remove();
   }
   function leave(){if(!dirty||confirm('Discard unsaved review changes?'))close();}
+  button(head,'Marking guide',async()=>{const {tutorial}=await import('./tutorial.js');if(teacher()&&!abort.signal.aborted)tutorial(shell);});
   button(head,'Lock & close',leave);
   dialog.oncancel=e=>{e.preventDefault();leave();};
   const observer=new MutationObserver(()=>{if(!teacher())close();});
@@ -108,7 +120,7 @@ export async function openReview({records,direct=false,active,years,sections,tea
   dialog.showModal();
   function resetTimer(){
     clearTimeout(timer);timer=setTimeout(async()=>{
-      if(dirty&&d&&!busy){
+      if(dirty&&d&&!busy&&!practice){
         try{await save();}catch{/* Always lock even if persistence fails. */}
       }
       close();
@@ -195,35 +207,27 @@ export async function openReview({records,direct=false,active,years,sections,tea
     }
   }
   function editor(focus){
-    saveBtn.hidden=false;main.replaceChildren();dialog.scrollTop=0;
+    const expanded=main.querySelector('.manual')?.open;
+    saveBtn.hidden=practice;main.replaceChildren();dialog.scrollTop=0;
     const top=node(main,'div',undefined,'row');
-    button(top,'‹ Reviews',()=>{if(!dirty||confirm('Discard unsaved changes?'))library();});
+    if(!practice)button(top,'‹ Reviews',()=>{if(!dirty||confirm('Discard unsaved changes?'))library();});
     node(top,'h2',d.title,'grow');
     const rows=standardsFor(d.year,years[d.year]),src=sources(d);
     matching?.abort();matching=new AbortController();
     const signal=matching.signal;
-    const panel=node(main,'article');
-    node(panel,'h2','AI feedback by standard · Year '+d.year);
-    const progress=node(panel,'p',src.length?'Finding evidence on this device… First use downloads about 33 MB.':'Add and verify a transcript below to match handwritten work.','sub');
-    const results=node(panel,'div');
-    if(src.length)import('./matcher.js').then(m=>m.matchWork(rows,src,signal)).then(({matches,limited})=>{
-      if(signal.aborted||!panel.isConnected)return;
-      const ranked=rows.filter(r=>matches[r.code]).sort((a,b)=>matches[b.code].score-matches[a.code].score);
-      progress.textContent=(ranked.length?'Possible matches · Check each quotation before grading.':'No clear match. Review the original work below.')+
-        (limited?' Only a sample was checked.':'')+' English text works best.';
-      for(const r of ranked){
-        const hit=matches[r.code],entry=details(results,(r.display||r.code)+' · '+r.name,r===ranked[0]);
-        node(entry,'p',hit.source,'sub');node(entry,'p','“'+hit.quote+'”','text');
-        node(entry,'p',hit.question);
-        button(entry,d.marks[r.code]?.quote?'Review grade':'Use evidence',()=>{
-          const m=d.marks[r.code]??={};
-          if(!m.quote&&!m.confirmed&&!m.grade){m.quote=hit.quote;m.source=hit.source;changed();}
-          editor(r.code);
-        },'primary');
-      }
-    }).catch(()=>{if(!signal.aborted)progress.textContent='AI matching could not load. Reopen online or check evidence manually below.';});
-    node(panel,'p',language?'Choose standards below to draft scores with on-device AI.':'This browser supports manual scoring. Enter 1–5 with a reason after checking the evidence.','hint');
-    const grid=node(main,'div',undefined,'layout'),left=node(grid,'div'),right=node(grid,'div');
+    if(src.length){
+      quickMark({host:main,rows,src,d,signal,language,message,initial,
+        commit:async(row,record)=>run('Saving checked grade…',async()=>{
+          d.marks[row.code]=record;changed();
+          editor();
+          if(practice){dirty=false;message('Practice only · Nothing was saved.');}
+          else await save();
+        })});
+      initial=null;
+    }
+    if(practice)return;
+    const advanced=details(main,'Original work, scans & manual marking',!src.length||!!focus||expanded);advanced.className='manual';
+    const grid=node(advanced,'div',undefined,'layout'),left=node(grid,'div'),right=node(grid,'div');
     const evidence=node(left,'article');node(evidence,'h2','1 · Student evidence');
     node(evidence,'p','Check the original work here. Cite a section or a verified page in the grade form.','sub');
     for(const s of d.text)node(details(evidence,s.label),'p',s.text,'text');
@@ -408,6 +412,13 @@ export async function openReview({records,direct=false,active,years,sections,tea
       }
     }
     renderMarks();
+  }
+  if(practice){
+    if(!records[0]||records[0].id!=='practice-test'){close();return;}
+    d=fromRecord(records[0],sections);
+    language=(await availability(false))==='available';
+    if(!abort.signal.aborted){editor();message('Practice only · Scores disappear when you close.');}
+    return;
   }
   try{db=await vault();if(!abort.signal.aborted)unlock();else db.close();}
   catch{message('Private storage unavailable. Check browser permissions.',true);}

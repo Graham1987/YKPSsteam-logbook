@@ -1,0 +1,140 @@
+import {criteria,suggest,supported,scores} from './local.js';
+
+const nameOf=r=>(r.display||r.code)+' · '+r.name.split(' · ')[0];
+function add(parent,tag,text,cls){
+  const e=document.createElement(tag);if(text)e.textContent=text;
+  if(cls)e.className=cls;parent.append(e);return e;
+}
+function action(parent,label,fn,cls){
+  const b=add(parent,'button',label,cls);b.type='button';b.onclick=fn;return b;
+}
+function showSource(parent,item,sources,scans){
+  const source=sources.find(s=>s.label===item.source&&s.text.includes(item.quote));
+  if(!source)return;
+  const fold=add(parent,'details');
+  add(fold,'summary','View original · '+item.source);
+  const text=add(fold,'div','','original text'),at=source.text.indexOf(item.quote);
+  text.append(source.text.slice(0,at));
+  const mark=add(text,'mark',item.quote);
+  text.append(source.text.slice(at+item.quote.length));
+  if(/^Page [0-9]+$/.test(item.source)){
+    const scan=scans[Number(item.source.slice(5))-1];
+    if(scan?.confirmed){const img=add(fold,'img');img.src=scan.src;img.alt=item.source;}
+  }
+  fold.ontoggle=()=>{if(fold.open)text.scrollTop=mark.offsetTop-36;};
+}
+
+export function quickMark({host,rows,src,d,signal,language,message,commit,initial}){
+  let current,sequence=0,edited=false;
+  const panel=add(host,'article','','quick');
+  const approved=add(panel,'div');
+  function summary(){
+    approved.replaceChildren();
+    const done=rows.filter(r=>d.marks[r.code]?.confirmed&&supported(d.marks[r.code],src));
+    if(!done.length)return;
+    add(approved,'h3','Checked for JumpRope · '+done.length);
+    for(const r of done){
+      const m=d.marks[r.code],entry=add(approved,'details','','good');
+      add(entry,'summary',nameOf(r)+' · '+m.grade+' / 5');
+      add(entry,'blockquote',m.quote);add(entry,'p',m.reason);showSource(entry,m,src,d.scans);
+    }
+  }
+  summary();
+  add(panel,'h2','Mark a section · Year '+d.year);
+  add(panel,'p','Choose a section or a standard. Check the highlighted work before approving a score.','sub');
+  const layout=add(panel,'div','','quickGrid'),nav=add(layout,'div'),answer=add(layout,'div','','answer');
+  const tabs=add(nav,'div','','row'),list=add(nav,'div','','choices');
+  const bySource=action(tabs,'Sections',()=>populate(true)),byCode=action(tabs,'Standards',()=>populate(false));
+  function populate(sections){
+    list.replaceChildren();
+    bySource.className=sections?'primary':'';byCode.className=sections?'':'primary';
+    for(const item of sections?src:rows){
+      const label=sections?item.label.split(' / ')[0]:nameOf(item);
+      const btn=action(list,label,()=>start(sections?item:null,sections?null:item,btn));
+      btn.title=sections?item.label:item.desc;
+    }
+  }
+  populate(true);
+  add(answer,'h3','Select a section to see its evidence');
+  add(answer,'p',language?'On-device AI can suggest a score when it finds a verified quotation.':'AI finds possible evidence. On this browser you choose the score and write the reason.','sub');
+  function start(source,row,btn){
+    if(edited&&!confirm('Discard this unapproved reason and score?'))return;
+    edited=false;
+    current?.abort();current=new AbortController();
+    const stop=AbortSignal.any([current.signal,signal]),id=++sequence;
+    for(const b of list.children)b.setAttribute('aria-pressed',String(b===btn));
+    answer.replaceChildren();
+    add(answer,'small',source?source.label:nameOf(row));
+    const state=add(answer,'p','Checking evidence on this device…');
+    if(matchMedia('(max-width:760px)').matches)answer.scrollIntoView({block:'start'});
+    const inputs=source?[source]:src;
+    async function check(){
+      const {matchWork}=await import('./matcher.js');
+      const {matches,limited}=await matchWork(row?[row]:rows,inputs,stop);
+      if(stop.aborted)return;
+      const ranked=(row?[row]:rows).filter(r=>matches[r.code]).sort((a,b)=>matches[b.code].score-matches[a.code].score);
+      const chosen=row||ranked[0];
+      if(!chosen){
+        state.textContent='No clear match. No score assigned. Use Standards to check a specific criterion.';
+        if(source)add(answer,'p',source.text,'original text');
+        return;
+      }
+      const hit=matches[chosen.code];
+      state.textContent=limited?'Sampled longer work. Check the full source.':'';
+      add(answer,'h3',nameOf(chosen));
+      if(source&&ranked.length>1){
+        const other=add(answer,'details');add(other,'summary','Other possible standards');
+        for(const r of ranked.slice(1))action(other,nameOf(r),()=>start(source,r,btn));
+      }
+      const old=d.marks[chosen.code];
+      const existing=old?.confirmed&&supported(old,src);
+      if(existing){
+        const kept=add(answer,'details','','good');
+        add(kept,'summary','Already checked · '+old.grade+' / 5');
+        add(kept,'p',old.reason);showSource(kept,old,src,d.scans);
+      }
+      const area=add(answer,'div');
+      let draft;
+      if(language){
+        state.textContent='Checking the learning scale…';
+        try{
+          const result=await suggest(chosen,inputs,d.notes,stop);
+          if(supported(result,inputs))draft=result;
+        }catch{if(stop.aborted)return;}
+        if(stop.aborted)return;
+        state.textContent=draft?'Preliminary AI suggestion':'No supported AI score. Check the evidence yourself.';
+      }
+      const evidence=draft||hit;
+      if(!evidence){add(area,'p','Insufficient evidence · No score assigned.');return;}
+      add(area,'blockquote','“'+evidence.quote+'”');
+      showSource(area,evidence,src,d.scans);
+      if(draft){
+        add(area,'strong','Suggested mastery · '+draft.grade+' / 5');
+        add(area,'p',draft.reason);
+      }else if(hit)add(area,'p',hit.question,'hint');
+      const guide=add(area,'details');add(guide,'summary','Learning scale · 1–5');
+      add(guide,'p',chosen.desc);add(guide,'p',criteria(chosen),'text');
+      const reason=add(add(area,'label','Reason for this score'),'textarea');
+      reason.value=draft?.reason||'';reason.placeholder='Explain how the quote meets this standard (12+ characters).';
+      let grade=draft?.grade||'';
+      const buttons=add(area,'div','','row'),descriptor=add(area,'p','','sub');
+      for(const band of scores)action(buttons,band,()=>{edited=true;grade=band;refresh();});
+      const approve=action(area,existing?'Replace checked score':'Verify & approve',async()=>{
+        const record={source:evidence.source,quote:evidence.quote,reason:reason.value.trim(),grade,confirmed:true};
+        if(!supported(record,src)||stop.aborted||id!==sequence)return;
+        if(old&&Object.keys(old).length&&!confirm('Replace the existing review for '+nameOf(chosen)+'?'))return;
+        approve.disabled=true;
+        await commit(chosen,{...record,...(old?.previous?{previous:old.previous}:{})});
+      },'primary');
+      function refresh(){
+        for(const b of buttons.children)b.setAttribute('aria-pressed',String(grade===b.textContent));
+        descriptor.textContent=grade?criteria(chosen).split('\n').find(x=>x.startsWith(grade+' '))||'':'Choose mastery from 1 to 5.';
+        approve.disabled=!supported({...evidence,grade,reason:reason.value},src);
+      }
+      reason.oninput=()=>{edited=true;refresh();};refresh();
+    }
+    check().catch(()=>{if(!stop.aborted){state.textContent='Unable to check this section. Use manual review below.';message('Check your connection and retry.',true);}});
+  }
+  const idx=src.findIndex(x=>x.label===initial);
+  if(idx>=0)list.children[idx].click();
+}
