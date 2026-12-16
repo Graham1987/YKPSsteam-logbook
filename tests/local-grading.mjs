@@ -20,7 +20,7 @@ for(const bad of [{gap:''},{gap:response.reason},{quote:'three coils'},{quote:''
 assert(!cited({...good,source:'Page 2'},evidence));
 assert(!supported(good,[]));
 assert(!supported(good,[{label:'Page 1',text:'Revised transcript'}]));
-assert.equal(closed,11);
+assert.equal(closed,12);
 for(const grade of ['A','0.0','5.1','3.85','3.8','0','6','',null])assert(!supported({...good,grade},evidence));
 for(const grade of ['1','2','3','4','5'])assert(supported({...good,grade},evidence));
 console.log('Simulated model responses passed citation, grade and missing-reason checks');
@@ -41,3 +41,23 @@ returned=JSON.stringify({...response,grade:'CHECK',quote:'I used an LED.'});
 assert.equal((await suggest(row,[{label:'Brief',text:'I used an LED.'}],'',signal)).grade,'');
 assert(!supported({...good,quote:'I'},evidence));
 console.log('Short citations, no-score response and next-level checks passed');
+
+// Script separate responses to exercise the decision rule without a live model.
+for(const year of [7,8]){
+ const design={code:year+'.S.3A',key:'S.3A',name:'Design',desc:'Design for user needs',a:'Original design',as:'Iterates on feedback'};
+ const proof=[{label:'Design',text:'用户说小字难读，我改用凸起的大字，复测时全班都能读出。'}];
+ for(const [first,second,expected] of [['3',null,'3'],['4','3','3'],['4','4','4'],['5','4','4'],['5','5','5'],['5','CHECK',''],['4','fake','']]){
+   let calls=0;
+   const batch={run:async(s,task)=>task({prompt:async prompt=>{
+     assert.equal(prompt.includes('SECOND EVIDENCE CHECK'),calls===1);
+     assert(prompt.includes('exceptional mastery'));
+     const grade=calls++?second:first;
+     return JSON.stringify({grade:grade==='fake'?'4':grade,quote:grade==='fake'?'invented':proof[0].text,
+       reason:'The designer enlarged and raised the lettering after a readability complaint.',gap:grade==='5'?'':'Compare the two lettering designs under low light.'});
+   }})};
+   const answer=await suggest(design,proof,'',signal,batch);
+   assert.equal(answer.grade,expected);
+   assert.equal(calls,second?2:1);
+ }
+}
+console.log('Both years passed simulated exceptional mastery checks');

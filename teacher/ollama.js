@@ -42,6 +42,6 @@ export function localSession(report=()=>{}){
       await verify(signal);verified=true;
     }
     return task({prompt:(text,{responseConstraint})=>generate(text,responseConstraint,signal)},false,
-      ()=>report('DeepSeek · generating feedback locally'));
+      stage=>report(stage==='Verifying exceptional mastery'?'DeepSeek · verifying exceptional mastery':'DeepSeek · generating feedback locally'));
   }};
 }

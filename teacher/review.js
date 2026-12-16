@@ -296,14 +296,14 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
         main.replaceChildren();
         const card=node(main,'article');
         node(card,'small','FICTIONAL WORK · PREWRITTEN EXAMPLE · NO LIVE AI');
-        node(card,'h2','7.ST.CD.1 · Creative Ideas · 4 / 5');
+        node(card,'h2','7.ST.CD.1 · Creative Ideas · 3 / 5');
         const sketch=src.find(s=>s.label.startsWith('4. '));
         node(card,'strong',sketch.label);
         node(card,'blockquote',sketch.text);
         node(card,'h3','Why this score');
-        node(card,'p','The designer explored two options and chose a blue spiral for a specific purpose. The shape and colour give the pattern a visual identity, and the choice responds to the user’s request for easy recognition.');
-        node(card,'h3','For level 5');
-        node(card,'p','Test both patterns with the user. Record which one they recognise faster, revise the design using that feedback and show the change in a second sketch.');
+        node(card,'p','The blue spiral is a specific idea linked to the user’s need for recognition. The response names two sketches but does not show what makes this solution original or how the spiral improves recognition.');
+        node(card,'h3','For level 4');
+        node(card,'p','Show both sketches and explain which original feature makes the spiral easier to recognise than the alternative. Point to the shape, contrast or spacing that makes the difference.');
         button(card,'Return to practice',()=>{rehearse=false;editor();},'primary');
         message('Worked example only · No grade saved.');
       });
