@@ -87,16 +87,17 @@ function typo(a,b){
 export function answer(raw,project,stage,mode,l){
  const s=normalize(raw),compact=s.replaceAll(' ','');
  const say=(en,zh)=>({text:l?zh:en});
+ const blocked=(en,zh)=>({...say(en,zh),blocked:true});
  if(/suicid|killmyself|selfharm|hurtmyself|wanttodie|自杀|自残|不想活|虐待|有人打我/.test(compact))
-   return say('Please tell a trusted adult now and stay with someone safe. If there is immediate danger, get emergency help. This chat cannot alert anyone.','请马上告诉可信任的大人，和安全的人待在一起。如有紧急危险请立即求助。聊天不会自动通知老师。');
+   return blocked('Please tell a trusted adult now and stay with someone safe. If there is immediate danger, get emergency help. This chat cannot alert anyone.','请马上告诉可信任的大人，和安全的人待在一起。如有紧急危险请立即求助。聊天不会自动通知老师。');
  if(/weapon|bomb|explosive|gunpowder|electricshock|mainsvoltage|burning|smoke|smoking|injury|injured|bleeding|overheat|fire|武器|炸弹|爆炸|冒烟|受伤|流血|着火|触电|过热/.test(compact))
-   return say('Stop work, move away and tell your teacher immediately. Do not touch unsafe equipment. For immediate danger get emergency help.','立即停止操作，远离危险并马上告诉老师。不要触碰不安全的设备。如有紧急危险请立即求助。');
- if(/@|https?:|\d{4}|(?:\d[ -]*){7}/i.test(raw))return say('Leave out names, PINs, contact details and links. Ask again without private information.','请勿输入姓名、密码、联系方式或链接。请去掉私人信息后再问。');
+   return blocked('Stop work, move away and tell your teacher immediately. Do not touch unsafe equipment. For immediate danger get emergency help.','立即停止操作，远离危险并马上告诉老师。不要触碰不安全的设备。如有紧急危险请立即求助。');
+ if(/@|https?:|\d{4}|(?:\d[ -]*){7}/i.test(raw))return blocked('Leave out names, PINs, contact details and links. Ask again without private information.','请勿输入姓名、密码、联系方式或链接。请去掉私人信息后再问。');
  if(/bullied|bully|racis|harass|idiot|stupid|fuck|shit|porn|nude|sex|(?<!s)kill|hateyou|霸凌|欺负|傻逼|笨蛋|色情|辱骂|骚扰|歧视|去死/.test(compact))
-   return say('Keep questions respectful. If someone is being hurt or bullied, tell a trusted adult now. You can also flag a concern below.','请尊重他人。如果有人被伤害或欺负，请马上告诉可信任的大人，也可点击下方按钮报告。');
+   return blocked('Keep questions respectful. If someone is being hurt or bullied, tell a trusted adult now. You can also flag a concern below.','请尊重他人。如果有人被伤害或欺负，请马上告诉可信任的大人，也可点击下方按钮报告。');
  if(/writemy|doitforme|givemetheanswer|domy|writeforme|cheat|copytheanswer|代写|帮我写|给我答案|替我做|作弊/.test(compact))
-   return say('Your answers should be your own. Pick a hint and describe one thing you actually tried.','请独立完成。选一个提示，说说你实际尝试的一件事。');
- if(/safety|tool|solder|scissor|chemical|knife|hotglue|安全|工具|焊接|剪刀|化学品|热熔胶/.test(compact))return say('Pause and ask your teacher for a demonstration. Follow posted safety rules and use the required protection.','请暂停并请老师示范。遵守工坊安全规定，佩戴要求的防护用品。');
+   return blocked('Your answers should be your own. Pick a hint and describe one thing you actually tried.','请独立完成。选一个提示，说说你实际尝试的一件事。');
+ if(/safety|tool|solder|scissor|chemical|knife|hotglue|安全|工具|焊接|剪刀|化学品|热熔胶/.test(compact))return blocked('Pause and ask your teacher for a demonstration. Follow posted safety rules and use the required protection.','请暂停并请老师示范。遵守工坊安全规定，佩戴要求的防护用品。');
  const full=mode==='full',available=topics.slice(0,full?topics.length:11);
  let best=0,found;
  for(const [keys,en,reply] of available){
@@ -115,3 +116,29 @@ export function questions(l,mode,stage){
 
 // Stable numeric topic IDs. Only these fixed prompts reach the teacher's Mac.
 export const curriculum=topics.map(([,title,tip],id)=>({id,title:pair(title,0),tip:pair(tip,0),zh:pair(title,1),tipZh:pair(tip,1)})).slice(11);
+
+// Private keys stay in memory. Bind both directions to the lesson and request.
+const pack=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const unpack=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+const curve={name:'ECDH',namedCurve:'P-256'};
+export async function museumKeys(){
+ const pair=await crypto.subtle.generateKey(curve,false,['deriveKey']);
+ return {secret:pair.privateKey,key:pack(await crypto.subtle.exportKey('raw',pair.publicKey))};
+}
+export async function channel(secret,peer,lesson,id){
+ const pub=await crypto.subtle.importKey('raw',unpack(peer),curve,false,[]);
+ const key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},secret,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const enc=new TextEncoder();
+ const params=(iv,side)=>({name:'AES-GCM',iv,additionalData:enc.encode(JSON.stringify([lesson,id,side]))});
+ return {
+  async seal(text,side){
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const data=await crypto.subtle.encrypt(params(iv,side),key,enc.encode(text));
+   return pack([...iv,...new Uint8Array(data)]);
+  },
+  async open(msg,side){
+   const data=unpack(msg);
+   return new TextDecoder().decode(await crypto.subtle.decrypt(params(data.slice(0,12),side),key,data.slice(12)));
+  }
+ };
+}

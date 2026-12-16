@@ -35,17 +35,21 @@ async function handle(ctx){
     const config=await settings();
     if(!admin&&req.method==='GET'){
       if(config.mode==='full'&&await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='buddy_lesson'").first())
-        config.ai=!!await query('SELECT 1 FROM buddy_lesson WHERE topic=-1 AND revision=? AND expires>unixepoch()',config.revision).first();
+      {
+        const live=await query('SELECT lesson,en FROM buddy_lesson WHERE topic=-1 AND revision=? AND expires>unixepoch()',config.revision).first();
+        config.ai=!!live&&!live.en;
+        if(live?.en)config.museum={lesson:live.lesson,key:live.en};
+      }
       return reply(config);
     }
     const cutoff='unixepoch()-2592000';
     const purge=()=>db.prepare('DELETE FROM buddy_flags WHERE created<'+cutoff).run();
     if(req.method==='GET')await purge();
     if(req.method==='POST'){
-      if(!req.headers.get('content-type')?.startsWith('application/json')||!req.headers.has('content-length')||!(Number(req.headers.get('content-length'))<=2048))return fail(400);
+      if(!req.headers.get('content-type')?.startsWith('application/json')||!req.headers.has('content-length')||!(Number(req.headers.get('content-length'))<=8192))return fail(400);
       const body=await req.json().catch(()=>null);
       if(!body)return fail(400);
-      if(['begin','status','end','hint','publish'].includes(body.action))return await buddyLesson(db,config,admin,body);
+      if(['begin','status','end','hint','publish','askMuseum','readMuseum','replyMuseum'].includes(body.action))return await buddyLesson(db,config,admin,body,await digest(auth+body.lesson));
       await purge();
       if(admin&&body.action==='save'){
         if(!modes.includes(body.mode)||typeof body.reports!=='boolean'||!Number.isInteger(body.revision))return fail(400);
