@@ -17,10 +17,10 @@ export async function manage(session){
   </style><dialog aria-label="Buddy safety"><header><img src="/buddy/pomelo.webp" width="52" alt=""><div><strong>STEAM Buddy · Safety & flags</strong><div role="status">Loading…</div></div><button id="close">Close</button></header>
   <section><h3>Student access · All classes</h3>
   <label>Lesson mode <select id="mode"><option value="full">Project hints & Logbook help</option><option value="help">Assessment · Logbook help only</option><option value="off">Paused</option></select></label>
-  <label><input id="reports" type="checkbox"> Allow students to send flags from a cloud-saved project</label>
+  <label><input id="reports" type="checkbox"> Allow manual reports and automatic profanity flags from cloud-saved projects</label>
   <button id="save" class="go">Save settings</button>
   <p>Open chats check settings every minute. Offline students get Logbook help only unless already paused. Lesson settings guide use and cannot enforce exam security.</p>
-  <details><summary>Always-on safeguards</summary><p>Buddy uses prewritten replies only. It checks for sensitive details, harmful language, unsafe activities and requests for completed work. Matching can miss or misinterpret messages. Urgent concerns need direct adult support.</p><p>Ordinary questions stay on the device. Students explicitly send a category and optional note. Reports are unverified. No name or transcript is attached. Reports expire after 30 days and are removed on the next inbox or report request. Follow school safeguarding procedures.</p></details></section>
+  <details><summary>Always-on safeguards</summary><p>Buddy uses prewritten replies only. It checks for sensitive details, harmful language, unsafe activities and requests for completed work. Matching can miss or misinterpret messages. Urgent concerns need direct adult support.</p><p>Ordinary questions stay on the device. Automatic flags include the portfolio name and class only. Manual reports include a category and optional note without an attached name. Verify context privately before acting. Portfolio labels are self-entered and messages are not retained. Reports expire after 30 days and are removed on the next inbox or report request. Follow school safeguarding procedures.</p></details></section>
   <section><div class="row"><strong id="count">Flagged questions & remarks</strong><button id="refresh">Refresh</button></div>
   <details><summary>Flag a concern yourself</summary><select id="reason" aria-label="Category"></select><textarea id="note" maxlength="240" placeholder="Brief summary without names or private details"></textarea><button id="flag">Add flag</button></details></section>
   <div id="flags"></div></dialog>`;
@@ -39,10 +39,18 @@ export async function manage(session){
     $('count').textContent='Flags · '+data.flags.filter(f=>!f.reviewed).length+' open';
     const list=$('flags');list.replaceChildren();
     if(!data.flags.length)field(list,'article','No flags received.');
+    const auto=data.flags.filter(f=>f.reason==='language');
+    const group=field(list,'details','');
+    field(group,'summary','Profanity & insults · 不当用语 · '+auto.filter(f=>!f.reviewed).length+' open');
+    if(!auto.length)field(group,'p','No automatic flags.');
     for(const flag of data.flags){
-      const card=field(list,'article','');
+      const automatic=flag.reason==='language';
+      const card=field(automatic?group:list,'article','');
       field(card,'small',new Date(flag.created*1000).toLocaleString()+' · '+flag.kind+' · '+(flag.reviewed?'Reviewed':'Open'));
-      field(card,'strong',reasons[flag.reason][0]);field(card,'p',flag.note||'No note supplied.');
+      if(automatic){
+        field(card,'strong',flag.note);
+        field(card,'p','Possible inappropriate language · Message private. Check the context with the student.');
+      }else{field(card,'strong',reasons[flag.reason][0]);field(card,'p',flag.note||'No note supplied.');}
       if(!flag.reviewed)field(card,'button','Mark reviewed').onclick=()=>request({action:'review',id:flag.id});
       field(card,'button','Delete').onclick=()=>{if(confirm('Permanently delete this flag?'))request({action:'delete',id:flag.id});};
     }

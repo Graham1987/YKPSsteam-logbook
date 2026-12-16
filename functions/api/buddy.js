@@ -47,14 +47,19 @@ async function handle(ctx){
         if(typeof body.id!=='string')return fail(400);
         await query(body.action==='review'?'UPDATE buddy_flags SET reviewed=1 WHERE id=?':'DELETE FROM buddy_flags WHERE id=?',body.id).run();
       }else{
-        if(body.action!=='flag'||!reasons.includes(body.reason)||typeof body.note!=='string'||body.note.length>240)return fail(400);
+        const automatic=!admin&&body.action==='language';
+        if(automatic){
+          const valid=v=>typeof v==='string'&&v.trim()&&v.length<=80&&!/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/u.test(v);
+          if(!valid(body.student)||!valid(body.group))return fail(400);
+        }
+        if(!automatic&&(body.action!=='flag'||!reasons.includes(body.reason)||typeof body.note!=='string'||body.note.length>240))return fail(400);
         if(!admin&&!config.reports)return fail(403);
-        const note=body.note.trim();
-        if(/@|https?:|\d{4}|(?:\d[ -]*){7}|[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/iu.test(note))return fail(422);
+        const note=automatic?body.student.trim()+' · '+body.group.trim():body.note.trim();
+        if(!automatic&&/@|https?:|\d{4}|(?:\d[ -]*){7}|[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/iu.test(note))return fail(422);
         const result=await query(`INSERT INTO buddy_flags(id,created,reason,note,kind)
           SELECT ?,unixepoch(),?,?,? WHERE (SELECT COUNT(*) FROM buddy_flags)<300
           AND (?=1 OR ((SELECT COUNT(*) FROM buddy_flags WHERE created>unixepoch()-3600 AND kind='student')<60
-          AND (SELECT reports FROM buddy_policy WHERE id=1)=1))`,crypto.randomUUID(),body.reason,note,admin?'teacher':'student',Number(admin)).run();
+          AND (SELECT reports FROM buddy_policy WHERE id=1)=1))`,crypto.randomUUID(),automatic?'language':body.reason,note,admin?'teacher':'student',Number(admin)).run();
         if(!result.meta.changes)return fail(429);
         if(!admin)return reply({sent:true});
       }

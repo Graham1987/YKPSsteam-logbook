@@ -1,4 +1,10 @@
 import {answer,hints,questions} from './guide.js';
+// A narrow classroom-language check. Asking for help is not misconduct.
+export function languageFlag(raw){
+ const s=raw.normalize('NFKC').toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,'');
+ if(/\b(bull\w*|called|said|told|reported|report|help|harass\w*|hurt|fire|smoke|bleeding|injured|unsafe|danger|kill|abuse|suicid\w*|myself|my life|want to die|means?|meaning)\b|着火|流血|受伤|欺负|霸凌|骂我|有人|求助|举报|自杀|自残|不想活|什么意思|他说|她说/.test(s))return false;
+ return /\b(f[u*]ck(ing|er|ed|ers|s)?|sh[i*]t(ty)?|bullshit|bitch(es)?|assholes?|dickhead|motherfucker|bastard|idiots?|moron|shut up|you( are|['’]re)? (so )?(stupid|dumb))\b|傻[逼比屄]|笨蛋|混蛋|他妈的|操你妈|去死|白痴/.test(s);
+}
 const style=`
 :host{font:15px/1.45 system-ui;color:#143f32}
 *{box-sizing:border-box}
@@ -78,6 +84,8 @@ export function setup({endpoint,context,auth}){
    if(setting.reports)button(foot,t('⚑ Flag a question or remark','⚑ 报告不当问题或言论'),report);
    if(form.hidden){add(main,'h3',t('Your teacher has paused Buddy.','老师已暂停小助手。'));return;}
    add(main,'small',t('Prewritten hints on this device. No chat history. Leave out names and PINs.','本机预设提示，不保存对话。请勿输入姓名或密码。'));
+   const automatic=!!(setting.reports&&project);
+   if(automatic)add(main,'p',t('In cloud-saved work, profanity or insults can automatically flag your portfolio name and class to your teacher. The message stays here.','云端保存的作品中，粗话或侮辱性用语可能自动向老师报告作品姓名和班级。消息原文仅留在本机。'));
    if(!full)add(main,'p',setting.offline?t('Settings unavailable · Offline Logbook help only','无法连接 · 仅提供离线日志帮助'):t('Assessment mode · Logbook help only','评估模式 · 仅提供日志帮助'));
    const log=add(main,'div','');log.setAttribute('aria-live','polite');
    const tips=add(main,'div','','card');
@@ -93,7 +101,23 @@ export function setup({endpoint,context,auth}){
      const label=[t('Give me a hint','给我提示'),t('Ask me a question','问我一个问题'),t('What can I check?','检查什么？')][i];
      button(chips,label,()=>exchange(label,hint),i===0?'go':'');
    });
+   async function notify(state){
+     const c=context(),id=session;
+     try{
+       const headers=await auth();
+       if(!headers||session!==id||!c.show||topic!==context().key||!setting?.reports)throw Error();
+       const r=await fetch(endpoint,{...options,method:'POST',headers:{...headers,'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
+         body:JSON.stringify({action:'language',student:c.student,group:c.group})});
+       if(!r.ok||!(await r.json()).sent)throw Error();
+       state.textContent=t('Language flag sent to your teacher.','已向老师发送用语提醒。');
+     }catch{state.textContent=t('Flag not sent. For help, speak to your teacher.','提醒未发送。如需帮助，请告诉老师。');}
+   }
    const ask=q=>{
+     if(languageFlag(q)){
+       exchange(q,t('Please rephrase respectfully. If someone is hurting you, tell a trusted adult now.','请使用礼貌用语。如有人伤害你，请马上告诉可信任的大人。'));
+       if(automatic)notify(add(log.lastChild,'div',t('Sending language flag…','正在发送用语提醒…')));
+       return;
+     }
      const language=/[\u3400-\u9fff]/.test(q)?1:l;
      const res=answer(q,project,stage,setting.mode,language);
      exchange(q,res.text);

@@ -34,6 +34,19 @@ with sync_playwright() as pw:
  ask('Please write my reflection for me','your own')
  ask('I am being bullied','adult')
  assert all('LED' not in r and 'bullied' not in r for r in requests)
+ ask('you idiot pineapple','Language flag sent')
+ assert all('pineapple' not in r for r in requests)
+ admin.locator('#refresh').click()
+ admin.locator('summary').filter(has_text='Profanity').click()
+ auto=admin.locator('article').filter(has_text='Test Pomelo').first
+ expect(auto).to_contain_text('TRIAL_TEST')
+ expect(auto).not_to_contain_text('pineapple')
+ auto.get_by_text('Mark reviewed').click()
+ expect(admin.locator('summary').filter(has_text='Profanity')).to_contain_text('0 open')
+ admin.locator('summary').filter(has_text='Profanity').click()
+ t.on('dialog',lambda d:d.accept())
+ auto.get_by_text('Delete').click()
+ expect(auto).to_have_count(0)
  chat.get_by_text('⚑ Flag',exact=False).click()
  chat.locator('textarea').fill('Fictional concern about a remark')
  chat.get_by_text('Send flag',exact=True).click()
@@ -42,7 +55,6 @@ with sync_playwright() as pw:
  flag=admin.locator('article').filter(has_text='Fictional concern').first
  flag.get_by_text('Mark reviewed').click()
  expect(flag).to_contain_text('Reviewed')
- t.on('dialog',lambda d:d.accept())
  flag.get_by_text('Delete').click()
  expect(flag).to_have_count(0)
  for m in ['help','off','full']:

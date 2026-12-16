@@ -15,3 +15,6 @@ assert.match(ask('my circuit is smoking and overheating'),/Stop work/);
 assert.match(ask('3899'),/private/);
 assert.doesNotMatch(ask('math skills'),/respectful/);
 console.log(Object.keys(projects).length,'projects covered in both languages');
+import {languageFlag} from '../buddy/ui.js';
+for(const q of ['you idiot','笨蛋','you are stupid','shut up'])assert(languageFlag(q));
+for(const q of ['I was called an idiot','有人骂我笨蛋','help with bullying','how do I measure class size?','skills'])assert(!languageFlag(q));

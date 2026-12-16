@@ -2735,6 +2735,7 @@
     const ref=document.querySelector('[data-p=p2]')?.classList.contains('active');
     const id=$(ref?'selRefFilter':'selStageFilter').value;
     return {show:!!view&&!aTeacher()&&location.hash!=='#teacher'&&view!=='teacher',
+      student:unlocked?$('sStu').value.trim():'',group:unlocked?$('sCls').value:'',
       key:unlocked?currentKey():view,project:unlocked?$('sPrj').value:null,
       stage:view==='work'&&id!=='ALL'?id:'s1'};
   };
