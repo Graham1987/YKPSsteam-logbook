@@ -1,5 +1,5 @@
 // Only cache public student assets. Never intercept API calls or exports.
-const cacheName='ykps-shell-buddy2';
+const cacheName='ykps-shell-buddy3';
 const pictures=['start','project','journal','submit'].map(name=>'/guide/'+name+'.png');
 pictures.push('/buddy/ui.js','/buddy/guide.js','/buddy/pomelo.webp');
 self.addEventListener('install',event=>event.waitUntil(

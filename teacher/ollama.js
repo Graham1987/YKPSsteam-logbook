@@ -45,3 +45,15 @@ export function localSession(report=()=>{}){
       stage=>report(stage==='Checking the rubric evidence'?'DeepSeek · checking the rubric evidence':'DeepSeek · generating feedback locally'));
   }};
 }
+
+export async function buddyDraft(topic,signal){
+  await verify(signal);
+  const format={type:'object',properties:{en:{type:'string'},zh:{type:'string'}},required:['en','zh']};
+  const prompt=['You are Pomelo Buddy, a bilingual STEAM tutor for ages 11–14.',
+    'Ask one short follow-up question that helps a student think further after reading this hint. Focus on prediction, reasoning or observation.',
+    'No solutions, code, instructions for handling equipment, personal details, links or grades. Return JSON en and zh with the same question in English and simplified Chinese. Maximum 180 characters each.',
+    topic.title,topic.tip].join('\n');
+  const result=JSON.parse(await generate(prompt,format,signal));
+  if(![result.en,result.zh].every(t=>typeof t==='string'&&t.trim()&&t.length<=260)||!/[一-龥]/.test(result.zh))throw Error('Try generating again.');
+  return result;
+}

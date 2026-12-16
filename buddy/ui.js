@@ -1,4 +1,4 @@
-import {answer,hints,questions} from './guide.js';
+import {answer,hints,questions,curriculum} from './guide.js';
 // A narrow classroom-language check. Asking for help is not misconduct.
 export function languageFlag(raw){
  const s=raw.normalize('NFKC').toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,'');
@@ -64,7 +64,7 @@ export function setup({endpoint,context,auth}){
      if(!['full','help','off'].includes(next.mode))throw Error();
    }catch{next={mode:setting?.mode==='off'?'off':'help',reports:0,offline:true};}
    if(session!==id||!box.open)return;
-   if(setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline)return;
+   if(setting?.ai===next.ai&&setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline)return;
    setting=next;render();
  }
  open.onclick=()=>{
@@ -84,6 +84,7 @@ export function setup({endpoint,context,auth}){
    if(setting.reports)button(foot,t('⚑ Flag a question or remark','⚑ 报告不当问题或言论'),report);
    if(form.hidden){add(main,'h3',t('Your teacher has paused Buddy.','老师已暂停小助手。'));return;}
    add(main,'small',t('Prewritten hints on this device. No chat history. Leave out names and PINs.','本机预设提示，不保存对话。请勿输入姓名或密码。'));
+   if(full&&setting.ai&&project)add(main,'small',t('DeepSeek lesson · Ask for a teacher-approved follow-up. Only the topic number is shared using your project login.','DeepSeek 课堂 · 可申请教师审核的追问。通过项目登录仅发送主题编号。'));
    const automatic=!!(setting.reports&&project);
    if(automatic)add(main,'p',t('In cloud-saved work, profanity or insults can automatically flag your portfolio name and class to your teacher. The message stays here.','云端保存的作品中，粗话或侮辱性用语可能自动向老师报告作品姓名和班级。消息原文仅留在本机。'));
    if(!full)add(main,'p',setting.offline?t('Settings unavailable · Offline Logbook help only','无法连接 · 仅提供离线日志帮助'):t('Assessment mode · Logbook help only','评估模式 · 仅提供日志帮助'));
@@ -121,6 +122,35 @@ export function setup({endpoint,context,auth}){
      const language=/[\u3400-\u9fff]/.test(q)?1:l;
      const res=answer(q,project,stage,setting.mode,language);
      exchange(q,res.text);
+     if(!full||!setting.ai||!project)return;
+     const item=curriculum.find(x=>res.text===(language?x.tipZh:x.tip));
+     if(!item)return;
+     const cell=log.lastChild,id=session;
+     const hint=button(cell,language?'获取课堂追问':'Ask for a class hint',async()=>{
+       hint.disabled=true;
+       const valid=()=>box.open&&session===id&&cell.isConnected&&context().key===topic&&setting?.mode==='full'&&setting.ai;
+       try{
+         for(let attempt=0;attempt<9&&valid();attempt++){
+           const headers=await auth();
+           if(!headers||!valid())break;
+           const r=await fetch(endpoint,{...options,method:'POST',headers:{...headers,'Content-Type':'application/json'},
+             signal:AbortSignal.timeout(7000),body:JSON.stringify({action:'hint',topic:item.id})});
+           if(!r.ok)break;
+           const data=await r.json();
+           if(!valid()||!data.active)break;
+           if(data.en&&data.zh){
+             hint.remove();
+             add(cell,'p',language?'教师已审核 · DeepSeek':'Teacher approved · DeepSeek');
+             add(cell,'div',language?data.zh:data.en);
+             cell.scrollIntoView({block:'nearest'});return;
+           }
+           hint.textContent=language?'已申请，等待教师审核…':'Requested · waiting for teacher…';
+           await new Promise(resolve=>setTimeout(resolve,8000));
+         }
+       }catch{}
+       hint.textContent=language?'暂无追问，稍后重试':'No class hint yet · retry';hint.disabled=false;
+     });
+
    };
    for(const q of questions(l,setting.mode,stage))button(chips,q,()=>ask(q));
    field.placeholder=t('Ask a STEAM question…','输入你的问题…');field.setAttribute('aria-label',field.placeholder);

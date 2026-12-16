@@ -112,3 +112,6 @@ export function questions(l,mode,stage){
  const ids=mode==='full'?[...({s1:[12,13],s2:[17,28],s3:[13,17],s4:[14,15],s6:[11,18],s7:[23,20],s8:[17,25],s9:[16,11],r_m:[28,31],r_t:[23,24]}[stage]||[11,16]),3,5,1]:[0,1,3,5,6];
  return ids.map(i=>pair(topics[i][1],l));
 }
+
+// Stable numeric topic IDs. Only these fixed prompts reach the teacher's Mac.
+export const curriculum=topics.map(([,title,tip],id)=>({id,title:pair(title,0),tip:pair(tip,0),zh:pair(title,1),tipZh:pair(tip,1)})).slice(11);
