@@ -1,3 +1,4 @@
+import {localSession} from './ollama.js';
 import {reviewSession,nextLevel,readyToApprove,criteria,suggest,supported,scores} from './local.js';
 
 const nameOf=r=>(r.display||r.code)+' · '+r.name.split(' · ')[0];
@@ -24,7 +25,23 @@ function showSource(parent,item,sources,scans){
   fold.ontoggle=()=>{if(fold.open)text.scrollTop=mark.offsetTop-36;};
 }
 
-export function quickMark({host,rows,src,d,signal,language,message,commit,initial,automatic=false,changed}){
+function designPair(src){
+  const need=src.find(s=>/^1\. Empathize/.test(s.label));
+  const brief=src.find(s=>s.label==='Project brief');
+  return need&&brief?[need,brief]:null;
+}
+function showContext(host,row,evidence,src,scans){
+  if(row.key!=='S.3A')return;
+  const pair=designPair(src);
+  const other=pair?.find(s=>s.label!==evidence.source);
+  if(!other||!pair.some(s=>s.label===evidence.source))return;
+  const quote=other.text.slice(0,420);
+  add(host,'small','Related student work · '+other.label);
+  add(host,'blockquote',quote);
+  showSource(host,{source:other.label,quote},src,scans);
+}
+const pairedGuide='Read the user need together with the project brief. Credit a concrete design idea even if the description of the user is brief. Explain the connection in the reason and quote the exact design feature. Do not infer a working prototype or user testing.';
+export function quickMark({host,rows,src,d,signal,language,deepSeek=false,message,commit,initial,automatic=false,changed}){
   let current,sequence=0,edited=false;
   let panel=add(host,'article','','quick');
   const approved=add(panel,'div');
@@ -41,7 +58,7 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
       add(entry,'p',m.reason);
       if(m.note)add(entry,'p','My notes · '+m.note,'text');
       if(m.gap)add(entry,'p','Next level · '+m.gap);
-      showSource(entry,m,src,d.scans);
+      showSource(entry,m,src,d.scans);showContext(entry,r,m,src,d.scans);
       if(supported(m.ai,src)){
         add(entry,'strong','Original AI suggestion · '+m.ai.grade+' / 5');
         add(entry,'p',m.ai.reason);
@@ -63,10 +80,10 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
     const count=add(pending,'summary','');
     pending.hidden=true;
     let skipped=0,total=0;
-    function skip(row){
+    function skip(row,invalid=false){
       pending.hidden=false;
       count.textContent='Ungraded · '+(++skipped);
-      add(pending,'p',nameOf(row));
+      add(pending,'p',nameOf(row)+(invalid?' · AI response could not be verified. Retry by section.':''));
     }
     function card(row,item){
       total++;
@@ -75,7 +92,7 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
       add(box,'strong','Why this score');
       add(box,'p',item.reason);
       add(box,'blockquote',item.quote);
-      showSource(box,item,src,d.scans);
+      showSource(box,item,src,d.scans);showContext(box,row,item,src,d.scans);
       if(item.grade!=='5'){
         add(box,'strong','For level '+(+item.grade+1));
         add(box,'p',item.gap);
@@ -108,7 +125,7 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
         const m=d.marks[row.code],item=d.drafts?.[row.code];
         if(m?.confirmed||m?.grade||m?.reason)continue;
         if(supported(item,src))card(row,item);
-        else if(item===null)skip(row);
+        else if(item===null&&d.checkedBy?.[row.code]===(deepSeek?'deepseek':'chrome'))skip(row);
         else work.push(row);
       }
       if(!language){
@@ -142,24 +159,32 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
         toggle.textContent='Stop';
         const timer=setInterval(tick,1000);
         tick();
-        const batch=reviewSession(src,text=>{
+        const report=text=>{
           if(!stop.aborted){stage=text;progress.textContent=stage+' · '+nameOf(criterion);}
-        });
+        };
+        const batch=deepSeek?localSession(report):reviewSession(src,report);
         try{
           while(work.length){
             criterion=work[0];
-            const timeout=AbortSignal.timeout(45000);
+            const timeout=AbortSignal.timeout(deepSeek?120000:45000);
             const request=AbortSignal.any([stop,timeout]);
-            const item=await suggest(criterion,src,d.notes,request,batch);
+            const pair=criterion.key==='S.3A'&&designPair(src);
+            let item=await suggest(criterion,src,pair?pairedGuide+' '+d.notes:d.notes,request,batch);
+            if(pair&&src.length>2&&!supported(item,src)){
+              request.throwIfAborted();
+              report('Comparing the brief and user need');
+              item=await suggest(criterion,pair,pairedGuide+' '+d.notes,request,null,deepSeek);
+            }
             request.throwIfAborted();
             if(supported(item,src)&&src.some(s=>s.label===item.source&&s.text.includes(item.quote))){
               (d.drafts??={})[criterion.code]=item;
               card(criterion,item);
             }else{
-              (d.drafts??={})[criterion.code]=null;
-              skip(criterion);
+              if(!item.invalid)(d.drafts??={})[criterion.code]=null;
+              (d.checkedBy??={})[criterion.code]=deepSeek?'deepseek':'chrome';
+              skip(criterion,item.invalid);
             }
-            work.shift();changed();tick();
+            work.shift();if(!item.invalid)changed();tick();
           }
           progress.textContent='Review complete · Check the quotations before approving.';
         }catch(e){
@@ -246,23 +271,29 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
         add(kept,'p',old.reason);showSource(kept,old,src,d.scans);
       }
       const area=add(answer,'div');
-      let draft;
+      let draft,failure;
+      const pair=chosen.key==='S.3A'&&source&&designPair(src);
+      const material=pair&&pair.includes(source)?pair:inputs;
       if(language){
         const started=Date.now();
         state.textContent='Checking the learning scale…';
         const timer=setInterval(()=>{state.textContent='Checking the learning scale · '+Math.floor((Date.now()-started)/1000)+'s';},1000);
         stop.addEventListener('abort',()=>clearInterval(timer),{once:true});
         try{
-          const result=await suggest(chosen,inputs,d.notes,AbortSignal.any([stop,AbortSignal.timeout(45000)]));
-          if(supported(result,inputs))draft=result;
-        }catch{if(stop.aborted)return;}finally{clearInterval(timer);}
+          const result=await suggest(chosen,material,material===pair?pairedGuide+" "+d.notes:d.notes,AbortSignal.any([stop,AbortSignal.timeout(deepSeek?120000:45000)]),null,deepSeek);
+          if(supported(result,material))draft=result;
+          else if(result.invalid)failure='AI returned a score without a verifiable quote or complete explanation. Retry this section.';
+         }catch(e){
+          if(stop.aborted)return;
+          failure=e.name==='TimeoutError'?'AI timed out. Select the section to retry.':'AI could not finish. Check the selected model in Reviews and retry.';
+        }finally{clearInterval(timer);}
         if(stop.aborted)return;
-        state.textContent=draft?'Preliminary AI suggestion':'The model couldn’t verify a score. Review the passage against the scale.';
+        state.textContent=failure||(draft?'Preliminary AI suggestion':'AI left this standard ungraded. Check the original evidence below.');
       }
       const evidence=draft||hit;
       if(!evidence){add(area,'p','Insufficient evidence · No score assigned.');return;}
       add(area,'blockquote','“'+evidence.quote+'”');
-      showSource(area,evidence,src,d.scans);
+      showSource(area,evidence,src,d.scans);showContext(area,chosen,evidence,src,d.scans);
       if(draft){
         add(area,'strong','Suggested mastery · '+draft.grade+' / 5');
         add(area,'p',draft.reason);

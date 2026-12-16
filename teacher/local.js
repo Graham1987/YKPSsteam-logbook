@@ -1,3 +1,4 @@
+import {localSession} from './ollama.js';
 // Local inference using the browser Prompt API or bundled PP-OCRv5.
 const text = {type:'text',languages:['en']};
 const options = vision => ({
@@ -102,7 +103,8 @@ export function reviewSession(sources,report){
     }
   };
 }
-export function suggest(row,sources,notes,signal,batch){
+export function suggest(row,sources,notes,signal,batch,deepSeek=false){
+  if(deepSeek&&!batch)batch=localSession();
   const task=async (model,shared=false,report=()=>{})=>{
     const instruction=[
       'You are helping a teacher review a single standard. Return English JSON with grade, quote, reason, gap.',
@@ -123,7 +125,7 @@ export function suggest(row,sources,notes,signal,batch){
     const {grade,quote,reason,gap}=JSON.parse(raw);
     const source=sources.find(s=>typeof quote==='string' && exact(s.text,quote.trim()));
     if(!readyToApprove({grade,gap,reason,quote})||!source||quote.includes('[unclear]')||typeof reason!=='string'||!reason.trim())
-      return {grade:'',reason:'Check manually. No verifiable evidence for a suggested score.'};
+      return {grade:'',invalid:grade!=='CHECK',reason:'Check manually. No verifiable evidence for a suggested score.'};
     return {grade,gap:grade==='5'?'':gap.trim(),reason:reason.trim(),source:source.label,quote:quote.trim()};
   };
   return batch?batch.run(signal,task):run(false,signal,task);

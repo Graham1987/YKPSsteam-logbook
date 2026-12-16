@@ -1,3 +1,4 @@
+import {enabled,choose,testLocal} from './ollama.js';
 import {quickMark} from './quick.js';
 import {guides} from './guides.js';
 import {nextLevel,readyToApprove,availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,scanLimit,cited,supported} from './local.js';
@@ -104,6 +105,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
   const main=node(shell,'main'),footer=node(shell,'footer'),status=node(footer,'span');
   status.setAttribute('role','status');
   const abort=new AbortController();
+  let deepSeek=enabled();
   let watcher,matching,db,index=[],d=null,dirty=false,busy=false,timer,language=false;
   function message(s,bad=false){status.textContent=s;status.className=bad?'error':'';}
   function changed(){dirty=true;message('Unsaved changes · Save privately before closing.');}
@@ -144,7 +146,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
   const saveBtn=button(footer,'Save privately',()=>run('Saving…',save),'primary');saveBtn.hidden=true;
   async function enter(){
       index=db.index;
-      language=['available','downloadable','downloading'].includes(await availability(false));
+      language=deepSeek||['available','downloadable','downloading'].includes(await availability(false));
       if(!teacher()||abort.signal.aborted)return;
       if(direct&&records[0]){
         const saved=index.find(x=>x.submission===records[0].id);
@@ -159,6 +161,26 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
     matching?.abort();
     d=null;dirty=false;saveBtn.hidden=true;main.replaceChildren();dialog.scrollTop=0;
     message('Private to this browser · No JumpRope connection');
+    const settings=details(main,deepSeek?'Marking AI · DeepSeek on this Mac':'Marking AI · Chrome · Set up DeepSeek');
+    node(settings,'p','Use local DeepSeek for new marking suggestions. Existing drafts and approved grades stay intact. Scans use the existing reader.');
+    const link=node(settings,'a','1. Install Ollama for Mac');
+    link.href='https://ollama.com/download/mac';link.target='_blank';link.rel='noopener noreferrer';
+    node(settings,'p','2. Quit Ollama completely. Paste these lines into Terminal to allow this teacher site and download the model once.');
+    const commands=node(settings,'pre','launchctl setenv OLLAMA_ORIGINS https://ykps-steam-logbook-dev.pages.dev\nopen -a Ollama\nsleep 5\nollama pull deepseek-r1:8b');
+    commands.style.whiteSpace='pre-wrap';commands.style.overflowWrap='anywhere';
+    button(settings,'Copy commands',async()=>{try{await navigator.clipboard.writeText(commands.textContent);message('Copied');}catch{message('Select and copy the commands above.');}});
+    node(settings,'p','3. After the download, test below. Allow local network access if Chrome asks. After a restart you may need to repeat the first command and reopen Ollama.');
+    button(settings,'Test & use DeepSeek',()=>run('Testing local DeepSeek without student work…',async()=>{
+      try{await testLocal(AbortSignal.any([abort.signal,AbortSignal.timeout(120000)]));}
+      catch(e){throw Error('DeepSeek test failed. '+e.message+' Check Ollama, the model download and Chrome local network permission.');}
+      if(abort.signal.aborted||!teacher())return;
+      choose(true);deepSeek=language=true;library();message('Local DeepSeek is ready.');
+    }),'primary');
+    if(deepSeek)button(settings,'Use Chrome AI',()=>run('Checking Chrome…',async()=>{
+      const available=await availability(false);
+      if(abort.signal.aborted||!teacher())return;
+      choose(false);deepSeek=false;language=['available','downloadable','downloading'].includes(available);library();
+    }));
     const inbox=node(main,'article');
     const head=node(inbox,'div',undefined,'row');
     const heading=node(head,'h2','','grow');
@@ -260,7 +282,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
     matching?.abort();matching=new AbortController();
     const signal=matching.signal;
     if(src.length){
-      quickMark({host:main,rows,src,d,signal,language,message,initial,automatic:!practice&&!initial&&!expanded&&!focus,changed,
+      quickMark({host:main,rows,src,d,signal,language,deepSeek,message,initial,automatic:!practice&&!initial&&!expanded&&!focus,changed,
         commit:async(row,record)=>run('Saving checked grade…',async()=>{
           d.marks[row.code]=record;delete d.drafts?.[row.code];changed();
           editor();
@@ -362,7 +384,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
       for(const row of selected){
         const m=d.marks[row.code];if(m.confirmed||m.grade||m.ai)continue;
         message('Checking '+(row.display||row.code)+' against student work…');
-        const result=await suggest(row,src,d.notes,abort.signal);
+        const result=await suggest(row,src,d.notes,AbortSignal.any([abort.signal,AbortSignal.timeout(120000)]),null,deepSeek);
         if(supported(result,src))m.ai=result;
         else m.check=true;
         changed();renderMarks();

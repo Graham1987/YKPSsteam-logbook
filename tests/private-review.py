@@ -59,6 +59,26 @@ with sync_playwright() as pw:
     dlg=p.locator('#privateReview dialog')
     btn=lambda x:dlg.get_by_role('button',name=x,exact=True)
     field=lambda x:dlg.get_by_label(x,exact=False)
+    if os.getenv('OLLAMA_CHECK'):
+        def local(route):
+            req=route.request
+            data=req.post_data_json
+            assert data['model']=='deepseek-r1:8b'
+            if req.url.endswith('/show'):
+                return route.fulfill(json={'details':{'parameter_size':'8B'},'model_info':{'local':True}})
+            assert req.url.endswith('/generate')
+            prompt=data['prompt']
+            if 'status equal' in prompt:
+                assert line not in prompt
+                reply={'status':'ready'}
+            else:
+                assert line in prompt
+                reply=dict(grade='4',quote='two coils' if '7.ST.TSE.1' in prompt else 'invented',reason='This compares the coils through a recorded test.',gap='Explain the underlying physical principle.')
+            route.fulfill(json={'done':True,'response':json.dumps(reply)})
+        p.route('http://127.0.0.1:11434/api/*',local)
+        dlg.get_by_text('Marking AI · Chrome',exact=False).click()
+        btn('Test & use DeepSeek').click()
+        expect(dlg.locator('footer')).to_contain_text('DeepSeek is ready')
     dlg.get_by_role('searchbox').fill('Test River')
     btn('Review with AI').click()
     if os.getenv('AUTO_CHECK'):
