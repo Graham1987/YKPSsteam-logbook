@@ -189,7 +189,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
       await refresh();
       if(!abort.signal.aborted&&teacher()){draw();message(syncStatus());}
     }));
-    node(inbox,'p','Review with AI checks the whole submission. Verify each suggestion before approving.','hint');
+    node(inbox,'p','4 (A) · Solid understanding and application of the standard. 5 (A*) · Exceptional mastery. Check the evidence before approving.','hint');
     const search=input(inbox,'Find a student, class or project','','search');
     const body=node(inbox,'div');
     function draw(){

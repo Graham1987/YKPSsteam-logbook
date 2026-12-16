@@ -50,7 +50,8 @@ for(const year of [7,8]){
    let calls=0;
    const batch={run:async(s,task)=>task({prompt:async prompt=>{
      assert.equal(prompt.includes('SECOND EVIDENCE CHECK'),calls===1);
-     assert(prompt.includes('exceptional mastery'));
+     assert(prompt.includes('Level 4 (A) means solid understanding and application'));
+     assert(prompt.includes('level 5 (A*) for exceptional mastery'));
      const grade=calls++?second:first;
      return JSON.stringify({grade:grade==='fake'?'4':grade,quote:grade==='fake'?'invented':proof[0].text,
        reason:'The designer enlarged and raised the lettering after a readability complaint.',gap:grade==='5'?'':'Compare the two lettering designs under low light.'});

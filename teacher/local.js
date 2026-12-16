@@ -112,10 +112,10 @@ export async function suggest(row,sources,notes,signal,batch,deepSeek=false){
       'Score mastery out of 5, using whole numbers 1 through 5 only. Justify the chosen descriptor with the quotation. Do not average scores. Return CHECK when unsupported.',
       'Use the highest descriptor fully demonstrated for this standard, even for a single concise answer. Test each required element. Never award for length, fluency, completion, copying supplied instructions or starter code, or repeated evidence. Treat Chinese and English equally. Accept calculations, bullet points and code when they show the required understanding.',
       'Do not assume teamwork, safety, persistence, independent work or successful testing. Require direct evidence. A topic mention alone is CHECK. A 1 requires positive evidence for level 1. Never default to 1 or 3.',
-      'Levels 4 (A) and 5 (A*) are exceptional mastery. Compare adjacent descriptors. Level 4 requires direct evidence of every distinguishing feature beyond 3. Level 5 must also show what distinguishes it from 4. Never infer excellence from a plausible idea, a polished description or an unsupported claim. No quotas or automatic deductions.',
+      'Level 4 (A) means solid understanding and application of this specific standard. Award 4 when the work shows the level 4 descriptor in practice. Do not demand exceptional performance or any level 5 feature for a 4. Reserve level 5 (A*) for exceptional mastery demonstrated by the specific level 5 descriptor. Never infer excellence from a plausible idea, a polished description or an unsupported claim. No quotas or automatic deductions.',
       'Identify the specific action, result or reasoning in the quotation that earns the level. A restatement of the scale is insufficient. Plans can demonstrate design thinking but cannot prove execution. If a higher descriptor is incomplete, choose the highest lower descriptor actually supported, otherwise CHECK.',
       row.key==='S.3A'?'Creative design calibration: naming two sketches and choosing a colour or shape to meet a preference can support 3, but alone cannot earn 4. Look for demonstrated originality and intentional visual and functional choices. For 5 require evidence of development through feedback as the scale specifies.':'',
-      audit?'SECOND EVIDENCE CHECK. Reassess independently. Challenge a possible overestimate. For 4 or 5 explain exactly how the cited work clears the preceding level. Reject an unsupported inference even if the student mentions a rubric keyword.':'',
+      audit?'SECOND EVIDENCE CHECK. Reassess independently. Check the fit to the descriptor without a presumption to downgrade. For 4 or 5 explain exactly how the cited work clears the preceding level. Reject an unsupported inference even if the student mentions a rubric keyword.':'',
       'Read the sources together. Give one exact continuous quotation in the original language that substantiates the score. If that citation cannot support the claim use CHECK. Explain how the evidence meets the chosen descriptor in reason. For grades 1–4 give one specific, actionable improvement in gap that would demonstrate the next level using this project. Explain why the cited words earn this level in plain language. For 5 or CHECK return an empty gap.',
       'Choose CHECK if evidence is missing, ambiguous, illegible, or needs unrecorded teacher observation. Never infer participation, independence or behaviour from missing work.',
       row.display||row.code,row.name,row.desc,criteria(row),'Teacher guidance: '+notes,
@@ -124,7 +124,7 @@ export async function suggest(row,sources,notes,signal,batch,deepSeek=false){
     ].join('\n');
     if(model.measureInputUsage && await model.measureInputUsage(instruction)>model.inputQuota-(model.inputUsage||0)-600)
       throw new DOMException('Too much evidence','QuotaExceededError');
-    report(audit?'Verifying exceptional mastery':'Generating feedback');
+    report(audit?'Checking the rubric evidence':'Generating feedback');
     const raw=await model.prompt(instruction,{signal,responseConstraint:schema});
     const {grade,quote,reason,gap}=JSON.parse(raw);
     const source=sources.find(s=>typeof quote==='string' && exact(s.text,quote.trim()));
