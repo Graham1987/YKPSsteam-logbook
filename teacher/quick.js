@@ -1,4 +1,4 @@
-import {nextLevel,readyToApprove,criteria,suggest,supported,scores} from './local.js';
+import {reviewSession,nextLevel,readyToApprove,criteria,suggest,supported,scores} from './local.js';
 
 const nameOf=r=>(r.display||r.code)+' · '+r.name.split(' · ')[0];
 function add(parent,tag,text,cls){
@@ -54,6 +54,7 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
     }
   }
   summary();
+  let pause=()=>{};
   if(automatic){
     const progress=add(panel,'p','Reading submitted text and verified scans…','sub');
     progress.setAttribute('role','status');
@@ -61,7 +62,7 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
     const pending=add(panel,'details');
     const count=add(pending,'summary','');
     pending.hidden=true;
-    let skipped=0,total=0,errors=0;
+    let skipped=0,total=0;
     function skip(row){
       pending.hidden=false;
       count.textContent='Ungraded · '+(++skipped);
@@ -114,29 +115,64 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
         progress.textContent='On-device AI is unavailable. Open this review in Chrome with its built-in AI enabled, or use section review below.';
         return;
       }
-      for(const [i,row] of work.entries()){
-        if(signal.aborted)return;
-        progress.textContent='Checking '+(i+1)+' of '+work.length+' · '+nameOf(row);
-        let item;
+      if(!work.length){progress.textContent='Review complete · '+total+' suggestions';return;}
+      const priority=src.map(s=>({1:'3A',2:'2A',3:'3A',4:'3A',5:'2C',6:'1A',7:'4A',8:'4B',9:'3C'})[s.label.match(/^([1-9])\. /)?.[1]]);
+      const rank=r=>priority.includes(r.key.slice(2))?priority.indexOf(r.key.slice(2)):99;
+      work.sort((a,b)=>rank(a)-rank(b));
+      const controls=add(progress.parentNode,'div');
+      progress.after(controls);
+      const bar=add(controls,'progress');
+      bar.setAttribute('aria-label','Standards checked');
+      bar.style.cssText='width:100%;accent-color:#086146';
+      bar.max=rows.length;
+      const line=add(controls,'div','','row'),stats=add(line,'span','','grow');
+      const toggle=action(line,'Stop',()=>controller?controller.abort():resume());
+      let controller,elapsed=0;
+      pause=()=>controller?.abort();
+      async function resume(){
+        current?.abort();
+        controller=new AbortController();
+        const stop=AbortSignal.any([signal,controller.signal]);
+        const start=Date.now();
+        let stage='Starting on-device AI',criterion;
+        function tick(){
+          bar.value=rows.length-work.length;
+          stats.textContent=bar.value+' / '+rows.length+' checked · '+total+' suggested · '+skipped+' ungraded · '+Math.floor((elapsed+Date.now()-start)/1000)+'s';
+        }
+        toggle.textContent='Stop';
+        const timer=setInterval(tick,1000);
+        tick();
+        const batch=reviewSession(src,text=>{
+          if(!stop.aborted){stage=text;progress.textContent=stage+' · '+nameOf(criterion);}
+        });
         try{
-          item=await suggest(row,src,d.notes,AbortSignal.any([signal,AbortSignal.timeout(45000)]));
-        }catch(e){
-          if(signal.aborted)return;
-          errors++;
-          if(e.name==='TimeoutError'||errors>=2){
-            progress.textContent='AI stopped before completing this review. Save any results and reopen to retry.';
-            return;
+          while(work.length){
+            criterion=work[0];
+            const timeout=AbortSignal.timeout(45000);
+            const request=AbortSignal.any([stop,timeout]);
+            const item=await suggest(criterion,src,d.notes,request,batch);
+            request.throwIfAborted();
+            if(supported(item,src)&&src.some(s=>s.label===item.source&&s.text.includes(item.quote))){
+              (d.drafts??={})[criterion.code]=item;
+              card(criterion,item);
+            }else{
+              (d.drafts??={})[criterion.code]=null;
+              skip(criterion);
+            }
+            work.shift();changed();tick();
           }
+          progress.textContent='Review complete · Check the quotations before approving.';
+        }catch(e){
+          progress.textContent=stop.aborted?'Stopped. Completed results are still here.':
+            e.name==='TimeoutError'?'Timed out during '+stage+'. Resume to retry.':
+            e.name==='QuotaExceededError'?'Too much text for this device. Review one section below.':'AI interrupted during '+stage+'. Resume to retry or review one section below.';
+        }finally{
+          clearInterval(timer);tick();elapsed+=Date.now()-start;
+          batch.close();controller=null;
+          toggle.hidden=!work.length;toggle.textContent='Resume';
         }
-        if(signal.aborted)return;
-        if(!supported(item,src)||!src.some(s=>s.label===item.source&&s.text.includes(item.quote))){
-          if(item)(d.drafts??={})[row.code]=null;
-          skip(row);continue;
-        }
-        (d.drafts??={})[row.code]=item;
-        card(row,item);changed();
       }
-      progress.textContent=total+' preliminary suggestions · '+(errors?'Some checks failed. Reopen to retry.':'Only scores with a verified quotation are shown.');
+      await resume();
     }
     mark().catch(()=>{if(!signal.aborted)progress.textContent='AI review interrupted. Reopen to retry.';});
     const more=add(panel,'details');
@@ -162,7 +198,7 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
   add(answer,'p',language?'On-device AI can suggest a score when it finds a verified quotation.':'AI finds possible evidence. On this browser you choose the score and write the reason.','sub');
   function start(source,row,btn){
     if(edited&&!confirm('Discard this unapproved reason and score?'))return;
-    edited=false;
+    pause();edited=false;
     current?.abort();current=new AbortController();
     const stop=AbortSignal.any([current.signal,signal]),id=++sequence;
     for(const b of list.children)b.setAttribute('aria-pressed',String(b===btn));
@@ -212,11 +248,14 @@ export function quickMark({host,rows,src,d,signal,language,message,commit,initia
       const area=add(answer,'div');
       let draft;
       if(language){
+        const started=Date.now();
         state.textContent='Checking the learning scale…';
+        const timer=setInterval(()=>{state.textContent='Checking the learning scale · '+Math.floor((Date.now()-started)/1000)+'s';},1000);
+        stop.addEventListener('abort',()=>clearInterval(timer),{once:true});
         try{
-          const result=await suggest(chosen,inputs,d.notes,stop);
+          const result=await suggest(chosen,inputs,d.notes,AbortSignal.any([stop,AbortSignal.timeout(45000)]));
           if(supported(result,inputs))draft=result;
-        }catch{if(stop.aborted)return;}
+        }catch{if(stop.aborted)return;}finally{clearInterval(timer);}
         if(stop.aborted)return;
         state.textContent=draft?'Preliminary AI suggestion':'The model couldn’t verify a score. Review the passage against the scale.';
       }
