@@ -1,0 +1,73 @@
+import {reasons} from '../buddy/ui.js';
+export async function manage(session){
+  if(!session?.verified||session.abort.signal.aborted||document.getElementById('buddySettings'))return;
+  const host=document.createElement('div');host.id='buddySettings';document.body.append(host);
+  const root=host.attachShadow({mode:'open'});
+  root.innerHTML=`<style>
+  :host{font:15px/1.5 system-ui}
+  dialog{padding:0;border:none;border-radius:18px;color:#163f30;background:#f4f7f0;width:min(780px,95vw);max-height:92dvh}
+  dialog::backdrop{background:#08271fcc}header,article,section{padding:16px 22px;background:white}
+  header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header{position:sticky;top:0;border-bottom:3px solid #f7ca32}
+  h2,h3,p{margin:4px 0 10px}strong,header div{flex:1}section,article{margin:12px;border-radius:12px}
+  button,select,textarea{font:inherit;padding:9px 12px;border:1px solid #b7ceb7;border-radius:10px;color:inherit;background:white;max-width:100%}
+  button{font-weight:600;cursor:pointer}button:disabled{opacity:.45}.go{background:#135339;color:white}small{display:block;color:#546a5d}
+  textarea{box-sizing:border-box;width:100%;margin:6px 0}article p{overflow-wrap:anywhere}label{display:block;margin:12px 0}
+  [role=status]{color:#784300;font-weight:600}
+  </style><dialog aria-label="Buddy safety"><header><img src="/buddy/pomelo.webp" width="52" alt=""><div><strong>STEAM Buddy · Safety & flags</strong><div role="status">Loading…</div></div><button id="close">Close</button></header>
+  <section><h3>Student access · All classes</h3>
+  <label>Lesson mode <select id="mode"><option value="full">Project hints & Logbook help</option><option value="help">Assessment · Logbook help only</option><option value="off">Paused</option></select></label>
+  <label><input id="reports" type="checkbox"> Allow students to send flags from a cloud-saved project</label>
+  <button id="save" class="go">Save settings</button>
+  <p>Open chats check settings every minute. Offline students get Logbook help only unless already paused. Lesson settings guide use and cannot enforce exam security.</p>
+  <details><summary>Always-on safeguards</summary><p>Buddy uses prewritten replies only. It checks for sensitive details, harmful language, unsafe activities and requests for completed work. Matching can miss or misinterpret messages. Urgent concerns need direct adult support.</p><p>Ordinary questions stay on the device. Students explicitly send a category and optional note. Reports are unverified. No name or transcript is attached. Reports expire after 30 days and are removed on the next inbox or report request. Follow school safeguarding procedures.</p></details></section>
+  <section><div class="row"><strong id="count">Flagged questions & remarks</strong><button id="refresh">Refresh</button></div>
+  <details><summary>Flag a concern yourself</summary><select id="reason" aria-label="Category"></select><textarea id="note" maxlength="240" placeholder="Brief summary without names or private details"></textarea><button id="flag">Add flag</button></details></section>
+  <div id="flags"></div></dialog>`;
+  const $=id=>root.getElementById(id),dlg=root.querySelector('dialog'),status=root.querySelector('[role=status]');
+  dlg.showModal();
+  const close=()=>dlg.close();
+  session.abort.signal.addEventListener('abort',close,{once:true});
+  dlg.onclose=()=>{session.abort.signal.removeEventListener('abort',close);host.remove();};
+  $('close').onclick=close;
+  for(const [id,[label]] of Object.entries(reasons))$('reason').add(new Option(label,id));
+  let revision,busy=false;
+  const field=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
+  function render(data){
+    revision=data.revision;
+    $('mode').value=data.mode;$('reports').checked=!!data.reports;
+    $('count').textContent='Flags · '+data.flags.filter(f=>!f.reviewed).length+' open';
+    const list=$('flags');list.replaceChildren();
+    if(!data.flags.length)field(list,'article','No flags received.');
+    for(const flag of data.flags){
+      const card=field(list,'article','');
+      field(card,'small',new Date(flag.created*1000).toLocaleString()+' · '+flag.kind+' · '+(flag.reviewed?'Reviewed':'Open'));
+      field(card,'strong',reasons[flag.reason][0]);field(card,'p',flag.note||'No note supplied.');
+      if(!flag.reviewed)field(card,'button','Mark reviewed').onclick=()=>request({action:'review',id:flag.id});
+      field(card,'button','Delete').onclick=()=>{if(confirm('Permanently delete this flag?'))request({action:'delete',id:flag.id});};
+    }
+  }
+  async function request(body){
+    if(busy)return;
+    busy=true;status.textContent='Checking…';
+    const lock=on=>root.querySelectorAll('button:not(#close),select,textarea,input').forEach(el=>el.disabled=on);
+    lock(true);
+    try{
+      const r=await fetch('/api/buddy?admin',{method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+        headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},
+        cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.any([session.abort.signal,AbortSignal.timeout(15000)])});
+      if(r.status===409)throw Error('Settings changed. Refresh first.');
+      if(r.status===422)throw Error('Remove private details, links and line breaks.');
+      if(!r.ok)throw Error('Could not update. Refresh or sign in again.');
+      const data=await r.json();
+      if(!dlg.open||session.abort.signal.aborted)return;
+      render(data);if(body?.action==='flag')$('note').value='';
+      status.textContent=body?'Saved':'Teacher only';
+    }catch(e){status.textContent=e.message;}
+    finally{busy=false;lock(false);if(revision===undefined)$('save').disabled=true;}
+  }
+  $('refresh').onclick=()=>request();
+  $('save').onclick=()=>request({action:'save',revision,mode:$('mode').value,reports:$('reports').checked});
+  $('flag').onclick=()=>request({action:'flag',reason:$('reason').value,note:$('note').value});
+  await request();
+}

@@ -1,0 +1,58 @@
+"""Only run on a local disposable D1 emulator."""
+exec(open('tests/inbox.py').read().split('with sync_playwright()')[0])
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ s=page(b);t=page(b)
+ assert s.request.get(url+'api/buddy?admin').status==401
+ assert s.request.post(url+'api/buddy',headers={'Origin':url[:-1]},data={'action':'flag'}).status==401
+ teacher(t)
+ t.click('#buddyAdmin')
+ admin=t.locator('#buddySettings')
+ admin.get_by_text('Teacher only',exact=True).wait_for()
+ def mode(m):
+  admin.locator('#mode').select_option(m)
+  admin.locator('#save').click()
+  expect(admin.get_by_role('status')).to_have_text('Saved')
+ mode('full')
+ s.click('#guidedNew');s.select_option('#sCls','TRIAL_TEST')
+ s.fill('#sStu','Test Pomelo');s.fill('#sPin','3899');s.click('#bSetPin')
+ s.wait_for_selector('#cloudCode')
+ edit(s,'I measured a fictional sample.')
+ s.wait_for_function("cloudNote.textContent.includes('Cloud saved')",timeout=15000)
+ chat=s.locator('#steamBuddy')
+ chat.locator('.open').click()
+ chat.locator('form input').wait_for()
+ print(chat.locator('main').inner_text())
+ requests=[]
+ s.on('request',lambda req:requests.append(req.url+' '+str(req.post_data_buffer)))
+ def ask(q,expected):
+  chat.locator('form input').fill(q)
+  chat.locator('form input').press('Enter')
+  expect(chat.locator('.reply').last).to_contain_text(expected)
+ ask('Why is my LED not working?','Disconnect')
+ ask('什么是极性','正负')
+ ask('Please write my reflection for me','your own')
+ ask('I am being bullied','adult')
+ assert all('LED' not in r and 'bullied' not in r for r in requests)
+ chat.get_by_text('⚑ Flag',exact=False).click()
+ chat.locator('textarea').fill('Fictional concern about a remark')
+ chat.get_by_text('Send flag',exact=True).click()
+ expect(chat.get_by_role('status')).to_contain_text('Flag sent')
+ admin.locator('#refresh').click()
+ flag=admin.locator('article').filter(has_text='Fictional concern').first
+ flag.get_by_text('Mark reviewed').click()
+ expect(flag).to_contain_text('Reviewed')
+ t.on('dialog',lambda d:d.accept())
+ flag.get_by_text('Delete').click()
+ expect(flag).to_have_count(0)
+ for m in ['help','off','full']:
+  chat.locator('#close').click()
+  mode(m)
+  chat.locator('.open').click()
+  if m=='off':expect(chat.locator('main')).to_contain_text('paused')
+  if m=='help':ask('How do I test my LED?','Logbook help only')
+  if m=='full':ask('How do I submit?','receipt')
+ t.evaluate('bLock.click()')
+ expect(admin).to_have_count(0)
+ assert not errors,errors
+ print('PASS')

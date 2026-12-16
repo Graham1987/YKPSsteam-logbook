@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="2.4">
+<html lang="en" data-release="2.5">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -392,7 +392,7 @@
             <input type="file" id="tchLoadHtmlIn" accept=".html,.htm" multiple style="display:none" />
           </label>
           <button type="button" class="btn btn-k" id="bExp">⬇ Export CSV/JSON</button>
-          <button id="teacherGuide" class="btn btn-n" type="button">Marking guide</button><button id="practiceTest" class="btn btn-n" type="button">Try marking Test</button><button type="button" class="btn btn-d" id="bLock">🔒 Lock</button>
+          <button type="button" class="btn btn-n" id="buddyAdmin">Buddy safety & flags</button><button id="teacherGuide" class="btn btn-n" type="button">Marking guide</button><button id="practiceTest" class="btn btn-n" type="button">Try marking Test</button><button type="button" class="btn btn-d" id="bLock">🔒 Lock</button>
         </div>
       </div>
 
@@ -2464,6 +2464,11 @@
   $('aiForStudent').onclick=()=>showPrivate(assessActive);
   $('openPrivateGrades').onclick=()=>showPrivate();
   $('practiceTest').onclick=()=>showPrivate(null,null,true);
+  $('buddyAdmin').onclick=async()=>{
+    if(!aTeacher())return;
+    const {manage}=await import('./teacher/buddy.js');
+    if(aTeacher())manage(inbox);
+  };
   $('teacherGuide').onclick=async()=>{
     if(!aTeacher())return;
     const {tutorial}=await import('./teacher/tutorial.js');
@@ -2724,6 +2729,25 @@
   }else{
     setEditorLocked(false);
   }
+  const buddyContext=()=>{
+    const view=document.body.dataset.buddyView;
+    const unlocked=sessionUnlocked&&!!activePinHash&&!isDemo()&&['home','journey','work'].includes(view);
+    const ref=document.querySelector('[data-p=p2]')?.classList.contains('active');
+    const id=$(ref?'selRefFilter':'selStageFilter').value;
+    return {show:!!view&&!aTeacher()&&location.hash!=='#teacher'&&view!=='teacher',
+      key:unlocked?currentKey():view,project:unlocked?$('sPrj').value:null,
+      stage:view==='work'&&id!=='ALL'?id:'s1'};
+  };
+  import('./buddy/ui.js').then(({setup})=>setup({
+    context:buddyContext,endpoint:'/api/buddy',
+    auth:async()=>{
+      const d=drafts.get(currentKey());
+      if(!buddyContext().project||!d?.rev||!d.code||!activePinHash)return null;
+      return (await credentials(d.code,activePinHash)).headers;
+    }
+  })).catch(()=>console.warn('Buddy unavailable'));
+  addEventListener('hashchange',()=>document.dispatchEvent(new Event('buddy-context')));
+  for(const id of ['sCls','sStu','sPrj'])$(id).addEventListener('change',()=>document.dispatchEvent(new Event('buddy-context')));
   updCnt();renderSnapshots();refreshLocalDatalist();
   if(storageError){$("saveStatus").textContent="Storage unavailable / 存储不可用";toast("Storage unavailable; download HTML backups / 存储不可用，请下载HTML备份");}
 })();
@@ -2792,7 +2816,7 @@
   const tch=$('tchView'),assess=$('assessmentCentre'),receive=assess.nextElementSibling;
   const receiveTop=receive.firstElementChild,receiveActions=receiveTop.lastElementChild;
   const admin=make('section','card','navTeacherAdmin');heading(admin,'Administration','管理','Manage your upload destination, roster and private backups.','管理上传地址、班级名单与私有备份。');
-  const lock=$('bLock');const teacherTop=make('div','row');teacherTop.style.justifyContent='space-between';const tt=make('strong','nav-current');tt.append(bi('Teacher workspace','教师工作区'));teacherTop.append(tt,$('teacherGuide'),$('practiceTest'),lock);
+  const lock=$('bLock');const teacherTop=make('div','row');teacherTop.style.justifyContent='space-between';const tt=make('strong','nav-current');tt.append(bi('Teacher workspace','教师工作区'));teacherTop.append(tt,$('buddyAdmin'),$('teacherGuide'),$('practiceTest'),lock);
   admin.append(receive.querySelector('.g2'),$('localRosterInput').closest('div').parentElement);const aExports=$('aCSV').parentElement;admin.append(aExports,$('bExp'));
   const classTitle=make('h2','nav-heading','navReceiveTitle');receiveTop.before(classTitle);const description=make('p','nav-desc','navReceiveDesc');classTitle.after(description);
   const teacherNav=nav('teacherNavigation',[
@@ -2861,7 +2885,7 @@ const has=id=>($(id)?.value||'').trim().length>3;
 function nextPos(){const saved=pos();if(saved&&((saved.part==='p1'&&stageIds.includes(saved.id))||(saved.part==='p2'&&refIds.includes(saved.id))))return saved;const st=stageIds.find(id=>!has(id));if(st)return {part:'p1',id:st};return {part:'p2',id:refIds.find(id=>!has(id))||refIds[5]};}
 function savePos(){if(mode!=='work'||!unlocked()||$('navJournal').classList.contains('hidden'))return;const part=document.querySelector('[data-p=p2]').classList.contains('active')?'p2':'p1',id=$(part==='p1'?'selStageFilter':'selRefFilter').value;if(id==='ALL')return;try{localStorage.setItem(key(),JSON.stringify({part,id}));}catch{}}
 function title(){const id=$('sPrj').value;return id.endsWith('_extra')&&$('extraTitle').value.trim()?[$('extraTitle').value.trim(),'额外项目']:TITLES[id]||['STEAM Project','STEAM 项目'];}
-function route(m){mode=m;document.body.classList.toggle('guided-gate',m!=='work'&&m!=='teacher');document.body.classList.toggle('guided-work',m==='work');document.body.classList.toggle('guided-settings',m==='work'&&$('navSettings').getAttribute('aria-pressed')==='true');shell.hidden=m==='work'||m==='teacher';for(const [k,e] of Object.entries(screens))e.hidden=k!==m;workbar.hidden=m!=='work';if(m==='auth'){authFields.append(profile,project);authOpen.append(pinButton);renderProjects();}else{profileAnchor.after(profile);projectAnchor.after(project);pinAnchor.after(pinButton);}if(m==='home')renderHome();if(m==='journey')renderJourney();if(m==='work')renderWork();if(m!=='teacher')window.scrollTo(0,0);}
+function route(m){mode=m;document.body.dataset.buddyView=m;document.dispatchEvent(new Event('buddy-context'));document.body.classList.toggle('guided-gate',m!=='work'&&m!=='teacher');document.body.classList.toggle('guided-work',m==='work');document.body.classList.toggle('guided-settings',m==='work'&&$('navSettings').getAttribute('aria-pressed')==='true');shell.hidden=m==='work'||m==='teacher';for(const [k,e] of Object.entries(screens))e.hidden=k!==m;workbar.hidden=m!=='work';if(m==='auth'){authFields.append(profile,project);authOpen.append(pinButton);renderProjects();}else{profileAnchor.after(profile);projectAnchor.after(project);pinAnchor.after(pinButton);}if(m==='home')renderHome();if(m==='journey')renderJourney();if(m==='work')renderWork();if(m!=='teacher')window.scrollTo(0,0);}
 function setSelect(sel,v){if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));}}
 function openWork(dest='journal',p){route('work');document.querySelector('[data-snav='+dest+']').click();if(dest==='submit')updateChecklist();if(dest==='journal'&&p){document.querySelector('[data-p='+p.part+']').click();setSelect($(p.part==='p1'?'selStageFilter':'selRefFilter'),p.id);}savePos();window.scrollTo(0,0);}
 function settings(){route('work');if($('navSettings').getAttribute('aria-pressed')!=='true')$('navSettings').click();document.body.classList.add('guided-settings');}

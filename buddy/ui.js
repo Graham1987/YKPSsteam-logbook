@@ -1,0 +1,131 @@
+import {answer,hints,questions} from './guide.js';
+const style=`
+:host{font:15px/1.45 system-ui;color:#143f32}
+*{box-sizing:border-box}
+button,input,textarea,select{font:inherit;color:inherit;padding:9px 12px;border:1px solid #b8d1be;border-radius:13px;background:white;max-width:100%}
+button{font-weight:600;cursor:pointer}button:hover{border-color:#398455;background:#f5faef}button:disabled{opacity:.55;cursor:default}
+.open{position:fixed;bottom:calc(15px + env(safe-area-inset-bottom));right:16px;z-index:180;display:flex;align-items:center;gap:9px;background:#124832;color:white;border:2px solid #fbd744;padding:5px 14px 5px 6px;border-radius:34px;box-shadow:0 4px 16px #052c2133}
+.open:hover,.go,.go:hover{background:#126041;color:white}
+img{width:48px;height:48px;object-fit:contain}
+dialog{color:inherit;background:#f6f8ef;padding:0;border:0;border-radius:20px;width:min(430px,96vw);max-width:96vw;max-height:94dvh;box-shadow:0 18px 70px #00241442;margin:auto 2vw 2vh auto}
+dialog::backdrop{background:#072e223b}
+dialog[open]{display:flex;flex-direction:column}
+header,.row,form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{background:#104732;color:white;border-bottom:4px solid #ffda45;padding:12px;flex-wrap:nowrap}
+header strong{font-size:18px;flex:1}header button{background:transparent;color:white;padding:7px 9px}header button:hover{color:#173a29}
+small{display:block;font-size:13px;font-weight:400}main{padding:15px;overflow:auto}p{margin:7px 0 10px}h3{font-size:16px;margin:0 0 8px}
+.card,.reply,.ask{border-radius:15px;padding:13px;background:white;border:1px solid #d2e3d6;overflow-wrap:anywhere;margin-bottom:10px}
+.ask{background:#15573d;color:white;margin-left:32px}.reply{margin-right:12px}
+.chips button{padding:7px 10px;font-size:14px}.chips{margin:9px 0}
+form,footer{padding:10px 14px;background:white}
+form{border-top:1px solid #d5e3d7}form input{flex:1;min-width:100px}
+footer{padding-top:0}footer button{border:0;padding:4px 0;color:#805016;font-size:14px}
+textarea,select{display:block;width:100%;margin:7px 0}
+[hidden]{display:none!important}
+@media(max-width:650px){.open span{display:none}.open{right:7px;bottom:6px;padding:3px}.open img{width:40px;height:40px}input{font-size:16px}}
+`;
+const mascot=new URL('./pomelo.webp',import.meta.url).href;
+const icon='<img alt="" src="'+mascot+'">';
+export const reasons={bullying:['Bullying or offensive language','欺凌或不当言语'],unsafe:['Unsafe question or activity','不安全的问题或活动'],privacy:['Personal information','个人信息'],incorrect:['Incorrect guidance','提示有误'],other:['Another concern','其他问题']};
+export function setup({endpoint,context,auth}){
+ const host=document.createElement('div');host.id='steamBuddy';document.body.append(host);
+ const root=host.attachShadow({mode:'open'});
+ root.innerHTML='<style>'+style+'</style><button class="open" aria-label="STEAM Buddy · 创客小助手">'+icon+'<span>STEAM Buddy<small>创客小助手</small></span></button><dialog aria-label="STEAM Buddy"><header>'+icon+'<strong>STEAM Buddy<small>创客小助手 · Pomelo</small></strong><button id="lang"></button><button id="close" aria-label="Close / 关闭">✕</button></header><main></main><form><input autocomplete="off" maxlength="240" required><button class="go"></button></form><footer></footer></dialog>';
+ const $=s=>root.querySelector(s),open=$('.open'),box=$('dialog'),main=$('main'),form=$('form'),field=$('input'),foot=$('footer');
+ const add=(el,tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;el.append(n);return n;};
+ const button=(el,text,fn,cls)=>{const b=add(el,'button',text,cls);b.type='button';b.onclick=fn;return b;};
+ let l=0,setting,session=0,reporting=false,topic,interval;
+ const t=(en,zh)=>l?zh:en;
+ const reset=()=>{session++;clearInterval(interval);field.value='';main.replaceChildren();foot.replaceChildren();setting=null;reporting=false;};
+ const close=()=>{box.close();reset();};
+ $('#close').onclick=close;
+ box.oncancel=e=>{e.preventDefault();close();};
+ function update(){
+   const c=context();
+   open.hidden=!c.show;
+   if(box.open&&(!c.show||c.key!==topic))close();
+ }
+ document.addEventListener('buddy-context',update);
+ window.addEventListener('pagehide',close);
+ update();
+ const options={credentials:'omit',cache:'no-store',redirect:'error'};
+ async function check(id){
+   let next;
+   try{
+     const r=await fetch(endpoint,{...options,signal:AbortSignal.timeout(6000)});
+     if(!r.ok)throw Error();
+     next=await r.json();
+     if(!['full','help','off'].includes(next.mode))throw Error();
+   }catch{next={mode:setting?.mode==='off'?'off':'help',reports:0,offline:true};}
+   if(session!==id||!box.open)return;
+   if(setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline)return;
+   setting=next;render();
+ }
+ open.onclick=()=>{
+   reset();l=Number(document.body.classList.contains('lang-zh'));topic=context().key;
+   box.showModal();form.hidden=true;
+   add(main,'p','Checking lesson settings… 正在检查课堂设置…');
+   const id=session;check(id);
+   interval=setInterval(()=>{if(!document.hidden)check(id);},60000);
+ };
+ document.addEventListener('visibilitychange',()=>{if(box.open&&!document.hidden)check(session);});
+ $('#lang').onclick=()=>{l=1-l;if(setting)render();};
+ function render(){
+   reporting=false;field.value='';main.replaceChildren();foot.replaceChildren();
+   $('#lang').textContent=l?'EN':'中文';
+   const {project,stage}=context(),full=setting.mode==='full';
+   form.hidden=setting.mode==='off';
+   if(setting.reports)button(foot,t('⚑ Flag a question or remark','⚑ 报告不当问题或言论'),report);
+   if(form.hidden){add(main,'h3',t('Your teacher has paused Buddy.','老师已暂停小助手。'));return;}
+   add(main,'small',t('Prewritten hints on this device. No chat history. Leave out names and PINs.','本机预设提示，不保存对话。请勿输入姓名或密码。'));
+   if(!full)add(main,'p',setting.offline?t('Settings unavailable · Offline Logbook help only','无法连接 · 仅提供离线日志帮助'):t('Assessment mode · Logbook help only','评估模式 · 仅提供日志帮助'));
+   const log=add(main,'div','');log.setAttribute('aria-live','polite');
+   const tips=add(main,'div','','card');
+   const [unit,section,...ideas]=hints(project,stage,l);
+   add(tips,'h3',full&&project?unit+' · '+section:t('How can I help?','需要什么帮助？'));
+   const chips=add(tips,'div','','row chips');
+   function exchange(q,text){
+     add(log,'div',q,'ask');const a=add(log,'div',text,'reply');
+     while(log.children.length>6)log.firstChild.remove();
+     a.scrollIntoView({block:'nearest'});
+   }
+   if(full&&project)ideas.forEach((hint,i)=>{
+     const label=[t('Give me a hint','给我提示'),t('Ask me a question','问我一个问题'),t('What can I check?','检查什么？')][i];
+     button(chips,label,()=>exchange(label,hint),i===0?'go':'');
+   });
+   const ask=q=>{
+     const language=/[\u3400-\u9fff]/.test(q)?1:l;
+     const res=answer(q,project,stage,setting.mode,language);
+     exchange(q,res.text);
+   };
+   for(const q of questions(l,setting.mode,stage))button(chips,q,()=>ask(q));
+   field.placeholder=t('Ask a STEAM question…','输入你的问题…');field.setAttribute('aria-label',field.placeholder);
+   form.querySelector('button').type='submit';
+   form.querySelector('button').textContent=t('Ask','提问');
+   form.onsubmit=e=>{e.preventDefault();const q=field.value.trim();if(q&&!reporting&&box.open&&setting?.mode!=='off'){field.value='';ask(q);}};
+ }
+ function report(){
+   reporting=true;form.hidden=true;main.replaceChildren();foot.replaceChildren();
+   add(main,'h3',t('Send a concern to your teacher','向老师报告问题'));
+   add(main,'p',t('For immediate help, tell an adult now. This inbox is not monitored live.','紧急情况请马上告诉大人。此收件箱不会实时查看。'));
+   add(main,'small',t('Only the category and optional note below go to the school inbox on Cloudflare. No chat transcript or student name is attached. Use an open, cloud-saved project.','仅将类别和下方可选说明发送到学校的 Cloudflare 收件箱。不附对话记录或姓名。请先打开已云端保存的项目。'));
+   const reason=add(main,'select','');reason.setAttribute('aria-label',t('Category','类别'));
+   for(const [key,labels] of Object.entries(reasons))reason.add(new Option(labels[l],key));
+   const note=add(main,'textarea','');note.maxLength=240;note.rows=4;
+   note.placeholder=t('Optional summary. No names, codes or contact details.','可选简述。请勿填写姓名、密码或联系方式。');
+   const state=add(main,'p','');state.setAttribute('role','status');
+   const row=add(main,'div','','row');
+   button(row,t('Back','返回'),render);
+   const send=button(row,t('Send flag','发送报告'),async()=>{
+     send.disabled=true;
+     try{
+       const headers=await auth();
+       if(!headers||!context().show||topic!==context().key)throw Error();
+       const r=await fetch(endpoint,{...options,method:'POST',headers:{...headers,'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({action:'flag',reason:reason.value,note:note.value})});
+       if(r.status===422){state.textContent=t('Remove private details, links and line breaks.','请删除个人信息、链接及换行。');send.disabled=false;return;}
+       if(!r.ok||!(await r.json()).sent)throw Error();
+       note.value='';state.textContent=t('Flag sent. Tell an adult if you need help now.','已发送。如需立即帮助，请告诉大人。');
+     }catch{send.disabled=false;state.textContent=t('Not sent. Tell your teacher directly or retry from a cloud-saved project.','未发送。请直接告诉老师，或在已云端保存的项目中重试。');}
+   },'go');
+ }
+}

@@ -69,3 +69,13 @@ Run python tests/scan-reader.py /path/to/Caveat.ttf http://localhost:8793/ with 
 After teacher sign-in, Marking guide shows the five-step tutorial. Try marking Test opens a fictional, temporary review without reading the private vault. Trial class entry suggests Test when the name is blank. Existing portfolio keys and PINs are unchanged.
 
 Open AI marking on an inbox item or AI mark this section in the feedback editor. After unlocking private reviews, choose a section to check its work or a standard to check across all available text. View original highlights the quote and includes the scan for confirmed page transcripts. Match scores only rank possible standards. Numeric AI suggestions require on-device LanguageModel support and a verifiable quote. Verify & approve saves one checked score per standard to the encrypted review. Replacing an existing review for a standard requires confirmation. Only approved results belong in manual JumpRope entry. Original work, scans & manual marking retains the detailed controls.
+
+### STEAM Buddy (2.5)
+
+The student build includes a local bilingual question matcher, three prompts per project and section, and a pomelo robot. No model or external AI service is required. Chat text stays in memory until closed. Keyword checks can miss concerning language. They do not automatically notify staff.
+
+Open Buddy safety & flags in the teacher workspace using the verified teacher connection. School-wide modes are full, Logbook help only and paused. Public settings refresh on opening and once a minute while open. Without a connection the client offers Logbook help only or remains paused if already paused. This UI control cannot prevent access to public static guidance outside the interface.
+
+Students with cloud-saved work can explicitly send a category and optional short note when enabled. An existing portfolio credential authenticates the request. D1 stores no student identifier or transcript in the flag table. Notes may contain identifying information, so restrict access and delete handled cases. Teachers can also record a concern, refresh, mark reviewed and delete. Flags expire on the next submission or admin visit after 30 days. Limits are 60 student reports per hour across the site and 300 stored flags. Use school safeguarding procedures for urgent concerns. Settings and reports use existing Pages and D1 quotas.
+
+Run node tests/buddy.mjs for guidance coverage and python tests/buddy.py only against the disposable local D1 test fixture used by tests/inbox.py.

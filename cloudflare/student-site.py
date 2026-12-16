@@ -22,7 +22,9 @@ start=s.index("  $('practiceTest').onclick=")
 end=s.index('  function aStatus(',start)
 s=s[:start]+"  function showPrivate(){}\n"+s[end:]
 assert 'TEACHER_RECOVERY_CODE' not in s
+s=s.replace("endpoint:'/api/buddy'",f"endpoint:'{api}/api/buddy'")
 import shutil
+shutil.copytree(root/'buddy',dest/'buddy')
 shutil.copytree(root/'guide',dest/'guide')
 (dest/'index.html').write_text(s)
 (dest/'offline.js').write_bytes((root/'offline.js').read_bytes())
