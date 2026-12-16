@@ -374,7 +374,7 @@
   </div>
 
   <!-- TEACHER PORTAL WITH AUTO-POPULATING ONEDRIVE FOLDER SCANNER -->
-  <div id="tchView" class="hidden"><div class="card" id="assessmentCentre"><h2 style="color:var(--ykp-green-dark);margin:0">Assessment Centre / 评估中心</h2><button type="button" class="btn btn-p" id="openPrivateGrades">Preliminary grades · 初评</button><p>Write feedback in your own words. Individual standards are optional. No overall grade is calculated. / 自由撰写评语，单项等级选填，不自动计算总成绩。</p><p style="font-size:12px;color:var(--mut)">Import portfolios in Received work using Scan OneDrive Folder or Load .html Files. Private records are saved in this browser only; export backups to your school-approved storage.</p><div class="row"><button class="btn btn-n" id="aCSV">Export assessment CSV</button><button class="btn btn-n" id="aBackup">Private assessment backup</button><label class="btn">Restore assessment backup<input type="file" accept=".json" id="aRestore" style="display:none"></label></div><div class="g4"><label>Class / 班级<select id="aClass"><option value="ALL">All classes</option></select></label><label>Project / 项目<select id="aProject"><option value="ALL">All projects</option></select></label><label>Student / 学生<input id="aSearch" placeholder="Search student"></label><label>Assessment type / 评估类型<select id="aMode"><option value="formative">Formative / 形成性</option><option value="summative">Summative / 总结性</option></select></label></div><p id="aCounts"></p><p id="aStatus" role="status"></p><p class="revision-explainer">One current portfolio and one previous backup for each student and project. Remove hides a version here, not in OneDrive. / 每位学生每个项目保留当前版本和上一次备份；移除仅影响本页面。</p><div id="aList" style="max-height:420px;overflow:auto"></div><div id="aPanel" class="hidden" style="margin-top:14px"><h3 id="aTitle"></h3><p id="aVersion"></p><div class="row"><button class="btn btn-p" id="aiForStudent">AI marking / 智能初评</button><button class="btn btn-n" id="aSave">Save feedback / 保存评语</button><button class="btn btn-n" id="aNext">Save &amp; next / 保存并下一位</button><button class="btn" id="aFeedback">Download student feedback / 下载评语</button><button class="btn" id="aClose">Close / 关闭</button><label><input type="checkbox" id="aComplete" style="width:auto"> Reviewed / 已评阅</label></div><div class="a-layout" style="margin-top:12px"><div class="a-scroll"><h3>Student evidence / 学生证据</h3><div id="aEvidence"></div></div><div class="a-scroll"><h3>Written feedback / 文字评语</h3><div id="aFields"></div><h3>Optional standards / 单项标准（选填）</h3><div id="aRubrics"></div></div></div></div></div>
+  <div id="tchView" class="hidden"><div class="card" id="assessmentCentre"><h2 style="color:var(--ykp-green-dark);margin:0">Assessment Centre / 评估中心</h2><button type="button" class="btn btn-p" id="openPrivateGrades">All submissions · AI marking / 全部提交与初评</button><p>Write feedback in your own words. Individual standards are optional. No overall grade is calculated. / 自由撰写评语，单项等级选填，不自动计算总成绩。</p><p style="font-size:12px;color:var(--mut)">Import portfolios in Received work using Scan OneDrive Folder or Load .html Files. Private records are saved in this browser only; export backups to your school-approved storage.</p><div class="row"><button class="btn btn-n" id="aCSV">Export assessment CSV</button><button class="btn btn-n" id="aBackup">Private assessment backup</button><label class="btn">Restore assessment backup<input type="file" accept=".json" id="aRestore" style="display:none"></label></div><div class="g4"><label>Class / 班级<select id="aClass"><option value="ALL">All classes</option></select></label><label>Project / 项目<select id="aProject"><option value="ALL">All projects</option></select></label><label>Student / 学生<input id="aSearch" placeholder="Search student"></label><label>Assessment type / 评估类型<select id="aMode"><option value="formative">Formative / 形成性</option><option value="summative">Summative / 总结性</option></select></label></div><p id="aCounts"></p><p id="aStatus" role="status"></p><p class="revision-explainer">One current portfolio and one previous backup for each student and project. Remove hides a version here, not in OneDrive. / 每位学生每个项目保留当前版本和上一次备份；移除仅影响本页面。</p><div id="aList" style="max-height:420px;overflow:auto"></div><div id="aPanel" class="hidden" style="margin-top:14px"><h3 id="aTitle"></h3><p id="aVersion"></p><div class="row"><button class="btn btn-p" id="aiForStudent">AI marking / 智能初评</button><button class="btn btn-n" id="aSave">Save feedback / 保存评语</button><button class="btn btn-n" id="aNext">Save &amp; next / 保存并下一位</button><button class="btn" id="aFeedback">Download student feedback / 下载评语</button><button class="btn" id="aClose">Close / 关闭</button><label><input type="checkbox" id="aComplete" style="width:auto"> Reviewed / 已评阅</label></div><div class="a-layout" style="margin-top:12px"><div class="a-scroll"><h3>Student evidence / 学生证据</h3><div id="aEvidence"></div></div><div class="a-scroll"><h3>Written feedback / 文字评语</h3><div id="aFields"></div><h3>Optional standards / 单项标准（选填）</h3><div id="aRubrics"></div></div></div></div></div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div>
@@ -398,6 +398,7 @@
 
       <div id="directInbox" style="background:#eef7f1;padding:14px;border-radius:12px;margin:12px 0">
         <div class="row"><strong id="inboxStatus" role="status">Direct submissions / 直接提交</strong>
+        <button class="btn btn-p" id="reviewAll">All submissions · AI marking / 全部提交与初评</button>
         <button class="btn btn-n" id="inboxRefresh" hidden>Refresh / 刷新</button></div>
 
       </div>
@@ -2541,7 +2542,7 @@
   const A_FIELDS=[['general','Free-written assessment / 自由评语'],['www','What went well / 优点'],['ebi','Even better if / 改进建议'],['next','Next steps / 下一步'],['observations','Classroom observations (private) / 课堂观察（教师私用）']];
   const aTeacher=()=>inbox?.verified===true&&!$('tchView').classList.contains('hidden');
   $('aiForStudent').onclick=()=>showPrivate(assessActive);
-  $('openPrivateGrades').onclick=()=>showPrivate();
+  $('reviewAll').onclick=$('openPrivateGrades').onclick=()=>showPrivate();
   $('practiceTest').onclick=()=>showPrivate(null,null,true);
   $('buddyAdmin').onclick=async()=>{
     if(!aTeacher())return;
@@ -2564,7 +2565,10 @@
             s4:'I sketched two designs and chose a blue spiral because my user wanted a pattern that was easy to recognise.',
             s8:'My first prototype failed. I tested it again and changed the design to solve the problem. I tied the bands tighter and the second sample had clearer lines.'}}};
       const session=inbox;
-      if(session&&alive(session))await openReview({sessionKey:session.key,initial,practice,records:practice?[sample]:id?[assessRecords.get(id)]:aFiltered(),direct:practice||!!id,active:id||assessActive,years:{7:Y7_ROWS,8:Y8_ROWS},
+      if(session&&alive(session))await openReview({sessionKey:session.key,initial,practice,records:practice?[sample]:id?[assessRecords.get(id)]:[],
+        submissions:()=>revisionGroups(assessRecords.values()).filter(g=>g.current||g.empty.length),
+        refresh:()=>pollInbox(session),status:()=>$('inboxStatus').textContent,dateLabel:versionDisplayDate,
+        direct:practice||!!id,active:id||assessActive,years:{7:Y7_ROWS,8:Y8_ROWS},
         sections:[...S,...RF],teacher:()=>alive(session)});
     }catch{aStatus("Could not load private review. Check your connection and retry.",true);}
   };

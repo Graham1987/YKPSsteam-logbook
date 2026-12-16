@@ -94,7 +94,7 @@ function fromRecord(rec,sections){
     submission:rec.id,year:d.prj.startsWith('y8')?'8':'7',text,marks:{},notes:'',
     scans:images.filter(Boolean).map(src=>({src,text:'',confirmed:false}))};
 }
-export async function openReview({sessionKey,initial,practice=false,records,direct=false,active,years,sections,teacher}){
+export async function openReview({sessionKey,initial,practice=false,records,submissions,refresh,status:syncStatus,dateLabel,direct=false,active,years,sections,teacher}){
   if(!teacher()||document.querySelector('#privateReview'))return;
   const host=node(document.body,'div');host.id='privateReview';
   const root=host.attachShadow({mode:'closed'});node(root,'style',style);
@@ -104,11 +104,11 @@ export async function openReview({sessionKey,initial,practice=false,records,dire
   const main=node(shell,'main'),footer=node(shell,'footer'),status=node(footer,'span');
   status.setAttribute('role','status');
   const abort=new AbortController();
-  let matching,db,index=[],d=null,dirty=false,busy=false,timer,language=false;
+  let watcher,matching,db,index=[],d=null,dirty=false,busy=false,timer,language=false;
   function message(s,bad=false){status.textContent=s;status.className=bad?'error':'';}
   function changed(){dirty=true;message('Unsaved changes · Save privately before closing.');}
   function close(){
-    matching?.abort();clearTimeout(timer);observer.disconnect();abort.abort();db?.close();d=null;index=[];
+    matching?.abort();clearTimeout(timer);observer.disconnect();watcher?.disconnect();abort.abort();db?.close();d=null;index=[];
     main.replaceChildren();dialog.close();host.remove();
   }
   function leave(){if(!dirty||confirm('Discard unsaved review changes?'))close();}
@@ -155,9 +155,67 @@ export async function openReview({sessionKey,initial,practice=false,records,dire
   }
   function load(id){run('Opening review…',async()=>{d=await db.load(id);validate(d);dirty=false;editor();message('Saved privately on this device.');});}
   function library(){
+    watcher?.disconnect();
     matching?.abort();
     d=null;dirty=false;saveBtn.hidden=true;main.replaceChildren();dialog.scrollTop=0;
     message('Private to this browser · No JumpRope connection');
+    const inbox=node(main,'article');
+    const head=node(inbox,'div',undefined,'row');
+    const heading=node(head,'h2','','grow');
+    button(head,'Refresh',()=>run('Checking submissions…',async()=>{
+      await refresh();
+      if(!abort.signal.aborted&&teacher()){draw();message(syncStatus());}
+    }));
+    node(inbox,'p','Choose Review with AI, then a section or standard. Check the evidence and add your private observations before approving.','hint');
+    const search=input(inbox,'Find a student, class or project','','search');
+    const body=node(inbox,'div');
+    function draw(){
+      body.replaceChildren();
+      const groups=submissions(),q=search.value.trim().toLowerCase();
+      const label=r=>[r.data.stu,r.data.cls,r.data.prjT||r.data.prj].join(' · ');
+      const shown=groups.filter(g=>label(g.current||g.empty[0]).toLowerCase().includes(q));
+      const count=groups.reduce((n,g)=>n+Number(!!g.current)+Number(!!g.previous)+g.history.length+g.empty.length,0);
+      heading.textContent='Submitted work · '+count+' received';
+      node(body,'p',syncStatus(),'hint');
+      if(!shown.length)node(body,'p',groups.length?'No matching work.':'No work loaded yet. Refresh after sync or import OneDrive files in Received work.');
+      function entry(host,r,empty=false){
+        const row=node(host,'div',undefined,'row');
+        const info=node(row,'div',undefined,'grow');
+        node(info,'strong',label(r));
+        node(info,'p',dateLabel(r)+(r.direct?' · Direct':' · Imported'),'hint');
+        if(empty){node(row,'span','No recognised evidence · Check original in Assessment Centre');return;}
+        const existing=index.find(x=>x.submission===r.id);
+        button(row,existing?'Resume review':'Review with AI',()=>{
+          if(existing)return load(existing.id);
+          d=fromRecord(r,sections);changed();editor();
+        },'primary');
+      }
+      for(const g of shown){
+        const block=node(body,'section');
+        block.style.cssText='padding:12px 0;border-top:1px solid #ceded6';
+        if(g.current)entry(block,g.current);
+        const older=[g.previous,...g.history].filter(Boolean);
+        if(older.length){
+          const versions=details(block,'Earlier versions · '+older.length);
+          for(const r of older)entry(versions,r);
+        }
+        for(const r of g.empty)entry(block,r,true);
+      }
+    }
+    search.oninput=draw;draw();
+    watcher=new MutationObserver(()=>{if(body.isConnected&&teacher())draw();});
+    watcher.observe(document.getElementById("inboxStatus"),{childList:true});
+    const current=submissions().map(g=>g.current).filter(Boolean);
+    if(current.length){
+      const another=details(inbox,'New assessment of the same work');
+      const list=select(another,'Current submissions',current.map(r=>[r.id,r.data.cls+' · '+r.data.stu+' · '+r.data.prjT]),current[0].id);
+      const task=input(another,'Assessment name');task.maxLength=120;
+      button(another,'Start separate assessment',()=>{
+        if(!task.value.trim())return message('Enter an assessment name.',true);
+        d=fromRecord(current.find(x=>x.id===list.value),sections);
+        d.title+=' · '+task.value.trim();changed();editor();
+      });
+    }
     if(db.legacy){
       const link=details(main,'Bring in older encrypted reviews');
       node(link,'p','Only older reviews need their original passphrase once. You can keep marking without it. Originals stay encrypted on this browser.');
@@ -179,22 +237,6 @@ export async function openReview({sessionKey,initial,practice=false,records,dire
       d={title:title.value.trim(),year:year.value,id:crypto.randomUUID(),marks:{},scans:[],text:[],notes:''};
       changed();editor();
     },'primary');
-    node(card,'h2','');node(card,'h2','Use a received Logbook');
-    if(records.length){
-      const list=select(card,'Current submissions',records.map(r=>[r.id,r.data.cls+' · '+r.data.stu+' · '+r.data.prjT]),records.some(r=>r.id===active)?active:records[0].id);
-      button(card,'Open student work',()=>{
-        const existing=index.find(x=>x.submission===list.value);
-        if(existing)return load(existing.id);
-        d=fromRecord(records.find(x=>x.id===list.value),sections);changed();editor();
-      });
-      const another=details(card,'New assessment of the same work');
-      const task=input(another,'Assessment name');task.maxLength=120;
-      button(another,'Start separate assessment',()=>{
-        if(!task.value.trim())return message('Enter an assessment name.',true);
-        d=fromRecord(records.find(x=>x.id===list.value),sections);
-        d.title+=' · '+task.value.trim();changed();editor();
-      });
-    }else node(card,'p','Import HTML portfolios in Received work first. Current assessment filters apply.');
     const saved=node(grid,'article');node(saved,'h2','Private reviews · '+index.length);
     if(!index.length)node(saved,'p','Saved reviews will appear here.');
     for(const r of index){
@@ -207,6 +249,7 @@ export async function openReview({sessionKey,initial,practice=false,records,dire
     }
   }
   function editor(focus){
+    watcher?.disconnect();
     const expanded=main.querySelector('.manual')?.open;
     saveBtn.hidden=practice;main.replaceChildren();dialog.scrollTop=0;
     const top=node(main,'div',undefined,'row');
