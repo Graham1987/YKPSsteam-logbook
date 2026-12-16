@@ -12,7 +12,7 @@ def page(b):
     Element.prototype.attachShadow=function(){return attach.call(this,{mode:"open"})}''')
     p.goto(url)
     assert not p.locator('#guidedTeacher').count()
-    p.click('#guideBegin')
+    p.click('#guideSkip')
     return p
 def teacher(t):
     t.evaluate('h=>localStorage.setItem("ykps_teacher_hash",h)',hashlib.sha256(b'fictional teacher').hexdigest())
@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     assert not t.locator('#tGrid').text_content()
     t.reload()
     assert not t.locator('#guidedTeacher').count()
-    t.click('#guideBegin')
+    t.click('#guideSkip')
     teacher(t)
     expect(t.locator('#tGrid')).to_contain_text('Resubmitted')
     t.locator('#tGrid .tile').filter(has_text='Fictional River').first.click()

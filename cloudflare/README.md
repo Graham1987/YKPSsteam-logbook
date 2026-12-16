@@ -56,7 +56,7 @@ Students moving browsers or addresses should first save a backup and record thei
 
 ## Guided Edition 2.4
 
-The student introduction uses four screenshots of a fictional project. It opens on each fresh load and stays until the learner chooses Let’s begin. Teacher sign-in on the original site bypasses the guide.
+The student introduction uses four screenshots of a fictional project. The workshop splash opens for 2.4 seconds on each fresh load. Scroll or use Back and Next to move through the four steps. Choose Skip at any time or Let’s begin on the last step. Teacher sign-in on the original site bypasses the guide.
 
 In Preliminary grades, enter a student reference, choose New scan review, then Add photos / PDF. Scans are converted to review copies at up to 2000 pixels on the long edge. Keep the original files. The limits are 75 MB per file and 30 pages per review, subject to device memory and browser storage. These limits apply only to teacher scans. Use Read all blank pages on device, then check each transcript against the original. Confirm only verified text. Unchecked text cannot be used to justify a grade. Private reviews still require Save privately.
 

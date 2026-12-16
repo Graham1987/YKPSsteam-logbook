@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     p=b.new_page()
     p.set_default_timeout(5000)
     p.goto(os.getenv('LOCAL_RECOVERY_URL','http://localhost:8797/'))
-    p.click('#guideBegin')
+    p.click('#guideSkip')
     p.evaluate("location.hash='teacher'")
     p.fill('#teacherNew','Fictional password')
     p.fill('#teacherRepeat','Fictional password')

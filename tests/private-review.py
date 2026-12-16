@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         },configurable:true})""")
     p.goto(url)
     assert not p.locator('#guidedTeacher').count()
-    p.click('#guideBegin')
+    p.click('#guideSkip')
     expect(p.locator('#focusVersion')).to_contain_text('Guided Edition 2.4')
     p.evaluate("h=>localStorage.setItem('ykps_teacher_hash',h)",hashlib.sha256(b'fictional teacher').hexdigest())
     p.evaluate("location.hash='teacher'")

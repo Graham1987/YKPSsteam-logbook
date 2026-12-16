@@ -2880,17 +2880,47 @@ html:has(#guidedSplash[open]){overflow:hidden}
 #guidedSplash h1{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:4px 0;color:white}
 #guidedSplash small{color:#d8eeab;letter-spacing:1.4px;font-weight:700}
 #guidedSplash section{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 5% 18px}
-#guidedSplash article{display:grid;grid-template-columns:1fr 43%;align-items:center;gap:5%;border-bottom:1px solid #d6dece;padding:17px 0}
-#guidedSplash h2{font-size:18px;margin:0 0 6px;color:#15432c}
-#guidedSplash b{display:inline-grid;place-items:center;background:#dcecbf;color:#234624;border-radius:50%;width:29px;height:29px;margin-right:8px}
-#guidedSplash p{font-size:15px;line-height:1.45;margin:5px 0}
-#guidedSplash img{width:100%;border:1px solid #d6dece;border-radius:9px;display:block}
-#guidedSplash footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 5%;background:white;border-top:1px solid #d6dece;font-size:13px}
-#guideBegin{background:#155338;color:white;border:none;border-radius:12px;padding:13px 22px;font-family:inherit;font-weight:bold;font-size:17px;cursor:pointer}
-@media(max-width:680px){#guidedSplash article{display:block}#guidedSplash img{margin:12px auto 0;max-width:440px}#guidedSplash footer span{display:none}#guideBegin{width:100%}#guidedSplash header{padding:12px 5%}}
+#guidedSplash section{padding:0;scroll-snap-type:y mandatory;outline-offset:-3px;outline-color:#75a15c}
+#guidedSplash article{min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:clamp(18px,3vh,32px) 6%;display:flex;flex-direction:column;justify-content:center;gap:18px;background:#f5f6ef;border-bottom:1px solid #c8d7c7}
+#guidedSplash h2{font-size:clamp(21px,3vw,29px);line-height:1.35;margin:0 0 10px;color:#15432c}
+#guidedSplash b{display:inline-grid;place-items:center;background:#dcecbf;color:#234624;border-radius:50%;width:1.6em;height:1.6em;margin-right:10px}
+#guidedSplash p{font-size:clamp(17px,2vw,20px);line-height:1.5;margin:6px 0}
+#guidedSplash article img{width:100%;max-width:690px;align-self:center;border:1px solid #cedbc9;border-radius:12px;box-shadow:0 5px 16px #153b2010}
+#guidedSplash footer{display:flex;align-items:center;gap:12px;padding:13px 5%;background:white;border-top:1px solid #d6dece}
+#guidedSplash footer button,#guideSkip{background:#155338;color:white;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer}
+#guidedSplash #guideBack{background:#ecf3e6;color:#15432c}
+#guidedSplash #guideBack:disabled{opacity:.45;cursor:default}
+#guidedSplash #guideSkip{background:transparent;border:1px solid #ffffff80;padding:10px 15px;position:absolute;right:4%;top:18px;z-index:2}
+#guidedSplash header{padding-right:145px}
+#guideCount{margin-right:auto;font-weight:bold;white-space:nowrap}
+#guideIntro{position:absolute;inset:0;background:#103a23;color:white;display:grid;place-items:center;overflow:auto;text-align:center;padding:26px 0}
+#guideIntro .guided-splash-inner{width:min(560px,86%)}
+#guideIntro img{margin:18px 0;width:100%;max-height:48dvh}
+#guideIntro h1 span{display:block}
+#guideIntro p{color:#d8ebd1}
+#guideIntro .guided-progress span{animation:guidedLoad 2.4s linear forwards}
+#guidedSplash [hidden]{display:none!important}
+@media(max-width:600px){
+#guidedSplash header{padding:12px 105px 12px 5%}
+#guidedSplash header small{display:none}
+#guidedSplash header h1{font-size:17px;text-wrap:balance}
+#guidedSplash h2{text-wrap:balance}
+#guideIntro{padding-top:64px}
+#guideIntro img{max-height:34dvh}
+#guideIntro h1{font-size:24px}
+#guidedSplash small{font-size:10px;letter-spacing:1px}
+#guidedSplash #guideSkip{font-size:14px;padding:9px}
+#guidedSplash footer{gap:5px;padding:10px 3%}
+#guidedSplash footer button{font-size:14px;padding:12px 9px}
+#guideCount{font-size:14px}
+#guidedSplash article{padding:20px 5%}
+}
+@media(prefers-reduced-motion:reduce){#guideIntro .guided-progress{display:none}}
 </style>
-<header><small>YK PAO SCHOOL · STEAM LOGBOOK</small><h1 id="guideTitle">How to use your Logbook · 使用指南</h1></header>
-<section tabindex="0" aria-label="Four steps / 四个步骤">
+<div id="guideIntro"><div class="guided-splash-inner"><small>YK PAO SCHOOL · 包玉刚实验学校</small><h1>STEAM Workshop<span>STEAM 工作坊</span></h1><p>Imagine · Design · Create · Improve<br>想象 · 设计 · 创造 · 改进</p><div class="guided-progress"><span></span></div></div></div>
+<button type="button" id="guideSkip">Skip · 跳过</button>
+<header hidden><small>YK PAO SCHOOL · STEAM LOGBOOK</small><h1 id="guideTitle">Logbook guide · 使用指南</h1></header>
+<section hidden tabindex="0" aria-label="Scroll through four steps / 滚动浏览四个步骤">
 <article><div><h2><b>1</b>Start or continue · 开始或继续</h2>
 <p>Choose Start a new project for a new unit. For work you’ve already started, choose Continue my work.</p>
 <p lang="zh">新单元请选择“开始新项目”。要接着上次的进度做，请选“继续学习”。</p></div><img src="guide/start.jpg" alt="Start, continue or recover / 开始、继续或恢复作品"></article>
@@ -2902,16 +2932,55 @@ html:has(#guidedSplash[open]){overflow:hidden}
 <p lang="zh">点“继续”，填写回答并添加照片。系统会自动保存，退出前请确认保存状态。请保管好密码和恢复码，不要告诉别人。</p></div><img src="guide/journal.jpg" alt="Journal response and photo controls / 回答与照片按钮"></article>
 <article><div><h2><b>4</b>Submit and check · 提交并确认</h2>
 <p>Choose Submit work, then Submit to Teacher. Wait for a receipt and keep the downloaded HTML backup. No receipt? Retry online or upload the file using OneDrive backup.</p>
-<p lang="zh">点“提交作品”，再点“提交给老师”。等待回执并保留下载的 HTML 备份。没有回执？联网后重试，或用 OneDrive 上传备份。</p></div><img src="guide/submit.jpg" alt="Submit to Teacher and OneDrive backup / 提交给老师与 OneDrive 备份"></article>
+<p lang="zh">点“提交作品”，再点“提交给老师”。等待回执并保留下载的 HTML 备份。没有回执？联网后重试，或用 OneDrive 上传备份。</p></div><img src="guide/submit.jpg" alt="Submit to Teacher and OneDrive backup / 提交给老师与 OneDrive 备份">
 <p>New device? Choose Recover saved work with your code and PIN or your backup file. Lock & exit on shared computers.</p>
-<p lang="zh">换设备时，选择“恢复作品”，使用恢复码和密码或备份文件。使用公用电脑后，请锁定并退出。</p>
+<p lang="zh">换设备时，选择“恢复作品”，使用恢复码和密码或备份文件。使用公用电脑后，请锁定并退出。</p></article>
 </section>
-<footer><span>Scroll for all four steps · 向下滚动查看全部四步</span><button type="button" id="guideBegin">Let’s begin · 开始吧</button></footer>`;
+<footer hidden><span id="guideCount" aria-live="polite"></span>
+<button type="button" id="guideBack">Back · 上一步</button>
+<button type="button" id="guideNext">Next · 下一步</button>
+<button type="button" id="guideBegin" hidden>Let’s begin · 开始吧</button></footer>`;
 document.body.append(guide);
+const intro=$('guideIntro'),steps=guide.querySelector('section'),pages=[...steps.querySelectorAll('article')];
+intro.querySelector('small').after(image('welcome'));
+steps.style.position='relative';
+let activeStep=0;
+function updateStep(n){
+  activeStep=n;
+  $('guideCount').textContent=(n+1)+' / '+pages.length;
+  $('guideBack').disabled=n===0;
+  $('guideNext').hidden=n===pages.length-1;
+  $('guideBegin').hidden=n!==pages.length-1;
+}
+function moveStep(n){
+  if(!pages[n])return;
+  steps.scrollTop=pages[n].offsetTop;
+  updateStep(n);steps.focus({preventScroll:true});
+}
+steps.onscroll=()=>{
+  const mid=steps.scrollTop+steps.clientHeight/2;
+  const n=pages.findIndex(page=>mid<page.offsetTop+page.offsetHeight);
+  if(n>=0&&activeStep!==n)updateStep(n);
+};
+$('guideBack').onclick=()=>moveStep(activeStep-1);
+$('guideNext').onclick=()=>moveStep(activeStep+1);
 guide.oncancel=e=>e.preventDefault();
-$('guideBegin').onclick=()=>{guide.close();$('guidedContinue').focus({preventScroll:true});};
+$('guideSkip').onclick=$('guideBegin').onclick=()=>{guide.close();$('guidedContinue').focus({preventScroll:true});};
+guide.setAttribute('aria-label','STEAM Workshop · STEAM 工作坊');
+guide.removeAttribute('aria-labelledby');
+function showTutorial(){
+  if(!guide.open)return;
+  intro.hidden=true;
+  guide.querySelector('header').hidden=steps.hidden=guide.querySelector('footer').hidden=false;
+  guide.setAttribute('aria-labelledby','guideTitle');
+  moveStep(0);
+}
 if(location.hash==='#teacher'&&!$('mTch').disabled)$('mTch').click();
-else guide.showModal();
+else{
+  guide.showModal();
+  const introTimer=setTimeout(showTutorial,2400);
+  guide.addEventListener('close',()=>clearTimeout(introTimer),{once:true});
+}
 return true;}
 if(!init()){const obs=new MutationObserver(()=>{if(init())obs.disconnect();});obs.observe(document.body,{childList:true,subtree:true});}
 })();
