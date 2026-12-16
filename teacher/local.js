@@ -1,4 +1,4 @@
-// No remote inference or fallback. Only the browser's on-device Prompt API.
+// Local inference using the browser Prompt API or bundled PP-OCRv5.
 const text = {type:'text',languages:['en']};
 const options = vision => ({
   expectedInputs: vision ? [text,{type:'image'}] : [text],
@@ -16,7 +16,19 @@ async function run(vision,signal,task){
     return await task(model);
   } finally {model?.destroy();}
 }
-export function transcribe(blob,signal){
+export async function transcribe(blob,signal,progress=()=>{}){
+  if(await availability(true)==='available'){
+    try{
+      const result=await nativeRead(blob,signal);
+      if(result?.trim()&&!result.includes('[unclear]'))return result;
+    }catch{signal.throwIfAborted();}
+  }
+  signal.throwIfAborted();
+  progress('Opening local handwriting reader… First use downloads up to 32 MB.');
+  const {readPage}=await import('./handwriting.js');
+  return readPage(blob,signal,progress);
+}
+function nativeRead(blob,signal){
   return run(true,signal,async model=>{
     const image=await createImageBitmap(blob);
     try{
@@ -134,25 +146,32 @@ export async function photo(blob){
     return c.toDataURL('image/jpeg',0.9);
   } finally{bitmap.close();}
 }
-export async function pages(file,limit,signal){
-  if(file.size>25000000)throw Error('Choose files smaller than 25 MB.');
-  if(!limit)throw Error('Up to 12 pages per review.');
-  if(file.type!=='application/pdf')return [await photo(file)];
+export const scanLimit=30;
+export async function pages(file,limit,signal,progress=()=>{}){
+  signal.throwIfAborted();
+  limit=Math.min(limit,scanLimit);
+  if(file.size>75000000)throw Error('Choose files up to 75 MB each.');
+  if(!limit)throw Error('Up to 30 pages per review.');
+  if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){
+    try{return [await photo(file)];}catch{throw Error('Cannot open this photo. Try JPEG, PNG or WebP.');}
+  }
   const pdf=await import('./pdfjs/pdf.min.mjs');
   pdf.GlobalWorkerOptions.workerSrc=new URL('./pdfjs/pdf.worker.min.mjs',import.meta.url).href;
   const task=pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,enableXfa:false});
   const result=[];
   try{
     const doc=await task.promise;
-    if(doc.numPages>limit)throw Error('Up to 12 pages per review. Split the PDF first.');
+    if(doc.numPages>limit)throw Error('Up to 30 pages per review. Split the PDF first.');
     for(let i=1;i<=doc.numPages;i++){
       signal.throwIfAborted();
+      progress('Rendering page '+i+' of '+doc.numPages+'…');
       const page=await doc.getPage(i),size=page.getViewport({scale:1});
       const viewport=page.getViewport({scale:2000/Math.max(size.width,size.height)});
       const canvas=document.createElement('canvas');
       canvas.width=viewport.width;canvas.height=viewport.height;
       await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-      result.push(canvas.toDataURL('image/jpeg',0.9));page.cleanup();
+      result.push(canvas.toDataURL('image/jpeg',0.86));
+      canvas.width=canvas.height=0;page.cleanup();
     }
     return result;
   }finally{await task.destroy();}

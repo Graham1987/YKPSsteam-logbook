@@ -20,6 +20,8 @@ s=s[:start]+"""  function clearTeacherReset(){}
 """+s[end:]
 s=s.replace('  async function showPrivate(id){','  async function showPrivate(id){return;')
 assert 'TEACHER_RECOVERY_CODE' not in s
+import shutil
+shutil.copytree(root/'guide',dest/'guide')
 (dest/'index.html').write_text(s)
 (dest/'offline.js').write_bytes((root/'offline.js').read_bytes())
 (dest/'_headers').write_text("""/*

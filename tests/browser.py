@@ -12,7 +12,7 @@ def page(browser):
     p.on('response',lambda r:print(r.status,r.url) if 'portfolio' in r.url else None)
     p.goto(url)
     p.wait_for_selector('#guidedContinue',state='attached')
-    p.evaluate("guidedSplash.hidden=true")
+    p.click('#guideBegin')
     return p
 
 def click(p,id):
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     p.wait_for_function("cloudNote.textContent.includes('Newer cloud')")
     p.reload()
     p.wait_for_selector('#guidedContinue',state='attached')
-    p.evaluate("guidedSplash.hidden=true")
+    p.click('#guideBegin')
     login(p)
     assert p.input_value('#s1')=='First device offline notes'
     assert not errors,errors
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     }""")
     t.reload()
     t.wait_for_selector('#guidedContinue',state='attached')
-    t.evaluate("guidedSplash.hidden=true")
+    t.click('#guideBegin')
     login(t,'Test Robin')
     assert t.input_value('#s1')=='Old windmill'
     t.wait_for_function("saveStatus.textContent.startsWith('Saved')")
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     edit(t,'Offline turbine')
     t.reload()
     t.wait_for_selector('#guidedContinue',state='attached')
-    t.evaluate("guidedSplash.hidden=true")
+    t.click('#guideBegin')
     login(t,'Test Robin')
     assert t.input_value('#s1')=='Offline turbine'
     t.context.set_offline(False)

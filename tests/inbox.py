@@ -12,7 +12,7 @@ def page(b):
     Element.prototype.attachShadow=function(){return attach.call(this,{mode:"open"})}''')
     p.goto(url)
     assert not p.locator('#guidedTeacher').count()
-    p.evaluate('guidedSplash.hidden=true')
+    p.click('#guideBegin')
     return p
 def teacher(t):
     t.evaluate('h=>localStorage.setItem("ykps_teacher_hash",h)',hashlib.sha256(b'fictional teacher').hexdigest())
@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     assert not t.locator('#tGrid').text_content()
     t.reload()
     assert not t.locator('#guidedTeacher').count()
-    t.evaluate('guidedSplash.hidden=true')
+    t.click('#guideBegin')
     teacher(t)
     expect(t.locator('#tGrid')).to_contain_text('Resubmitted')
     t.locator('#tGrid .tile').filter(has_text='Fictional River').first.click()
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     t.get_by_label('Review passphrase').fill('fictional review pass')
     t.get_by_label('Confirm passphrase').fill('fictional review pass')
     t.get_by_text('Create & open').click()
-    expect(t.locator('dialog')).to_contain_text('Possible matches',timeout=40000)
+    expect(t.locator('#privateReview dialog')).to_contain_text('Possible matches',timeout=40000)
     t.get_by_text('Use evidence',exact=True).first.click()
     assert t.get_by_label('Exact quotation').input_value() in 'I tested the cardboard prototype twice and changed the sides after the first test failed.'
     assert not t.get_by_label('Mastery out of 5').input_value()

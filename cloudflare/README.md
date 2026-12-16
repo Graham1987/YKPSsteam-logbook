@@ -53,3 +53,13 @@ For teacher tests use a disposable local Pages instance on localhost port 8797 w
 Claim ykps-steam.netlify.app in the school-controlled Netlify account before enabling this origin on Cloudflare. Run `python cloudflare/student-site.py ../student-site` from the repository root with a fresh destination. Publish only that output directory. Repeat the build and publish when releasing student changes. Keep teacher sign-in and encrypted reviews on the original Cloudflare origin. Remove the student origin allowance before relinquishing the Netlify name.
 
 Students moving browsers or addresses should first save a backup and record their existing cloud recovery code and PIN. Use Recover saved work on the new site. Local-only drafts must be imported from the saved backup. Do not clear the original browser storage. Test the two-origin setup with fictional work before distributing the address.
+
+## Guided Edition 2.4
+
+The student introduction uses four screenshots of a fictional project. It opens on each fresh load and stays until the learner chooses Let’s begin. Teacher sign-in on the original site bypasses the guide.
+
+In Preliminary grades, enter a student reference, choose New scan review, then Add photos / PDF. Scans are converted to review copies at up to 2000 pixels on the long edge. Keep the original files. The limits are 75 MB per file and 30 pages per review, subject to device memory and browser storage. These limits apply only to teacher scans. Use Read all blank pages on device, then check each transcript against the original. Confirm only verified text. Unchecked text cannot be used to justify a grade. Private reviews still require Save privately.
+
+Where available the browser's on-device image model can transcribe pages. The bundled fallback uses PaddlePaddle PP-OCRv5 mobile ONNX weights and the recognition dictionary under Apache 2.0 (teacher/model/LICENSE). Detection comes from PaddlePaddle/PP-OCRv5_mobile_det_onnx at e6f4fa85f00e168c862bc462aebca69eef9b3d3d. Recognition comes from PaddlePaddle/PP-OCRv5_mobile_rec_onnx at ed152b8b495f84de93cda5709d768548a9127622. characters.json contains the dictionary from inference.yml with blank and space entries for CTC decoding. Model files are served from the same origin. Layout, handwriting, mathematical expressions and rotated images can all cause mistakes. The detector uses horizontal regions. Evidence matching works best with English.
+
+Run python tests/scan-reader.py /path/to/Caveat.ttf http://localhost:8793/ with a local static server. It exercises a synthetic handwritten-style PDF and JPEG with padded file sizes above 25 MB. Run python tests/student-guide.py http://localhost:8793/ to check both desktop and mobile widths.

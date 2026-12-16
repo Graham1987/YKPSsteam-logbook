@@ -1,5 +1,5 @@
 import {guides} from './guides.js';
-import {availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,cited,supported} from './local.js';
+import {availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,scanLimit,cited,supported} from './local.js';
 
 const style=`
 :host{font:15px/1.5 system-ui;color:#17352e}
@@ -93,7 +93,7 @@ export async function openReview({records,direct=false,active,years,sections,tea
   const main=node(shell,'main'),footer=node(shell,'footer'),status=node(footer,'span');
   status.setAttribute('role','status');
   const abort=new AbortController();
-  let matching,db,index=[],d=null,dirty=false,busy=false,timer,vision=false,language=false;
+  let matching,db,index=[],d=null,dirty=false,busy=false,timer,language=false;
   function message(s,bad=false){status.textContent=s;status.className=bad?'error':'';}
   function changed(){dirty=true;message('Unsaved changes · Save privately before closing.');}
   function close(){
@@ -142,7 +142,7 @@ export async function openReview({records,direct=false,active,years,sections,tea
       try{index=await db.unlock(pass.value);}catch{throw Error('Unable to unlock. Check your review passphrase.');}
       pass.value='';if(repeat)repeat.value='';
       if(db.fresh)await db.save(index);
-      [language,vision]=(await Promise.all([availability(false),availability(true)])).map(x=>['available','downloadable','downloading'].includes(x));
+      language=['available','downloadable','downloading'].includes(await availability(false));
       if(direct&&records[0]){
         const saved=index.find(x=>x.submission===records[0].id);
         if(saved){d=await db.load(saved.id);validate(d);message('Saved privately on this device.');}
@@ -234,29 +234,50 @@ export async function openReview({records,direct=false,active,years,sections,tea
       if(camera)f.setAttribute('capture','environment');else f.multiple=true;
       f.onchange=()=>run('Reading pages locally…',async()=>{
         const added=[];
-        for(const file of f.files)added.push(...await pages(file,Math.max(0,12-d.scans.length-added.length),abort.signal));
+        const files=Array.from(f.files);f.value='';
+        for(const file of files){
+          message('Reading '+file.name+' on this device…');
+          added.push(...await pages(file,Math.max(0,scanLimit-d.scans.length-added.length),abort.signal,message));
+          abort.signal.throwIfAborted();
+        }
         d.scans.push(...added.map(src=>({src,text:'',confirmed:false})));changed();editor();
       });
     }
     upload('Add photos / PDF',false);upload('Camera',true);
-    node(evidence,'small','Up to 12 pages · 25 MB per file · Click an image to zoom');
+    node(evidence,'small','Up to 30 pages · 75 MB per file · Click a page to zoom. Use clear, upright scans. Check every word and number before confirming.');
+    async function readScan(scan){
+      const blob=await (await fetch(scan.src,{signal:abort.signal})).blob();
+      const value=await transcribe(blob,abort.signal,message);
+      abort.signal.throwIfAborted();
+      if(!value?.trim())throw Error('Empty transcript. Use a clearer photo or enter the text.');
+      scan.text=value;changed();
+    }
+    if(d.scans.some(scan=>!scan.confirmed&&!scan.text)){
+      button(evidence,'Read all blank pages on device',()=>run('Reading scans…',async()=>{
+        let failed=0,read=0;
+        for(const scan of d.scans){
+          if(scan.confirmed||scan.text)continue;
+          try{await readScan(scan);read++;}catch{abort.signal.throwIfAborted();failed++;}
+        }
+        editor();message('Read '+read+' pages. Check transcripts before confirming.'+(failed?' Review '+failed+' unreadable pages manually.':''),failed>0);
+      }),'primary');
+    }
     function resetGrades(){
       for(const m of Object.values(d.marks)){delete m.ai;delete m.check;m.confirmed=false;m.grade='';}
       changed();
     }
     for(const [i,s] of d.scans.entries()){
       const card=node(left,'article');node(card,'h3','Page '+(i+1));
-      const frame=node(card,'div'),img=node(frame,'img');img.src=s.src;img.alt='Scanned work '+(i+1);img.onclick=()=>frame.classList.toggle('zoom');
+      const frame=node(card,'div'),img=node(frame,'img');img.loading='lazy';img.src=s.src;img.alt='Scanned work '+(i+1);img.onclick=()=>frame.classList.toggle('zoom');
       const area=input(card,'Exact transcription',s.text,'area');
       area.readOnly=s.confirmed;
       area.oninput=()=>{s.text=area.value;changed();};
       if(!s.confirmed){
-        const read=button(card,'Read handwriting on device',()=>run('Transcribing…',async()=>{
+        button(card,'Read handwriting on device',()=>run('Transcribing…',async()=>{
           if(s.text&&!confirm('Replace the unverified transcription?'))return message('Transcription kept.');
-          const blob=await (await fetch(s.src)).blob();
-          s.text=area.value=await transcribe(blob,abort.signal);changed();
+          await readScan(s);area.value=s.text;
           message('Compare every word and number with the scan before verifying.');
-        }));read.disabled=!vision;
+        }));
       }
       tick(card,'I checked this text against the original page',s.confirmed,on=>{
         if(on&&(!s.text.trim()||/\[unclear\]/i.test(s.text))){editor();return message('Correct unclear text or enter only legible passages.',true);}
