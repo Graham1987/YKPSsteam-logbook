@@ -2,14 +2,14 @@ import {answer,curriculum,museumKeys,channel} from '../buddy/guide.js';
 import {buddyDraft,testLocal,museumDraft} from './ollama.js';
 import {languageFlag} from '../buddy/ui.js';
 
-export function lessonPanel(dlg,session){
+export function lessonPanel(dlg,session,activity){
   const el=document.createElement('section');
   dlg.querySelector('section').after(el);
   el.innerHTML=`<h3>Pomelo Buddy · DeepSeek on this Mac</h3>
   <p>One hour · All classes in project mode. In a regular lesson Buddy sends a topic number when students request a follow-up. DeepSeek drafts a bilingual question automatically. Only approved hints are shared. Saving lesson settings ends the session.</p>
-  <button id="start" class="go">Start 60-minute lesson</button>
-  <button id="museum" class="go">Start Museum Q&amp;A · 60 min</button>
-  <small>Extra Project · Automatic private AI replies with safety checks. No approval required. Keep this panel open on your Mac. Closing loses access to pending questions. End the lesson before leaving.</small>
+  <button id="start">Start class hints · manual approval</button>
+  <button id="museum" class="go">Start Museum Q&amp;A · automatic replies</button>
+  <small>Extra Project · Automatic private AI replies with safety checks. No approval required. Minimise to use the dashboard. Keep this tab open, signed in and Ollama running.</small>
   <div id="live" hidden><button id="end">End lesson</button>
   <p id="queue"></p>
   <div id="shared"><label>Prepare a topic <select id="topic"></select></label>
@@ -19,7 +19,7 @@ export function lessonPanel(dlg,session){
   <label>中文<textarea id="zh" maxlength="260"></textarea></label>
   <p>Check accuracy and safety. Leave out names, solutions and private information.</p>
   <button class="go" id="share">Approve & share with all classes</button> <button id="skip">Discard</button></div></div></div>
-  <p aria-live="polite" id="info"></p><small>Keep this window open to see new requests. Approved hints remain available until the lesson ends. Regular Buddy replies work without DeepSeek.</small>`;
+  <p aria-live="polite" id="info"></p><small>Reopen Buddy safety & flags to see requests. Approved hints remain available until the lesson ends. Regular Buddy replies work without DeepSeek.</small>`;
   const $=id=>el.querySelector('#'+id);
   for(const t of curriculum)$('topic').add(new Option(t.title,t.id));
   const life=new AbortController(),signal=AbortSignal.any([session.abort.signal,life.signal]);
@@ -38,7 +38,7 @@ export function lessonPanel(dlg,session){
     await testLocal(AbortSignal.any([signal,AbortSignal.timeout(90000)]));
     keys=await museumKeys();
     show(await api('begin',{key:keys.key}));
-    info('Ready. Keep this panel open and private. Students can now open Buddy in Extra Project.');
+    info('Ready. You can minimise Buddy now. Students can now open Buddy in Extra Project.');
   });
   function inbox(data){
     $('queue').textContent='Museum · '+data.pending.length+' waiting · Ends '+new Date(data.expires*1000).toLocaleTimeString();
@@ -65,7 +65,7 @@ export function lessonPanel(dlg,session){
       const msg=await link.seal(turn.auto===true?JSON.stringify({text,flag}):'Refresh Buddy for automatic replies. 请刷新页面。','reply');
       const result=await api('replyMuseum',{id:next.id,msg});
       if(!result.ok)throw Error('Lesson ended.');
-      info('Private reply sent automatically. Keep this panel open.');
+      info('Private reply sent automatically. You can minimise Buddy.');
       show(await api('status'));
     }),0);
   }
@@ -76,10 +76,11 @@ export function lessonPanel(dlg,session){
 
     if(room!==data.lesson){attempted.clear();$('draft').hidden=true;selected=null;}
     room=data.lesson;$('start').hidden=!!room;$('live').hidden=!room;
+    activity(!room?'':data.pub?(keys?.key===data.pub?'Museum AI active':'Museum · other tab'):'Class hints active');
     if(!room)return;
     if(data.pub)return inbox(data);
     const pending=data.rows.filter(x=>!x.en);
-    $('queue').textContent='Ends '+new Date(data.expires*1000).toLocaleTimeString()+' · '+(data.rows.length-pending.length)+' shared · '+pending.length+' requested';
+    $('queue').textContent='Ends '+new Date(data.expires*1000).toLocaleTimeString()+' · Class hints (manual approval) · End lesson to switch to Museum Q&A · '+(data.rows.length-pending.length)+' shared · '+pending.length+' requested';
     for(const opt of $('topic').options){
       const id=Number(opt.value),row=data.rows.find(x=>x.topic===id);
       opt.textContent=(row?(row.en?'✓ Shared · ':'Requested · '):'')+curriculum.find(t=>t.id===id).title;
@@ -148,6 +149,6 @@ export function lessonPanel(dlg,session){
     keys=null;
   }
   window.addEventListener('pagehide',leave,{signal});
-  dlg.addEventListener('close',leave,{once:true});
+  dlg.addEventListener('dispose',leave,{once:true});
   poll();
 }

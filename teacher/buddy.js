@@ -1,7 +1,10 @@
 import {lessonPanel} from './lesson.js';
 import {reasons} from '../buddy/ui.js';
+const panels=new WeakMap();
 export async function manage(session){
-  if(!session?.verified||session.abort.signal.aborted||document.getElementById('buddySettings'))return;
+  if(!session?.verified||session.abort.signal.aborted)return;
+  if(panels.has(session))return panels.get(session)();
+  if(document.getElementById('buddySettings'))return;
   const host=document.createElement('div');host.id='buddySettings';document.body.append(host);
   const root=host.attachShadow({mode:'open'});
   root.innerHTML=`<style>
@@ -27,10 +30,31 @@ export async function manage(session){
   <div id="flags"></div></dialog>`;
   const $=id=>root.getElementById(id),dlg=root.querySelector('dialog'),status=root.querySelector('[role=status]');
   dlg.showModal();
-  const close=()=>dlg.close();
-  session.abort.signal.addEventListener('abort',close,{once:true});
-  dlg.onclose=()=>{session.abort.signal.removeEventListener('abort',close);host.remove();};
-  $('close').onclick=close;
+  const launcher=document.getElementById('buddyAdmin'),label=launcher.textContent;
+  let installed=false;
+  function activity(mode){
+    launcher.textContent=mode?label+' · '+mode:label;
+    $('close').textContent=mode?'Minimise':'Close';
+  }
+  function dispose(){
+    session.abort.signal.removeEventListener('abort',dispose);
+    panels.delete(session);
+    dlg.dispatchEvent(new Event('dispose'));
+    dlg.close();
+    launcher.textContent=label;
+    host.remove();
+  }
+  session.abort.signal.addEventListener('abort',dispose,{once:true});
+  panels.set(session,()=>{
+    if(!dlg.open){dlg.showModal();request();}
+  });
+  function minimise(){
+    if(!installed)return dispose();
+    dlg.close();
+    launcher.focus();
+  }
+  dlg.oncancel=e=>{e.preventDefault();minimise();};
+  $('close').onclick=minimise;
   for(const [id,[label]] of Object.entries(reasons))$('reason').add(new Option(label,id));
   let revision,busy=false;
   const field=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
@@ -69,7 +93,7 @@ export async function manage(session){
       if(r.status===422)throw Error('Remove private details, links and line breaks.');
       if(!r.ok)throw Error('Could not update. Refresh or sign in again.');
       const data=await r.json();
-      if(!dlg.open||session.abort.signal.aborted)return;
+      if(!host.isConnected||session.abort.signal.aborted)return;
       render(data);if(body?.action==='flag')$('note').value='';
       status.textContent=body?'Saved':'Teacher only';
     }catch(e){status.textContent=e.message;}
@@ -79,5 +103,5 @@ export async function manage(session){
   $('save').onclick=()=>request({action:'save',revision,mode:$('mode').value,reports:$('reports').checked});
   $('flag').onclick=()=>request({action:'flag',reason:$('reason').value,note:$('note').value});
   await request();
-  if(dlg.open&&revision!==undefined)lessonPanel(dlg,session);
+  if(dlg.open&&revision!==undefined){installed=true;lessonPanel(dlg,session,activity);}
 }

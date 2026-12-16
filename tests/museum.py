@@ -18,6 +18,10 @@ exec(open('tests/buddy.py').read().split(" mode('full')")[0]+"""
  expect(admin.locator('#info')).to_contain_text('Ready')
 """+open('tests/buddy.py').read().split(" mode('full')")[1].split(" ask('Why")[0].replace(" s.fill('#sStu'", " s.select_option('#sPrj','y8_extra');s.fill('#sStu'")+"""
  assert not chat.get_by_text('Start Museum chat').count()
+ admin.get_by_text('Minimise',exact=True).click()
+ expect(admin.locator('dialog')).not_to_be_visible()
+ expect(t.locator('#buddyAdmin')).to_contain_text('Museum AI active')
+ t.locator('#teacherGuide').click(trial=True)
  chat.get_by_text('Give me a hint').click()
  expect(chat.locator('.reply')).to_have_count(1)
  ask('Please write my reflection for me','your own')
@@ -28,6 +32,8 @@ exec(open('tests/buddy.py').read().split(" mode('full')")[0]+"""
  ask('怎么测试？','Waiting')
  expect(chat.locator('.reply').last).to_contain_text('Test the input separately.',timeout=20000)
  ask('you idiot','Language flag sent')
+ t.click('#buddyAdmin')
+ expect(admin.locator('#queue')).to_contain_text('Museum')
  admin.locator('#end').click()
  expect(admin.locator('#info')).to_contain_text('Lesson ended')
  assert not errors,errors
