@@ -1,9 +1,26 @@
 """Disposable teacher dashboard, mocked local model only."""
 import json
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 exec(open('tests/inbox.py').read().split('with sync_playwright()')[0])
+server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://localhost:{server.server_port}/'
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
- t=page(b)
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
+ t=b.new_page(service_workers='block')
+ t.set_default_timeout(9000)
+ t.on('pageerror',lambda e:errors.append(str(e)))
+ t.on('dialog',lambda d:(errors.append(d.message),d.dismiss()))
+ t.add_init_script('const a=Element.prototype.attachShadow;Element.prototype.attachShadow=function(){return a.call(this,{mode:"open"})}')
+ def api(route):
+  u=route.request.url
+  if u.endswith('/api/submissions?connect'): return route.fulfill(json={'token':'1'*64})
+  if u.endswith('/api/submissions?verify'): return route.fulfill(status=204)
+  return route.fulfill(json={'messages':[],'mode':'full','flags':[],'revision':1})
+ t.route('**/api/**',api)
+ t.goto(url)
+ t.click('#guideSkip')
  assert not t.locator('#teacherAssistant').count()
  prompts=[]
  def local(route):
@@ -15,12 +32,20 @@ with sync_playwright() as pw:
   result={'status':'ready'} if 'status equal' in prompt else {'answer':'Inspect the fictional inbox.'}
   route.fulfill(json={'done':True,'response':json.dumps(result)})
  t.route('http://127.0.0.1:11434/api/*',local)
+ # The old launcher dependency fails every time. The provider bundle fails once.
+ t.route('**/teacher/assistant.js*',lambda route:route.abort())
+ def first_failure(route):
+  route.abort()
+ t.route('**/teacher/ollama.js?v=teacher-buddy3-0',first_failure)
  teacher(t)
  t.click('#teacherAssistant')
  p=t.locator('aside[aria-label="Teacher dashboard help"]')
- p.get_by_text('Test DeepSeek',exact=True).click()
+ p.get_by_role('button',name='Test DeepSeek',exact=True).click()
  log=p.get_by_role('log')
+ expect(log).to_contain_text('connector didn’t load')
+ p.get_by_role('button',name='Test DeepSeek',exact=True).click()
  expect(log).to_contain_text('DeepSeek responded')
+ assert prompts and all('Fictional River' not in x for x in prompts)
  def ask(q):
   p.locator('input').fill(q)
   p.locator('input').press('Enter')
@@ -40,4 +65,4 @@ with sync_playwright() as pw:
  expect(t.locator('#teacherAssistant')).to_have_count(0)
  expect(p).to_have_count(0)
  assert not errors,errors
- print('PASS teacher help')
+ print('PASS teacher entry point, connector retry, synthetic DeepSeek answer, fallback, privacy and lock')
