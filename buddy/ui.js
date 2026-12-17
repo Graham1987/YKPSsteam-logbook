@@ -40,9 +40,9 @@ export function setup({endpoint,context,auth}){
  const $=s=>root.querySelector(s),open=$('.open'),box=$('dialog'),main=$('main'),form=$('form'),field=$('input'),foot=$('footer');
  const add=(el,tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;el.append(n);return n;};
  const button=(el,text,fn,cls)=>{const b=add(el,'button',text,cls);b.type='button';b.onclick=fn;return b;};
- let l=0,setting,session=0,reporting=false,topic,interval;
+ let museumChoice=null,l=0,setting,session=0,reporting=false,topic,interval;
  const t=(en,zh)=>l?zh:en;
- const reset=()=>{session++;clearInterval(interval);field.value='';main.replaceChildren();foot.replaceChildren();setting=null;reporting=false;};
+ const reset=()=>{museumChoice=null;session++;clearInterval(interval);field.value='';main.replaceChildren();foot.replaceChildren();setting=null;reporting=false;};
  const close=()=>{box.close();reset();};
  $('#close').onclick=close;
  box.oncancel=e=>{e.preventDefault();close();};
@@ -62,7 +62,7 @@ export function setup({endpoint,context,auth}){
      if(!r.ok)throw Error();
      next=await r.json();
      if(!['full','help','off'].includes(next.mode))throw Error();
-   }catch{next={mode:setting?.mode==='off'?'off':'help',reports:0,offline:true};}
+   }catch{next={mode:setting?.mode||'help',reports:0,offline:true};}
    if(session!==id||!box.open)return;
    if(setting?.museum?.lesson===next.museum?.lesson&&setting?.ai===next.ai&&setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline)return;
    setting=next;render();
@@ -81,9 +81,48 @@ export function setup({endpoint,context,auth}){
    $('#lang').textContent=l?'EN':'中文';
    const {project,stage}=context(),full=setting.mode==='full';
    form.hidden=setting.mode==='off';
+   if(project&&!form.hidden&&!setting.offline){
+     const row=add(foot,'div','','row'),state=add(row,'small','');
+     state.setAttribute('role','status');
+     let ticket;
+     const join=button(row,'',()=>refresh(ticket?'helpCancel':'helpJoin'));
+     let timer;
+     const id=session;
+     const valid=()=>session===id&&row.isConnected&&context().key===topic;
+     async function refresh(action){
+       if(!valid())return;
+       clearTimeout(timer);
+       join.disabled=true;
+       try{
+         const headers=await auth();
+         if(!valid())return;
+         if(!headers){
+           state.textContent=t('Cloud save first to request teacher help.','请先云端保存，再向老师求助。');
+           join.hidden=true;return;
+         }
+         const {student,group}=context();
+         const r=await fetch(endpoint,{...options,method:'POST',headers:{...headers,'Content-Type':'application/json'},
+           signal:AbortSignal.timeout(8000),body:JSON.stringify(action==='helpJoin'?{action,student,group}:{action,id:ticket})});
+         if(!r.ok)throw Error();
+         const data=await r.json();
+         if(!valid())return;
+         state.textContent=data.position===1?t('You’re next','下一位就是你'):data.position?t('In line · #','排队中 · 第 ')+data.position:
+           ticket?t('Request closed','求助已结束'):t('Shares name & class','发送姓名和班级');
+         ticket=data.id;
+         join.textContent=ticket?t('Cancel request','取消求助'):t('Request teacher help','向老师求助');
+         join.disabled=false;
+       }catch{
+         state.textContent=t('Queue unavailable · retrying','正在重新连接队列');
+         if(valid())setTimeout(()=>refresh('helpPosition'),10000);
+         return;
+       }
+       if(ticket&&valid())timer=setTimeout(()=>refresh('helpPosition'),10000);
+     }
+     refresh('helpPosition');
+   }
    if(setting.reports)button(foot,t('⚑ Flag a question or remark','⚑ 报告不当问题或言论'),report);
    if(form.hidden){add(main,'h3',t('Your teacher has paused Buddy.','老师已暂停小助手。'));return;}
-   const museum=full&&!!setting.museum&&/^y[78]_extra$/.test(project);
+   const museum=full&&!!setting.museum&&!!project;
    if(!museum)add(main,'small',t('Prewritten hints on this device. No chat history. Leave out names and PINs.','本机预设提示，不保存对话。请勿输入姓名或密码。'));
    if(full&&setting.ai&&project)add(main,'small',t('DeepSeek lesson · Ask for a teacher-approved follow-up. Only the topic number is shared using your project login.','DeepSeek 课堂 · 可申请教师审核的追问。通过项目登录仅发送主题编号。'));
    const automatic=!!(setting.reports&&project);
@@ -114,13 +153,31 @@ export function setup({endpoint,context,auth}){
        state.textContent=t('Language flag sent to your teacher.','已向老师发送用语提醒。');
      }catch{state.textContent=t('Flag not sent. For help, speak to your teacher.','提醒未发送。如需帮助，请告诉老师。');}
    }
-   let previous='';
+   let previous='',chooseContext;
    const submit=form.querySelector('button');
    field.disabled=submit.disabled=false;
    if(museum){
      const panel=add(main,'div','','card');main.prepend(panel);
-     add(panel,'h3',t('Museum of Useless Inventions','无用发明博物馆')+' · '+section);
-     add(panel,'small',t('Ask about your invention, code or tests. AI on your teacher’s Mac replies automatically using this section and your last exchange. Check advice with your teacher. Encrypted via Cloudflare. Leave out names and PINs. Keep Buddy open.','可询问创意、代码或测试。老师电脑上的 AI 会根据当前章节和上一轮对话自动回复。请向老师核实建议。通过 Cloudflare 加密传输。请勿输入姓名或密码，保持窗口打开。'));
+     const title=add(panel,'h3',unit+' · '+section);
+     if(project.endsWith('_extra')){
+       const choice=add(panel,'div','','row chips');
+       function choose(value){
+         if(museumChoice!==value)previous='';
+         museumChoice=value;
+         choice.replaceChildren();
+         title.textContent=(value?t('Museum of Useless Inventions','无用发明博物馆'):unit)+' · '+section;
+         if(value===null){
+           add(choice,'strong',t('Are you working on the Museum of Useless Inventions project?','你正在做“无用发明博物馆”项目吗？'));
+           button(choice,t('Yes','是'),()=>choose(true),'go');
+           button(choice,t('No','否'),()=>choose(false));
+         }else{
+           button(choice,t('Change project context','更改项目背景'),()=>choose(null));
+         }
+       }
+       chooseContext=choose;
+       choose(museumChoice);
+     }
+     add(panel,'small',t('Ask about your project. AI on your teacher’s Mac replies automatically using this section and your last exchange. Check advice with your teacher. Encrypted via Cloudflare. Leave out names and PINs. Keep Buddy open.','可询问创意、代码或测试。老师电脑上的 AI 会根据当前章节和上一轮对话自动回复。请向老师核实建议。通过 Cloudflare 加密传输。请勿输入姓名或密码，保持窗口打开。'));
      if(automatic)add(panel,'small',t('Inappropriate questions can flag your name and class to your teacher.','不当问题可能向老师报告姓名和班级。'));
      tips.querySelector('h3').textContent=t('Instant hints on this device','本机即时提示');
      main.append(log);
@@ -128,8 +185,10 @@ export function setup({endpoint,context,auth}){
    function waiting(on){
      field.disabled=submit.disabled=on;
      chips.inert=on;
+     const choice=main.querySelector('.card .chips');if(choice)choice.inert=on;
    }
-   async function request(question){
+   async function request(question,hint){
+     const local=t('Prewritten hint · ','预设提示 · ')+hint;
      const {lesson,key}=setting.museum;
      exchange(question,t('Connecting…','连接中…'));
      const cell=log.lastChild;
@@ -138,7 +197,7 @@ export function setup({endpoint,context,auth}){
      const id=crypto.randomUUID();
      try{
        const headers=await auth();
-       if(!headers){cell.textContent=t('Cloud save your project first.','请先将项目保存到云端。');return;}
+       if(!headers){cell.textContent=local;return;}
        async function post(action,data={}){
          if(!valid())throw Error();
          const r=await fetch(endpoint,{...options,method:'POST',headers:{...headers,'Content-Type':'application/json'},
@@ -147,14 +206,15 @@ export function setup({endpoint,context,auth}){
          return r.json();
        }
        const pair=await museumKeys(),link=await channel(pair.secret,key,lesson,id);
-       const msg=await link.seal(JSON.stringify({auto:true,question,previous,section,year:project.slice(0,2)}),'ask');
+       const msg=await link.seal(JSON.stringify({auto:true,question,previous,section,unit,extra:project.endsWith('_extra')&&museumChoice===true,year:project.slice(0,2)}),'ask');
        if(!(await post('askMuseum',{key:pair.key,msg})).ok)throw Error();
        cell.textContent=t('Waiting for Buddy… Keep this chat open.','小助手正在思考…请保持对话打开。');
-       for(let i=0;i<100&&valid();i++){
+       for(let i=0;i<9&&valid();i++){
          await new Promise(resolve=>setTimeout(resolve,6000));
          const {answer}=await post('readMuseum');
          if(answer){
-           const {text,flag}=JSON.parse(await link.open(answer,'reply'));
+           const {text,flag,fallback}=JSON.parse(await link.open(answer,'reply'));
+           if(fallback){cell.textContent=local;return;}
            if(!flag)previous=question+' → '+text.slice(0,900);
            cell.style.whiteSpace='pre-wrap';
            cell.textContent=t('Buddy AI · ','小助手 AI · ')+text;
@@ -165,10 +225,15 @@ export function setup({endpoint,context,auth}){
        }
        throw Error();
      }catch(e){
-       cell.textContent=e.message==='429'?t('Queue full, question pending or lesson limit reached. Ask in person.','队列已满、问题待处理或已达上限，请当面询问。'):t('No reply received. Check your connection or ask in person.','未收到回复，请检查网络或当面询问。');
+       cell.textContent=local;
      }finally{if(valid())waiting(false);}
    }
    const ask=(q,typed=false)=>{
+     if(typed&&chooseContext&&museumChoice===null){
+       if(/^(yes|是|是的)[.!。！]?$/i.test(q))return chooseContext(true);
+       if(/^(no|否|不是)[.!。！]?$/i.test(q))return chooseContext(false);
+       chooseContext(false);
+     }
      if(languageFlag(q)){
        exchange(q,t('Please rephrase respectfully. If someone is hurting you, tell a trusted adult now.','请使用礼貌用语。如有人伤害你，请马上告诉可信任的大人。'));
        if(automatic)notify(add(log.lastChild,'div',t('Sending language flag…','正在发送用语提醒…')));
@@ -181,7 +246,7 @@ export function setup({endpoint,context,auth}){
        if(automatic)notify(add(log.lastChild,'small',''));
        return;
      }
-     if(typed&&museum&&!res.blocked)return request(q);
+     if(typed&&museum&&!res.blocked)return request(q,res.text);
      exchange(q,res.text);
      if(!full||!setting.ai||!project)return;
      const item=curriculum.find(x=>res.text===(language?x.tipZh:x.tip));
@@ -214,7 +279,7 @@ export function setup({endpoint,context,auth}){
 
    };
    for(const q of questions(l,setting.mode,stage))button(chips,q,()=>ask(q));
-   field.placeholder=museum?t('Ask about your invention…','询问你的发明…'):t('Ask a STEAM question…','输入你的问题…');field.setAttribute('aria-label',field.placeholder);
+   field.placeholder=museum?t('Ask about your project…','询问你的项目…'):t('Ask a STEAM question…','输入你的问题…');field.setAttribute('aria-label',field.placeholder);
    form.querySelector('button').type='submit';
    form.querySelector('button').textContent=t('Ask','提问');
    form.onsubmit=e=>{e.preventDefault();const q=field.value.trim();if(q&&!reporting&&box.open&&setting?.mode!=='off'){field.value='';ask(q,true);}};

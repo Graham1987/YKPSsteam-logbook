@@ -12,7 +12,7 @@ export async function lesson(db,config,admin,body,owner){
       db.prepare('DELETE FROM buddy_museum'),
       db.prepare('CREATE TABLE IF NOT EXISTS buddy_lesson (topic INTEGER PRIMARY KEY, lesson TEXT, expires INTEGER, revision INTEGER, en TEXT, zh TEXT)'),
       db.prepare('DELETE FROM buddy_lesson'),
-      q('INSERT INTO buddy_lesson VALUES(-1,?,unixepoch()+3600,?,?,NULL)',crypto.randomUUID(),config.revision,body.key||null)
+      q('INSERT INTO buddy_lesson VALUES(-1,?,unixepoch()+?,?,?,NULL)',crypto.randomUUID(),body.key?180:3600,config.revision,body.key||null)
     ]);
   }else if(!await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='buddy_lesson'").first())return reply({active:false});
   const active='revision=(SELECT revision FROM buddy_policy WHERE id=1 AND mode=\'full\') AND expires>unixepoch()';
@@ -20,6 +20,9 @@ export async function lesson(db,config,admin,body,owner){
   if(!room)return reply({active:false});
   if(action==='status'||action==='begin'){
     if(room.pub){
+      if(action==='status'&&lesson===room.lesson&&body.key===room.pub&&room.expires<Date.now()/1000+120){
+        await q('UPDATE buddy_lesson SET expires=unixepoch()+180 WHERE topic=-1 AND lesson=? AND '+active,lesson).run();
+      }
       const pending=(await q('SELECT id,pub,msg FROM buddy_museum WHERE lesson=? AND until>unixepoch() AND answer IS NULL ORDER BY rowid LIMIT 32',room.lesson).all()).results;
       return reply({...room,active:true,pending});
     }
@@ -41,11 +44,12 @@ export async function lesson(db,config,admin,body,owner){
     }
     if(typeof msg!=='string'||!/^[A-Za-z0-9+/]{38,6800}={0,2}$/.test(msg))return reply({},400);
     if(action==='askMuseum'&&publicKey(key)){
+      await db.prepare('DELETE FROM buddy_museum WHERE until<unixepoch()-3600').run();
       const r=await q(`INSERT OR IGNORE INTO buddy_museum
-        SELECT ?,lesson,?,?,?,NULL,min(expires,unixepoch()+600) FROM buddy_lesson
+        SELECT ?,lesson,?,?,?,NULL,unixepoch()+90 FROM buddy_lesson
         WHERE lesson=? AND topic=-1 AND `+active+`
         AND NOT EXISTS (SELECT 1 FROM buddy_museum WHERE owner=? AND answer IS NULL AND until>unixepoch())
-        AND (SELECT count(*) FROM buddy_museum WHERE owner=?)<20
+        AND (SELECT count(*) FROM buddy_museum WHERE owner=? AND until>unixepoch()-3600)<60
         AND (SELECT count(*) FROM buddy_museum WHERE answer IS NULL AND until>unixepoch())<32`,id,owner,key,msg,lesson,owner,owner).run();
       return reply({ok:!!r.meta.changes},r.meta.changes?200:429);
     }

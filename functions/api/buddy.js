@@ -1,3 +1,4 @@
+import {help} from '../../cloudflare/help.js';
 import {lesson as buddyLesson} from '../../cloudflare/lesson.js';
 import {studentOrigin} from '../../cloudflare/student-origin.js';
 import {onRequest as inbox} from './submissions.js';
@@ -49,6 +50,7 @@ async function handle(ctx){
       if(!req.headers.get('content-type')?.startsWith('application/json')||!req.headers.has('content-length')||!(Number(req.headers.get('content-length'))<=8192))return fail(400);
       const body=await req.json().catch(()=>null);
       if(!body)return fail(400);
+      if(['helpList','helpDone','helpJoin','helpCancel','helpPosition'].includes(body.action))return help(db,admin,await digest('help'+auth),body);
       if(['begin','status','end','hint','publish','askMuseum','readMuseum','replyMuseum'].includes(body.action))return await buddyLesson(db,config,admin,body,await digest(auth+body.lesson));
       await purge();
       if(admin&&body.action==='save'){

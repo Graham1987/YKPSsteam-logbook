@@ -1,0 +1,31 @@
+"""Disposable Pages emulator only."""
+exec(open('tests/inbox.py').read().split('with sync_playwright()')[0])
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ t=page(b)
+ teacher(t)
+ queue=t.locator('#helpQueue')
+ queue.locator('summary').click()
+ def join(name):
+  s=page(b)
+  s.click('#guidedNew');s.select_option('#sCls','TRIAL_TEST')
+  s.fill('#sStu',name);s.fill('#sPin','3899');s.click('#bSetPin')
+  s.wait_for_selector('#cloudCode')
+  edit(s,'Fictional sample.')
+  s.wait_for_function("cloudNote.textContent.includes('Cloud saved')",timeout=15000)
+  chat=s.locator('#steamBuddy')
+  chat.locator('.open').click()
+  chat.get_by_text('Request teacher help').click()
+  return chat
+ a=join('Test Pine')
+ expect(a.locator('footer')).to_contain_text('next')
+ c=join('Test Lime')
+ expect(c.locator('footer')).to_contain_text('#2')
+ expect(queue.locator('li')).to_have_count(2,timeout=17000)
+ expect(queue.locator('li').first).to_contain_text('Test Pine')
+ queue.locator('li button').first.click()
+ expect(c.locator('footer')).to_contain_text('next',timeout=16000)
+ c.get_by_text('Cancel request').click()
+ expect(queue.locator('li')).to_have_count(0,timeout=17000)
+ assert not errors,errors
+ print('PASS help queue')

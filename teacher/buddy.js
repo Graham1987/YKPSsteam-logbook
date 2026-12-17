@@ -1,9 +1,9 @@
 import {lessonPanel} from './lesson.js';
 import {reasons} from '../buddy/ui.js';
 const panels=new WeakMap();
-export async function manage(session){
+export async function manage(session,background=false){
   if(!session?.verified||session.abort.signal.aborted)return;
-  if(panels.has(session))return panels.get(session)();
+  if(panels.has(session))return background?undefined:panels.get(session)();
   if(document.getElementById('buddySettings'))return;
   const host=document.createElement('div');host.id='buddySettings';document.body.append(host);
   const root=host.attachShadow({mode:'open'});
@@ -24,12 +24,12 @@ export async function manage(session){
   <label><input id="reports" type="checkbox"> Allow manual reports and automatic inappropriate question flags from cloud-saved projects</label>
   <button id="save" class="go">Save settings</button>
   <p>Open chats check settings every minute. Offline students get Logbook help only unless already paused. Lesson settings guide use and cannot enforce exam security.</p>
-  <details><summary>Always-on safeguards</summary><p>Buddy uses prewritten replies and optional teacher-approved DeepSeek follow-ups. Only a fixed topic ID is sent for a requested hint, using existing portfolio authentication. It checks for sensitive details, harmful language, unsafe activities and requests for completed work. Matching can miss or misinterpret messages. Urgent concerns need direct adult support.</p><p>During a Museum lesson, typed Extra Project questions, year, section and the last exchange are encrypted and relayed through Cloudflare to DeepSeek on this Mac. Replies are automatic and can be wrong. Outside this lesson, typed questions stay on the device. Automatic flags include the portfolio name and class only. Manual reports include a category and optional note without an attached name. Verify context privately before acting. Portfolio labels are self-entered and automated reports exclude message text. Reports expire after 30 days and are removed on the next inbox or report request. Follow school safeguarding procedures.</p></details></section>
+  <details><summary>Always-on safeguards</summary><p>Buddy uses prewritten replies and optional teacher-approved DeepSeek follow-ups. Only a fixed topic ID is sent for a requested hint, using existing portfolio authentication. It checks for sensitive details, harmful language, unsafe activities and requests for completed work. Matching can miss or misinterpret messages. Urgent concerns need direct adult support.</p><p>While automatic project help is running, typed Extra Project questions, year, section and the last exchange are encrypted and relayed through Cloudflare to DeepSeek on this Mac. Replies are automatic and can be wrong. When automatic help is off, typed questions stay on the device. Automatic flags include the portfolio name and class only. Manual reports include a category and optional note without an attached name. Verify context privately before acting. Portfolio labels are self-entered and automated reports exclude message text. Reports expire after 30 days and are removed on the next inbox or report request. Follow school safeguarding procedures.</p></details></section>
   <section><div class="row"><strong id="count">Flagged questions & remarks</strong><button id="refresh">Refresh</button></div>
   <details><summary>Flag a concern yourself</summary><select id="reason" aria-label="Category"></select><textarea id="note" maxlength="240" placeholder="Brief summary without names or private details"></textarea><button id="flag">Add flag</button></details></section>
   <div id="flags"></div></dialog>`;
   const $=id=>root.getElementById(id),dlg=root.querySelector('dialog'),status=root.querySelector('[role=status]');
-  dlg.showModal();
+  if(!background)dlg.showModal();
   const launcher=document.getElementById('buddyAdmin'),label=launcher.textContent;
   let installed=false;
   function activity(mode){
@@ -94,7 +94,10 @@ export async function manage(session){
       if(!r.ok)throw Error('Could not update. Refresh or sign in again.');
       const data=await r.json();
       if(!host.isConnected||session.abort.signal.aborted)return;
-      render(data);if(body?.action==='flag')$('note').value='';
+      render(data);
+      if(!installed){installed=true;lessonPanel(dlg,session,activity);}
+      if(body?.action==='save')dlg.dispatchEvent(new Event('policy'));
+      if(body?.action==='flag')$('note').value='';
       status.textContent=body?'Saved':'Teacher only';
     }catch(e){status.textContent=e.message;}
     finally{busy=false;lock(false);if(revision===undefined)$('save').disabled=true;}
@@ -103,5 +106,4 @@ export async function manage(session){
   $('save').onclick=()=>request({action:'save',revision,mode:$('mode').value,reports:$('reports').checked});
   $('flag').onclick=()=>request({action:'flag',reason:$('reason').value,note:$('note').value});
   await request();
-  if(dlg.open&&revision!==undefined){installed=true;lessonPanel(dlg,session,activity);}
 }
