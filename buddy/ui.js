@@ -66,7 +66,10 @@ export function setup({endpoint,context,auth}){
    }catch{next={mode:setting?.mode||'help',reports:0,offline:true};}
    if(session!==id||!box.open)return;
    if(setting?.museum?.lesson===next.museum?.lesson&&setting?.ai===next.ai&&setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline&&setting?.checking===next.checking)return;
-   setting=next;render();
+   const keepOpeningChat=setting?.checking===true&&next.mode!=='off';
+   setting=next;
+   // Keep initial on-device Logbook help; never submit it retroactively.
+   render({keepOpeningChat});
  }
  open.onclick=()=>{
    reset();l=Number(document.body.classList.contains('lang-zh'));topic=context().key;
@@ -78,8 +81,9 @@ export function setup({endpoint,context,auth}){
  };
  document.addEventListener('visibilitychange',()=>{if(box.open&&!document.hidden)check(session);});
  $('#lang').onclick=()=>{l=1-l;if(setting)render();};
- function render(){
-   reporting=false;field.value='';main.replaceChildren();foot.replaceChildren();
+ function render({keepOpeningChat=false}={}){
+   const openingLog=keepOpeningChat?main.querySelector('[data-buddy-log]'):null;
+   reporting=false;if(!keepOpeningChat)field.value='';main.replaceChildren();foot.replaceChildren();
    $('#lang').textContent=l?'EN':'中文';
    const {project:unlocked,stage}=context(),full=setting.mode==='full';
    const preview=!unlocked&&full;
@@ -128,13 +132,17 @@ export function setup({endpoint,context,auth}){
    if(setting.reports)button(foot,t('⚑ Flag a question or remark','⚑ 报告不当问题或言论'),report);
    if(form.hidden){add(main,'h3',t('Your teacher has paused Buddy.','老师已暂停小助手。'));return;}
    const museum=full&&!!setting.museum&&!!project;
-   if(full&&!museum&&!setting.ai)add(main,'strong',t('Live AI unavailable · Instant hints','实时 AI 暂不可用 · 本机提示'));
+   if(full&&!museum){
+     if(setting.museum&&!project)add(main,'strong',t('Choose a project to use Live AI · Instant hints are ready','选择项目以使用实时 AI · 本机提示已就绪'));
+     else if(!setting.ai||!unlocked)add(main,'strong',t('Live AI unavailable · Instant hints','实时 AI 暂不可用 · 本机提示'));
+   }
    if(!museum)add(main,'small',t('Prewritten hints on this device. No chat history. Leave out names and PINs.','本机预设提示，不保存对话。请勿输入姓名或密码。'));
    if(full&&setting.ai&&unlocked)add(main,'small',t('DeepSeek lesson · Ask for a teacher-approved follow-up. Only the topic number is shared using your project login.','DeepSeek 课堂 · 可申请教师审核的追问。通过项目登录仅发送主题编号。'));
    const automatic=!!(setting.reports&&unlocked);
    if(automatic&&!museum)add(main,'p',t('In cloud-saved work, profanity or insults can automatically flag your portfolio name and class to your teacher. The message stays here.','云端保存的作品中，粗话或侮辱性用语可能自动向老师报告作品姓名和班级。消息原文仅留在本机。'));
    if(!full)add(main,'p',setting.checking?t('Checking lesson settings · Logbook help is ready','正在检查课堂设置 · 日志帮助已就绪'):setting.offline?t('Settings unavailable · Offline Logbook help only','无法连接 · 仅提供离线日志帮助'):t('Assessment mode · Logbook help only','评估模式 · 仅提供日志帮助'));
-   const log=add(main,'div','');log.setAttribute('aria-live','polite');
+   const log=add(main,'div','');log.setAttribute('aria-live','polite');log.dataset.buddyLog='';
+   if(openingLog)log.append(...openingLog.children);
    const tips=add(main,'div','','card');
    const [unit,stageName,...ideas]=hints(project,stage,l);
    const section=preview?t('Project preview','项目介绍'):stageName;
