@@ -1,4 +1,4 @@
-import {dashboardAnswer,testLocal} from './ollama.js';
+import {dashboardAnswer,testLocal} from './ollama.js?v=buddy2';
 
 const guide=[
   ['Missing submission',/submit|submission|inbox|onedrive|missing|receiv|提交|作品/i,
@@ -16,13 +16,9 @@ const guide=[
 ];
 const facts=guide.map(([label,,text])=>label+' — '+text).join('\n');
 
-export function mountAssistant(session){
+export function mountAssistant(session,open){
   const {signal}=session.abort;
-  if(!session.verified||signal.aborted||document.getElementById('teacherAssistant'))return;
-  const open=document.createElement('button');
-  open.type='button';open.className='btn btn-p';open.id='teacherAssistant';
-  open.textContent='Teacher help · 教师助手';
-  document.getElementById('buddyAdmin').before(open);
+  if(!session.verified||signal.aborted||!open.isConnected)return;
   const host=document.createElement('div');
   document.body.append(host);
   const root=host.attachShadow({mode:'closed'});
@@ -33,7 +29,7 @@ export function mountAssistant(session){
     nav{flex-wrap:wrap;padding:10px 0}main{overflow:auto;padding:14px}small{display:block}p{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12px;margin:8px 0;border-radius:12px}p.mine,.go{background:#105c43;color:white}p.mine{margin-left:35px}form{background:white}footer{padding:0 12px 10px;background:white}footer button{border:0}
   </style>
   <aside hidden aria-label="Teacher dashboard help">
-    <header><strong>Teacher help · 教师助手</strong><button id="hide">Minimise</button><button id="lock">Lock</button></header>
+    <header><strong>Teacher Buddy · 教师助手</strong><button id="hide">Minimise</button><button id="lock">Lock</button></header>
     <main><small>Dashboard questions only. Typed questions and the last exchange go to Ollama on this Mac. Leave out student details, PINs and passwords. Locking clears this chat.</small>
     <nav><button class="go" id="test">Test DeepSeek</button></nav>
     <div role="log" aria-live="polite"></div></main>
@@ -96,5 +92,6 @@ export function mountAssistant(session){
   $('#test').onclick=()=>ask('Test DeepSeek',true);
   $('#stop').onclick=cancel;$('#clear').onclick=clear;
   $('form').onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(q&&!pending){input.value='';ask(q);}};
+  panel.hidden=false;input.focus();
   signal.addEventListener('abort',()=>{clear();host.remove();open.remove();},{once:true});
 }
