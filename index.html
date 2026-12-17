@@ -2356,6 +2356,52 @@
   ];
   const teacherBuddyFacts=teacherBuddyGuide.map(([label,,text])=>label+' — '+text).join('\n');
 
+  // Self-contained for unreliable module loading. Keep the model and endpoint local.
+  const teacherBuddyDeepSeek=(()=>{
+    const model='deepseek-r1:8b';
+    async function post(path,data,signal){
+      const res=await fetch('http://127.0.0.1:11434/api/'+path,{
+        method:'POST',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({model,...data}),signal
+      });
+      if(!res.ok)throw Error(res.status===404?'Install deepseek-r1:8b in Ollama.':'Check Ollama and the allowed teacher site.');
+      return res.json();
+    }
+    async function verify(signal){
+      const info=await post('show',{},signal);
+      if(info.remote_model||info.remote_host||!info.details?.parameter_size||!info.model_info)
+        throw Error('A local DeepSeek R1 8B installation is required.');
+    }
+    async function generate(prompt,format,signal){
+      if(new TextEncoder().encode(prompt).length>15300)throw new DOMException('Review by section','QuotaExceededError');
+      const result=await post('generate',{prompt,format,stream:false,think:false,
+        options:{temperature:0,num_ctx:16384,num_predict:640}},signal);
+      if(result.done!==true||result.done_reason==='length'||typeof result.response!=='string')
+        throw Error('Incomplete local response');
+      return result.response;
+    }
+    async function testLocal(signal){
+      await verify(signal);
+      const text=await generate('Return JSON with status equal to ready.',{type:'object',properties:{status:{type:'string',enum:['ready']}},required:['status']},signal);
+      if(JSON.parse(text).status!=='ready')throw Error('Local model did not pass the test.');
+    }
+    async function dashboardAnswer(question,previous,guide,signal){
+      await verify(signal);
+      const prompt=[
+        'Help a teacher use the YK Pao STEAM Logbook teacher dashboard only. Answer in the language of the question.',
+        'Use only the dashboard facts below. Give at most three concise steps with exact button labels. If uncertain ask for the visible error without private data.',
+        'You cannot see student records, perform actions or diagnose a live connection. Do not give commands, links, grades or instructions to bypass security. Never request identifying details or secrets. Redirect unrelated requests to dashboard topics.',
+        guide,
+        JSON.stringify({previous,question})
+      ].join('\n');
+      const raw=await generate(prompt,{type:'object',properties:{answer:{type:'string'}},required:['answer']},signal);
+      const text=JSON.parse(raw).answer;
+      if(typeof text!=='string'||!text.trim()||text.length>1600||/https?:|www\.|launchctl|sudo |localStorage/i.test(text))throw Error('Unsupported reply');
+      return text.trim();
+    }
+    return {testLocal,dashboardAnswer};
+  })();
+
   function mountTeacherAssistant(session,open){
     const {signal}=session.abort;
     if(!session.verified||signal.aborted||!open.isConnected)return;
@@ -2377,7 +2423,7 @@
       <footer><button id="clear">Clear chat</button><button id="stop" hidden>Stop</button></footer>
     </aside>`;
     const $=s=>root.querySelector(s),panel=$('aside'),log=$('[role=log]'),input=$('input');
-    let previous='',pending,provider,attempt=0;
+    let previous='',pending;
     function line(text,mine=false){
       const p=document.createElement('p');
       p.textContent=text;
@@ -2413,12 +2459,7 @@
       const timeout=AbortSignal.timeout(45000);
       const task=AbortSignal.any([signal,timeout,controller.signal]);
       try{
-        if(!provider){
-          try{provider=await import('./teacher/ollama.js?v=teacher-buddy3-'+attempt++);}
-          catch{throw Error('The DeepSeek connector didn’t load. Try Test DeepSeek again.');}
-        }
-        if(task.aborted)return;
-        const text=test?await provider.testLocal(task):await provider.dashboardAnswer(question,previous,teacherBuddyFacts,task);
+        const text=test?await teacherBuddyDeepSeek.testLocal(task):await teacherBuddyDeepSeek.dashboardAnswer(question,previous,teacherBuddyFacts,task);
         if(controller.signal.aborted||signal.aborted)return;
         node.textContent=test?'DeepSeek responded on this Mac. Student connections are checked separately in Buddy safety & flags.':'DeepSeek · '+text;
         if(!test)previous=question+' — '+text;
@@ -2427,7 +2468,7 @@
         const match=teacherBuddyGuide.find(([,pattern])=>pattern.test(question));
         const problem=timeout.aborted?'DeepSeek timed out.':
           error instanceof TypeError?'Can’t reach Ollama on this Mac. Open Ollama and check Chrome’s Local network access for this site.':
-          typeof error?.message==='string'&&/^(The DeepSeek connector|Install deepseek|Check Ollama|A local DeepSeek)/.test(error.message)?error.message:
+          typeof error?.message==='string'&&/^(Install deepseek|Check Ollama|A local DeepSeek)/.test(error.message)?error.message:
           'DeepSeek didn’t return a usable reply.';
         node.textContent=problem+' Dashboard guide · '+(match?.[2]||'Choose a topic above for built-in guidance or run Test DeepSeek again.');
       }finally{

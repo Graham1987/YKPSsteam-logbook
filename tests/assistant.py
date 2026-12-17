@@ -26,24 +26,21 @@ with sync_playwright() as pw:
  def local(route):
   if route.request.url.endswith('show'):
    return route.fulfill(json={'details':{'parameter_size':'8B'},'model_info':{'local':True}})
+  assert route.request.post_data_json['model']=='deepseek-r1:8b'
   prompt=route.request.post_data_json['prompt']
   prompts.append(prompt)
   if 'missing submission X' in prompt:return route.abort()
   result={'status':'ready'} if 'status equal' in prompt else {'answer':'Inspect the fictional inbox.'}
   route.fulfill(json={'done':True,'response':json.dumps(result)})
  t.route('http://127.0.0.1:11434/api/*',local)
- # The old launcher dependency fails every time. The provider bundle fails once.
+ # Reproduce dropped external scripts. Teacher Buddy can still run its local test.
  t.route('**/teacher/assistant.js*',lambda route:route.abort())
- def first_failure(route):
-  route.abort()
- t.route('**/teacher/ollama.js?v=teacher-buddy3-0',first_failure)
+ t.route('**/teacher/ollama.js*',lambda route:route.abort())
  teacher(t)
  t.click('#teacherAssistant')
  p=t.locator('aside[aria-label="Teacher dashboard help"]')
  p.get_by_role('button',name='Test DeepSeek',exact=True).click()
  log=p.get_by_role('log')
- expect(log).to_contain_text('connector didn’t load')
- p.get_by_role('button',name='Test DeepSeek',exact=True).click()
  expect(log).to_contain_text('DeepSeek responded')
  assert prompts and all('Fictional River' not in x for x in prompts)
  def ask(q):
@@ -65,4 +62,4 @@ with sync_playwright() as pw:
  expect(t.locator('#teacherAssistant')).to_have_count(0)
  expect(p).to_have_count(0)
  assert not errors,errors
- print('PASS teacher entry point, connector retry, synthetic DeepSeek answer, fallback, privacy and lock')
+ print('PASS teacher entry point, module outage, synthetic DeepSeek answer, fallback, privacy and lock')
