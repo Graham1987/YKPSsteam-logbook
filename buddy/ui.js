@@ -65,13 +65,14 @@ export function setup({endpoint,context,auth}){
      if(!['full','help','off'].includes(next.mode))throw Error();
    }catch{next={mode:setting?.mode||'help',reports:0,offline:true};}
    if(session!==id||!box.open)return;
-   if(setting?.museum?.lesson===next.museum?.lesson&&setting?.ai===next.ai&&setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline)return;
+   if(setting?.museum?.lesson===next.museum?.lesson&&setting?.ai===next.ai&&setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline&&setting?.checking===next.checking)return;
    setting=next;render();
  }
  open.onclick=()=>{
    reset();l=Number(document.body.classList.contains('lang-zh'));topic=context().key;
-   box.showModal();form.hidden=true;
-   add(main,'p','Checking lesson settings… 正在检查课堂设置…');
+   box.showModal();
+   setting={mode:'help',reports:0,offline:true,checking:true};
+   render();
    const id=session;check(id);
    interval=setInterval(()=>{if(!document.hidden)check(id);},60000);
  };
@@ -132,7 +133,7 @@ export function setup({endpoint,context,auth}){
    if(full&&setting.ai&&unlocked)add(main,'small',t('DeepSeek lesson · Ask for a teacher-approved follow-up. Only the topic number is shared using your project login.','DeepSeek 课堂 · 可申请教师审核的追问。通过项目登录仅发送主题编号。'));
    const automatic=!!(setting.reports&&unlocked);
    if(automatic&&!museum)add(main,'p',t('In cloud-saved work, profanity or insults can automatically flag your portfolio name and class to your teacher. The message stays here.','云端保存的作品中，粗话或侮辱性用语可能自动向老师报告作品姓名和班级。消息原文仅留在本机。'));
-   if(!full)add(main,'p',setting.offline?t('Settings unavailable · Offline Logbook help only','无法连接 · 仅提供离线日志帮助'):t('Assessment mode · Logbook help only','评估模式 · 仅提供日志帮助'));
+   if(!full)add(main,'p',setting.checking?t('Checking lesson settings · Logbook help is ready','正在检查课堂设置 · 日志帮助已就绪'):setting.offline?t('Settings unavailable · Offline Logbook help only','无法连接 · 仅提供离线日志帮助'):t('Assessment mode · Logbook help only','评估模式 · 仅提供日志帮助'));
    const log=add(main,'div','');log.setAttribute('aria-live','polite');
    const tips=add(main,'div','','card');
    const [unit,stageName,...ideas]=hints(project,stage,l);
@@ -143,6 +144,7 @@ export function setup({endpoint,context,auth}){
      add(log,'div',q,'ask');const a=add(log,'div',text,'reply');
      while(log.children.length>6)log.firstChild.remove();
      a.scrollIntoView({block:'nearest'});
+     return a;
    }
    if(preview&&project){
      add(tips,'p',previews[project][l]);
@@ -168,12 +170,12 @@ export function setup({endpoint,context,auth}){
        state.textContent=t('Language flag sent to your teacher.','已向老师发送用语提醒。');
      }catch{state.textContent=t('Flag not sent. For help, speak to your teacher.','提醒未发送。如需帮助，请告诉老师。');}
    }
-   let previous='',chooseContext;
+   let previous='',chooseContext,supplementPending=false;
    const submit=form.querySelector('button');
    field.disabled=submit.disabled=false;
    if(museum){
      const panel=add(main,'div','','card');main.prepend(panel);
-     add(panel,'strong',t('DeepSeek · Ask a question below','DeepSeek · 在下方输入问题'));
+     add(panel,'strong',t('Instant hints · Optional AI follow-up','即时提示 · AI 补充'));
      const title=add(panel,'h3',unit+' · '+section);
      if(project.endsWith('_extra')){
        const choice=add(panel,'div','','row chips');
@@ -193,57 +195,54 @@ export function setup({endpoint,context,auth}){
        chooseContext=choose;
        choose(museumChoice);
      }
-     if(preview)add(panel,'small',t('Ask DeepSeek about projects before signing in. Your encrypted question and last exchange go to your teacher’s Mac. Leave out names and PINs.','登录前可向 DeepSeek 询问项目。问题和上一轮对话会加密发送至老师的电脑。请勿输入姓名或密码。'));
-     else add(panel,'small',t('Ask about your project. AI on your teacher’s Mac replies automatically using this section and your last exchange. Check advice with your teacher. Encrypted via Cloudflare. Leave out names and PINs. Keep Buddy open.','可询问创意、代码或测试。老师电脑上的 AI 会根据当前章节和上一轮对话自动回复。请向老师核实建议。通过 Cloudflare 加密传输。请勿输入姓名或密码，保持窗口打开。'));
+     if(preview)add(panel,'small',t('Get a project hint now. When available, AI on your teacher’s Mac can add a reply. Your question and last exchange are encrypted. Leave out names and PINs.','立即获取项目提示。老师电脑上的 AI 可在有空时补充回复。问题和上一轮对话会加密。请勿输入姓名或密码。'));
+     else add(panel,'small',t('Get a hint right away and keep working. AI on your teacher’s Mac may add advice using this section and your last exchange. Encrypted via Cloudflare. Leave out names and PINs.','先看即时提示，继续做项目。老师电脑上的 AI 可能根据当前章节和上一轮对话补充建议。通过 Cloudflare 加密传输。请勿输入姓名或密码。'));
      if(automatic)add(panel,'small',t('Inappropriate questions can flag your name and class to your teacher.','不当问题可能向老师报告姓名和班级。'));
      tips.querySelector('h3').textContent=t('Instant hints on this device','本机即时提示');
      main.append(log);
    }
-   function waiting(on){
-     field.disabled=submit.disabled=on;
-     chips.inert=on;
-     const choice=main.querySelector('.card .chips');if(choice)choice.inert=on;
-   }
    async function request(question,hint){
-     const local=t('Prewritten hint · ','预设提示 · ')+hint;
+     const cell=exchange(question,t('Quick hint · ','即时提示 · ')+hint);
+     if(supplementPending)return;
      const {lesson,key}=setting.museum;
-     exchange(question,t('Connecting…','连接中…'));
-     const cell=log.lastChild;
-     const valid=()=>cell.isConnected&&box.open&&context().key===topic&&setting?.museum?.lesson===lesson;
-     waiting(true);
-     const id=crypto.randomUUID();
+     const selectedContext=museumChoice,started=Date.now();
+     const deadline=AbortSignal.timeout(18000);
+     const valid=()=>!deadline.aborted&&cell.isConnected&&box.open&&context().key===topic&&
+       setting?.museum?.lesson===lesson&&museumChoice===selectedContext;
+     supplementPending=true;
+     const state=add(cell,'small',t('Buddy may add a follow-up. You can keep working.','小助手可能补充建议，你可以继续完成项目。'));
      try{
+       const id=crypto.randomUUID();
        const headers=preview?{Authorization:guestKey}:await auth();
-       if(!headers){cell.textContent=local;return;}
+       if(!headers||!valid())return;
        async function post(action,data={}){
          if(!valid())throw Error();
          const r=await fetch(endpoint,{...options,method:'POST',headers:{...headers,'Content-Type':'application/json'},
-           signal:AbortSignal.timeout(9000),body:JSON.stringify({action,lesson,id,...data})});
+           signal:AbortSignal.any([deadline,AbortSignal.timeout(5500)]),body:JSON.stringify({action,lesson,id,...data})});
          if(!r.ok)throw Error(String(r.status));
          return r.json();
        }
        const pair=await museumKeys(),link=await channel(pair.secret,key,lesson,id);
-       const msg=await link.seal(JSON.stringify({auto:true,question,previous,section,unit,extra:project.endsWith('_extra')&&museumChoice===true,year:project.slice(0,2)}),'ask');
-       if(!(await post('askMuseum',{key:pair.key,msg})).ok)throw Error();
-       cell.textContent=t('Waiting for Buddy… Keep this chat open.','小助手正在思考…请保持对话打开。');
-       for(let i=0;i<9&&valid();i++){
-         await new Promise(resolve=>setTimeout(resolve,6000));
+       const msg=await link.seal(JSON.stringify({auto:true,question,previous,section,unit,extra:project.endsWith('_extra')&&selectedContext===true,year:project.slice(0,2)}),'ask');
+       if(!(await post('askMuseum',{key:pair.key,msg})).ok)return;
+       while(valid()&&Date.now()-started<17000){
+         await new Promise(resolve=>setTimeout(resolve,2000));
          const {answer}=await post('readMuseum');
-         if(answer){
-           const {text,flag,fallback}=JSON.parse(await link.open(answer,'reply'));
-           if(fallback){cell.textContent=local;return;}
-           if(!flag)previous=question+' → '+text.slice(0,900);
-           cell.style.whiteSpace='pre-wrap';
-           cell.textContent=t('Buddy AI · ','小助手 AI · ')+text;
-           if(flag&&automatic&&valid())notify(add(cell,'small',t('Sending flag…','正在发送提醒…')));
-           if(valid())cell.scrollIntoView({block:'nearest'});
-           return;
-         }
+         if(!answer)continue;
+         const {text,flag,fallback}=JSON.parse(await link.open(answer,'reply'));
+         if(!valid()||fallback||typeof text!=='string'||!text.trim())return;
+         if(!flag)previous=question+' → '+text.slice(0,900);
+         const detail=add(cell,'p',t('Buddy follow-up · ','小助手补充 · ')+text);
+         detail.style.whiteSpace='pre-wrap';
+         if(flag&&automatic)notify(add(cell,'small',t('Sending flag…','正在发送提醒…')));
+         return;
        }
-       throw Error();
-     }catch(e){
-       cell.textContent=local;
-     }finally{if(valid())waiting(false);}
+     }catch{
+       // The on-device hint is already visible; connection and queue failures are non-blocking.
+     }finally{
+       state.remove();
+       supplementPending=false;
+     }
    }
    const ask=(q,typed=false)=>{
      if(typed&&chooseContext&&museumChoice===null){

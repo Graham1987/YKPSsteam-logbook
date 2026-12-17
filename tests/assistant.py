@@ -46,6 +46,10 @@ with sync_playwright() as pw:
  def ask(q):
   p.locator('input').fill(q)
   p.locator('input').press('Enter')
+ sent=len(prompts)
+ ask('so talk me through this teacher page')
+ expect(log).to_contain_text('Start in Received work')
+ assert len(prompts)==sent
  ask('What about my inbox?')
  expect(log).to_contain_text('fictional inbox')
  p.get_by_text('Minimise').click()

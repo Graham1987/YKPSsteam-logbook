@@ -106,7 +106,7 @@ export function answer(raw,project,stage,mode,l){
    if(score>best){best=score;found=reply;}
  }
  if(found)return {text:pair(found,l)};
- if(full&&/help|hint|stuck|project|section|提示|项目|卡住|帮助/.test(s))return {text:hints(project,stage,l)[2]};
+ if(full&&(project||/help|hint|stuck|project|section|提示|项目|卡住|帮助/.test(s)))return {text:hints(project,stage,l)[2]};
  return full?say('Try a STEAM topic such as LED polarity, area or reflection, or choose a hint.','可以问 LED 极性、面积或反思，也可以选择提示。'):say('Logbook help only. Ask about saving, photos or submitting.','目前只提供日志使用帮助。可以问保存、照片或提交。');
 }
 export function questions(l,mode,stage){

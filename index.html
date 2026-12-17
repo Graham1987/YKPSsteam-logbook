@@ -2341,6 +2341,8 @@
   };
   // Keep teacher help available even when the optional Ollama module cannot load.
   const teacherBuddyGuide=[
+    ['Teacher dashboard walkthrough',/walk me through|talk me through|how (do|should) i use (this|the) (teacher|dashboard)|teacher (page|dashboard|workspace)|教师页面|教师工作区|怎么用教师/i,
+     'Start in Received work to see submissions and narrow by class or project. Open Class overview to check who has or hasn’t submitted. Use Assessment centre to review work and save feedback. Open Help queue for students waiting for you.'],
     ['Missing submission',/submit|submission|inbox|onedrive|missing|receiv|提交|作品/i,
      'Open Received work and check the teacher inbox. Clear any class or search filters. Ask whether the student got a submission receipt. Cloud saved means a draft was saved. For OneDrive-only files, use Load .html Files in Received work.'],
     ['AI marking',/mark|assess|grade|standard|jumprope|score|review|评估|评分/i,
@@ -2453,6 +2455,10 @@
       line(question,true);
       if(!test&&/@|\b\d{4,}\b|(?:password|passcode|pin|recovery code)\s*[:=]/i.test(question)){
         line('Please remove identifying details, codes and long numbers before asking.');return;
+      }
+      const walkthrough=teacherBuddyGuide[0];
+      if(!test&&walkthrough[1].test(question)){
+        line('Dashboard guide · '+walkthrough[2]);return;
       }
       const controller=new AbortController(),node=line(test?'Testing the local model…':'Asking DeepSeek on this Mac…');
       pending={controller,node};busy(true);
@@ -2983,7 +2989,7 @@
       key:unlocked?currentKey():view,project:unlocked?$('sPrj').value:null,
       stage:view==='work'&&id!=='ALL'?id:'s1'};
   };
-  import('./buddy/ui.js').then(({setup})=>setup({
+  import('./buddy/ui.js?v=instant1').then(({setup})=>setup({
     context:buddyContext,endpoint:'/api/buddy',
     auth:async()=>{
       const d=drafts.get(currentKey());

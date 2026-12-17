@@ -1,23 +1,24 @@
 // Only cache public student assets. Never intercept API calls or exports.
-const cacheName='ykps-shell-buddy7';
+const cacheName='ykps-shell-buddy8';
 const pictures=['start','project','journal','submit'].map(name=>'/guide/'+name+'.png');
-pictures.push('/buddy/ui.js','/buddy/guide.js','/buddy/pomelo.webp');
+pictures.push('/buddy/ui.js','/buddy/ui.js?v=instant1','/buddy/guide.js','/buddy/pomelo.webp');
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(cacheName).then(cache=>cache.addAll(['/',...pictures]))
 ));
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
-  if(url.origin!==self.location.origin||event.request.method!=='GET'||url.search)return;
-  const picture=pictures.includes(url.pathname);
+  if(url.origin!==self.location.origin||event.request.method!=='GET'||(url.search&&!pictures.includes(url.pathname+url.search)))return;
+  const asset=url.pathname+url.search;
+  const picture=pictures.includes(asset);
   if(!picture&&!(event.request.mode==='navigate'&&url.pathname==='/'))return;
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
-    if(picture){const saved=await cache.match(url.pathname);if(saved)return saved;}
+    if(picture){const saved=await cache.match(asset);if(saved)return saved;}
     try{
       const response=await fetch(event.request);
-      if(response.ok&&!response.redirected)await cache.put(url.pathname,response.clone());
+      if(response.ok&&!response.redirected)await cache.put(asset,response.clone());
       if(response.ok)return response;
-      return await cache.match(url.pathname)||response;
-    }catch{return await cache.match(url.pathname)||Response.error();}
+      return await cache.match(asset)||response;
+    }catch{return await cache.match(asset)||Response.error();}
   })());
 });
