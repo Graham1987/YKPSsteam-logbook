@@ -2371,6 +2371,7 @@
         renderTch();aList();pollInbox(inbox);
         const activeInbox=inbox;
         import('./teacher/buddy.js').then(({manage})=>{if(alive(activeInbox))manage(activeInbox,true);}).catch(()=>console.warn('Buddy unavailable'));
+        import('./teacher/assistant.js').then(({mountAssistant})=>{if(alive(activeInbox))mountAssistant(activeInbox);}).catch(()=>console.warn('Teacher help unavailable'));
         import('./teacher/help.js').then(({mount})=>{if(alive(activeInbox))mount(activeInbox);}).catch(()=>console.warn('Help queue unavailable'));
         if(guideAfterLogin){guideAfterLogin=false;$('teacherGuide').click();}
       }

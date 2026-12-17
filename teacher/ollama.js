@@ -77,3 +77,18 @@ export async function museumDraft(turn,signal){
   if(typeof answer!=='string'||!answer.trim()||answer.length>900)throw Error();
   return {answer,kind};
 }
+
+export async function dashboardAnswer(question,previous,guide,signal){
+  await verify(signal);
+  const prompt=[
+    'Help a teacher use the YK Pao STEAM Logbook teacher dashboard only. Answer in the language of the question.',
+    'Use only the dashboard facts below. Give at most three concise steps with exact button labels. If uncertain ask for the visible error without private data.',
+    'You cannot see student records, perform actions or diagnose a live connection. Do not give commands, links, grades or instructions to bypass security. Never request identifying details or secrets. Redirect unrelated requests to dashboard topics.',
+    guide,
+    JSON.stringify({previous,question})
+  ].join('\n');
+  const raw=await generate(prompt,{type:'object',properties:{answer:{type:'string'}},required:['answer']},signal);
+  const text=JSON.parse(raw).answer;
+  if(typeof text!=='string'||!text.trim()||text.length>1600||/https?:|www\.|launchctl|sudo |localStorage/i.test(text))throw Error('Unsupported reply');
+  return text.trim();
+}
