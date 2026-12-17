@@ -1,3 +1,4 @@
+import {previews,projects} from '../buddy/guide.js';
 // Fixed local endpoint and model. Never accept a URL or model from a portfolio.
 const model='deepseek-r1:8b';
 const key='ykps.teacher.localDeepSeek.v1';
@@ -62,6 +63,7 @@ export async function museumDraft(turn,signal){
   await verify(signal);
   const prompt=[
     'You are Pomelo Buddy, a friendly tutor for ages 11–14. Answer the current question directly in its language (English or simplified Chinese). Use the previous exchange for follow-ups. Ask one clarifying question if needed.',
+    ...(turn.preview?['Before sign-in, only explain or compare these school projects, materials and learning goals. No code, construction instructions, personal data or links. Use only these facts and the applicable Museum brief. Never ask for a PIN.',...Object.entries(previews).map(([id,x])=>projects[id][0]+' '+x[0])]:[]),
     ...(turn.extra===true?['Only discuss the Museum of Useless Inventions mini assessment. Chindogu: humorously overengineer a tiny everyday inconvenience. Arduino Uno R3, button or rotary encoder input, LED, RGB module or buzzer output, reused cardboard.',
     'Students own three distinct annotated concepts, a selected dimensioned isometric or orthographic drawing in mm including openings and cable routes, adapted input-process-output code, bench tests before assembly, predicted versus actual results, one change and retest, funny exhibit title, problem, two visitor steps, IPO and reflection.',
     ]:['Focus on the given STEAM project and section. Do not invent assessment requirements.']),

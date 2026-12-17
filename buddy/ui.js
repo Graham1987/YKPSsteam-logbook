@@ -1,4 +1,4 @@
-import {museumKeys,channel,answer,hints,questions,curriculum} from './guide.js';
+import {previews,projects,museumKeys,channel,answer,hints,questions,curriculum} from './guide.js';
 // A narrow classroom-language check. Asking for help is not misconduct.
 export function languageFlag(raw){
  const s=raw.normalize('NFKC').toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,'');
@@ -40,6 +40,7 @@ export function setup({endpoint,context,auth}){
  const $=s=>root.querySelector(s),open=$('.open'),box=$('dialog'),main=$('main'),form=$('form'),field=$('input'),foot=$('footer');
  const add=(el,tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;el.append(n);return n;};
  const button=(el,text,fn,cls)=>{const b=add(el,'button',text,cls);b.type='button';b.onclick=fn;return b;};
+ const guestKey='Preview '+Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
  let museumChoice=null,l=0,setting,session=0,reporting=false,topic,interval;
  const t=(en,zh)=>l?zh:en;
  const reset=()=>{museumChoice=null;session++;clearInterval(interval);field.value='';main.replaceChildren();foot.replaceChildren();setting=null;reporting=false;};
@@ -79,9 +80,12 @@ export function setup({endpoint,context,auth}){
  function render(){
    reporting=false;field.value='';main.replaceChildren();foot.replaceChildren();
    $('#lang').textContent=l?'EN':'中文';
-   const {project,stage}=context(),full=setting.mode==='full';
+   const {project:unlocked,stage}=context(),full=setting.mode==='full';
+   const preview=!unlocked&&full;
+   const selected=document.getElementById('sPrj')?.value;
+   const project=unlocked||(preview&&Object.hasOwn(previews,selected)?selected:null);
    form.hidden=setting.mode==='off';
-   if(project&&!form.hidden&&!setting.offline){
+   if(unlocked&&!form.hidden&&!setting.offline){
      const row=add(foot,'div','','row'),state=add(row,'small','');
      state.setAttribute('role','status');
      let ticket;
@@ -123,14 +127,16 @@ export function setup({endpoint,context,auth}){
    if(setting.reports)button(foot,t('⚑ Flag a question or remark','⚑ 报告不当问题或言论'),report);
    if(form.hidden){add(main,'h3',t('Your teacher has paused Buddy.','老师已暂停小助手。'));return;}
    const museum=full&&!!setting.museum&&!!project;
+   if(full&&!museum&&!setting.ai)add(main,'strong',t('Live AI unavailable · Instant hints','实时 AI 暂不可用 · 本机提示'));
    if(!museum)add(main,'small',t('Prewritten hints on this device. No chat history. Leave out names and PINs.','本机预设提示，不保存对话。请勿输入姓名或密码。'));
-   if(full&&setting.ai&&project)add(main,'small',t('DeepSeek lesson · Ask for a teacher-approved follow-up. Only the topic number is shared using your project login.','DeepSeek 课堂 · 可申请教师审核的追问。通过项目登录仅发送主题编号。'));
-   const automatic=!!(setting.reports&&project);
+   if(full&&setting.ai&&unlocked)add(main,'small',t('DeepSeek lesson · Ask for a teacher-approved follow-up. Only the topic number is shared using your project login.','DeepSeek 课堂 · 可申请教师审核的追问。通过项目登录仅发送主题编号。'));
+   const automatic=!!(setting.reports&&unlocked);
    if(automatic&&!museum)add(main,'p',t('In cloud-saved work, profanity or insults can automatically flag your portfolio name and class to your teacher. The message stays here.','云端保存的作品中，粗话或侮辱性用语可能自动向老师报告作品姓名和班级。消息原文仅留在本机。'));
    if(!full)add(main,'p',setting.offline?t('Settings unavailable · Offline Logbook help only','无法连接 · 仅提供离线日志帮助'):t('Assessment mode · Logbook help only','评估模式 · 仅提供日志帮助'));
    const log=add(main,'div','');log.setAttribute('aria-live','polite');
    const tips=add(main,'div','','card');
-   const [unit,section,...ideas]=hints(project,stage,l);
+   const [unit,stageName,...ideas]=hints(project,stage,l);
+   const section=preview?t('Project preview','项目介绍'):stageName;
    add(tips,'h3',full&&project?unit+' · '+section:t('How can I help?','需要什么帮助？'));
    const chips=add(tips,'div','','row chips');
    function exchange(q,text){
@@ -138,7 +144,16 @@ export function setup({endpoint,context,auth}){
      while(log.children.length>6)log.firstChild.remove();
      a.scrollIntoView({block:'nearest'});
    }
-   if(full&&project)ideas.forEach((hint,i)=>{
+   if(preview&&project){
+     add(tips,'p',previews[project][l]);
+     button(chips,t('Explore all projects','浏览所有项目'),()=>{
+       const list=Object.keys(previews).map(id=>projects[id][0].split('|')[l]+' — '+previews[id][l]).join('\n\n');
+       exchange(t('All projects','所有项目'),list);
+       log.lastChild.style.whiteSpace='pre-line';
+       log.lastChild.scrollIntoView({block:'start'});
+     });
+   }
+   if(full&&unlocked)ideas.forEach((hint,i)=>{
      const label=[t('Give me a hint','给我提示'),t('Ask me a question','问我一个问题'),t('What can I check?','检查什么？')][i];
      button(chips,label,()=>exchange(label,hint),i===0?'go':'');
    });
@@ -158,6 +173,7 @@ export function setup({endpoint,context,auth}){
    field.disabled=submit.disabled=false;
    if(museum){
      const panel=add(main,'div','','card');main.prepend(panel);
+     add(panel,'strong',t('DeepSeek · Ask a question below','DeepSeek · 在下方输入问题'));
      const title=add(panel,'h3',unit+' · '+section);
      if(project.endsWith('_extra')){
        const choice=add(panel,'div','','row chips');
@@ -177,7 +193,8 @@ export function setup({endpoint,context,auth}){
        chooseContext=choose;
        choose(museumChoice);
      }
-     add(panel,'small',t('Ask about your project. AI on your teacher’s Mac replies automatically using this section and your last exchange. Check advice with your teacher. Encrypted via Cloudflare. Leave out names and PINs. Keep Buddy open.','可询问创意、代码或测试。老师电脑上的 AI 会根据当前章节和上一轮对话自动回复。请向老师核实建议。通过 Cloudflare 加密传输。请勿输入姓名或密码，保持窗口打开。'));
+     if(preview)add(panel,'small',t('Ask DeepSeek about projects before signing in. Your encrypted question and last exchange go to your teacher’s Mac. Leave out names and PINs.','登录前可向 DeepSeek 询问项目。问题和上一轮对话会加密发送至老师的电脑。请勿输入姓名或密码。'));
+     else add(panel,'small',t('Ask about your project. AI on your teacher’s Mac replies automatically using this section and your last exchange. Check advice with your teacher. Encrypted via Cloudflare. Leave out names and PINs. Keep Buddy open.','可询问创意、代码或测试。老师电脑上的 AI 会根据当前章节和上一轮对话自动回复。请向老师核实建议。通过 Cloudflare 加密传输。请勿输入姓名或密码，保持窗口打开。'));
      if(automatic)add(panel,'small',t('Inappropriate questions can flag your name and class to your teacher.','不当问题可能向老师报告姓名和班级。'));
      tips.querySelector('h3').textContent=t('Instant hints on this device','本机即时提示');
      main.append(log);
@@ -196,7 +213,7 @@ export function setup({endpoint,context,auth}){
      waiting(true);
      const id=crypto.randomUUID();
      try{
-       const headers=await auth();
+       const headers=preview?{Authorization:guestKey}:await auth();
        if(!headers){cell.textContent=local;return;}
        async function post(action,data={}){
          if(!valid())throw Error();
@@ -246,9 +263,14 @@ export function setup({endpoint,context,auth}){
        if(automatic)notify(add(log.lastChild,'small',''));
        return;
      }
+     if(typed&&preview&&project&&!res.blocked){
+       const name=q.toLowerCase();
+       const match=Object.keys(projects).find(id=>projects[id][0].split('|').some(label=>name.includes(label.toLowerCase())));
+       if(match||/project|museum|include|make|build|项目|博物馆|做什么/i.test(q))res.text=previews[match||project][language];
+     }
      if(typed&&museum&&!res.blocked)return request(q,res.text);
      exchange(q,res.text);
-     if(!full||!setting.ai||!project)return;
+     if(!full||!setting.ai||!unlocked)return;
      const item=curriculum.find(x=>res.text===(language?x.tipZh:x.tip));
      if(!item)return;
      const cell=log.lastChild,id=session;

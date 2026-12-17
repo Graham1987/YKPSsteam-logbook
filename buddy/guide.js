@@ -142,3 +142,16 @@ export async function channel(secret,peer,lesson,id){
   }
  };
 }
+
+export const previews={
+ y7_p1:['Fold and dye cloth, then compare how different folds change the pattern.','折叠并染色布料，比较不同折法产生的图案。'],
+ y7_p2:['Sew a felt creature and test a circuit that makes it light up.','缝制毛毡小怪兽，测试让它发光的电路。'],
+ y7_p3:['Combine poetry and sound in a speaker design. Test how clearly listeners can hear it.','结合诗歌和声音设计音箱，测试听众能否听清。'],
+ y7_p4:['Design a shelter for a stray cat. Test how the roof keeps the inside dry.','为流浪猫设计小屋，测试屋顶能否保持屋内干燥。'],
+ y8_p1:['Make a knitted mat that senses pressure. Compare readings under different loads.','制作针织压力垫，比较不同重量下的读数。'],
+ y8_p2:['Design a flower that responds to movement. Test how close a visitor needs to be.','设计能感应动作的花，测试触发距离。'],
+ y8_otto:['Project OTTO introduces Arduino inputs, outputs and code. Test how a control changes a response.','OTTO 项目介绍 Arduino 输入、输出和编程，测试控制器如何改变设备的反应。'],
+ y8_p3:['Build an interactive fabric book. Test a fabric switch as the reader turns a page.','制作互动电子织物书，测试翻页时的织物开关。'],
+ y8_p4:['Design a model home that responds to sensors. Test when a feature should switch on.','设计感应式智能家居模型，测试功能何时开启。'],
+ ...Object.fromEntries(['y7_extra','y8_extra'].map(id=>[id,['Use Extra Project for a teacher-set challenge. For the Museum, invent a funny Arduino solution to a tiny everyday problem.','拓展项目用于老师安排的挑战。博物馆任务是用 Arduino 发明一种有趣的装置，解决生活中的小问题。']]))
+};

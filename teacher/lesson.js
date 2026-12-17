@@ -52,6 +52,7 @@ export function lessonPanel(dlg,session,activity){
       attempted.add(next.id);
       const link=await channel(keys.secret,next.pub,room,next.id);
       const turn=JSON.parse(await link.open(next.msg,'ask'));
+      turn.preview=!!next.preview;
       if(typeof turn.question!=='string'||turn.question.length>240)throw Error('Invalid question.');
       let fallback=false,text='Please ask your teacher in person. 请当面问老师。',flag=false;
       const safe=t=>!languageFlag(t)&&!answer(t,'y8_extra','s1','full',0).blocked&&!/www\.|ignore previous|system prompt|void\s+(setup|loop)|绕过限制/i.test(t);

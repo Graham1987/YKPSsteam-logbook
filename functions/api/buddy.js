@@ -17,12 +17,13 @@ async function handle(ctx){
   const origin=req.headers.get('Origin');
   if(req.method==='POST'&&(!origin||(admin&&origin!==url.origin)))return fail(403);
   const auth=req.headers.get('Authorization')||'';
+  const guest=!admin&&req.method==='POST'&&/^Preview [a-f0-9]{64}$/.test(auth);
   try{
     if(admin){
       if(!/^Bearer [a-f0-9]{64}$/.test(auth))return fail(401);
       const verify=new Request(url.origin+'/api/submissions?verify',{headers:{Authorization:auth}});
       if((await inbox({...ctx,request:verify})).status!==204)return fail(403);
-    }else if(req.method==='POST'){
+    }else if(req.method==='POST'&&!guest){
       if(!/^Bearer [a-f0-9]{64}$/.test(auth)||!await db.prepare('SELECT 1 FROM portfolio_versions WHERE owner=? LIMIT 1').bind(await digest(auth)).first())return fail(401);
     }
     const query=(sql,...params)=>db.prepare(sql).bind(...params);
@@ -50,6 +51,10 @@ async function handle(ctx){
       if(!req.headers.get('content-type')?.startsWith('application/json')||!req.headers.has('content-length')||!(Number(req.headers.get('content-length'))<=8192))return fail(400);
       const body=await req.json().catch(()=>null);
       if(!body)return fail(400);
+      if(guest){
+        if(!['askMuseum','readMuseum'].includes(body.action)||typeof body.lesson!=='string')return fail(403);
+        return await buddyLesson(db,config,false,body,'preview:'+await digest(auth+body.lesson));
+      }
       if(['helpList','helpDone','helpJoin','helpCancel','helpPosition'].includes(body.action))return help(db,admin,await digest('help'+auth),body);
       if(['begin','status','end','hint','publish','askMuseum','readMuseum','replyMuseum'].includes(body.action))return await buddyLesson(db,config,admin,body,await digest(auth+body.lesson));
       await purge();
