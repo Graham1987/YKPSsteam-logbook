@@ -79,3 +79,42 @@ Open Buddy safety & flags in the teacher workspace using the verified teacher co
 Students with cloud-saved work can explicitly send a category and optional short note when enabled. An existing portfolio credential authenticates the request. Manual reports have no automatic name attachment. Automatic flags store the self-entered portfolio label and class in the note field. Neither includes a transcript. Notes may contain identifying information, so restrict access and delete handled cases. Teachers can also record a concern, refresh, mark reviewed and delete. Flags expire on the next submission or admin visit after 30 days. Limits are 60 student reports per hour across the site and 300 stored flags. Use school safeguarding procedures for urgent concerns. Settings and reports use existing Pages and D1 quotas.
 
 Run node tests/buddy.mjs for guidance coverage and python tests/buddy.py only against the disposable local D1 test fixture used by tests/inbox.py.
+
+### Live help and photo marking release
+
+The optional **Live help** classroom chat uses the same authenticated portfolio and
+verified teacher sessions as the existing help queue. Give students the same
+Netlify address; no migration or new PIN is needed. Their teacher sees the name
+and class they enter in the portfolio, the help question, and messages typed
+in that help chat. Neither student private work nor their Buddy chat is copied.
+Names and message bodies are stored in the existing Cloudflare D1 binding (not
+end-to-end encrypted). No third-party model receives messages: the teacher tab
+sends just the help question to local Ollama when available. Colour is a
+suggestion and does not move anyone ahead. Tell students to seek adult help
+immediately for safety concerns. Chats are inaccessible after one hour and
+expired rows are removed on subsequent queue activity. No historic help or
+assessments are migrated. Names and class labels are self-reported, not roster
+verified. Keep teacher devices restricted. Confirm the school's clearance for
+this additional message storage before enabling:
+
+1. Deploy the reviewed paired teacher build to the Cloudflare Pages project
+   with its existing D1 binding and Portfolio configuration intact. Live chat
+   defaults off; set `LIVE_HELP_CHAT=enabled` only for the approved deployment.
+   The new tables are created on demand. Set this variable off and redeploy
+   to return to the old queue without touching student portfolios.
+2. Build with `python cloudflare/student-site.py /path/to/fresh-output` and
+   publish that output on the **existing** Netlify student project. Keep the
+   previous Netlify deploy available for rollback. Do not give students a
+   different URL or ask them to clear browser storage.
+3. Verify with fictional profiles from separate student and teacher devices
+   on school Wi-Fi. A student needs a first successful Cloud saved before
+   joining. Verify two students' order, chat isolation, red override,
+   resolution / cancellation, and no ETA until there is enough recent data.
+4. Photo evidence is separate. Install `gemma3:4b` locally in Ollama on the
+   teacher Mac and verify a synthetic photo through **Review with AI →
+   Review photos → Inspect photo locally**. The teacher verifies an
+   observation before it becomes rubric evidence. Do not include identifying
+   details or send actual student photos to a hosted service.
+
+Local API tests: `node tests/live-help.mjs`, `node tests/buddy.mjs`,
+`node tests/photo-vision.mjs`.

@@ -1,4 +1,4 @@
-import {enabled,choose,testLocal} from './ollama.js';
+import {enabled,choose,testLocal,inspectPhoto} from './ollama.js';
 import {quickMark} from './quick.js';
 import {guides} from './guides.js';
 import {nextLevel,readyToApprove,availability,transcribe,suggest,criteria,scores,standardsFor,vault,pages,scanLimit,cited,supported} from './local.js';
@@ -64,8 +64,12 @@ function tick(parent,label,value,fn){
 function details(parent,title,open=false){
   const d=node(parent,'details');d.open=open;node(d,'summary',title);return d;
 }
+const photoLabel=i=>'Photo '+(i+1)+' · teacher-verified visual evidence';
 function sources(d){
-  return [...d.text,...d.scans.flatMap((s,i)=>s.confirmed && s.text.trim()? [{label:'Page '+(i+1),text:s.text}]:[])];
+  return [...d.text,...d.scans.flatMap((s,i)=>[
+    ...(s.confirmed&&s.text.trim()?[{label:'Page '+(i+1),text:s.text}]:[]),
+    ...(s.visualConfirmed&&s.visual?.trim()?[{label:photoLabel(i),text:s.visual}]:[])
+  ])];
 }
 function checked(m,src){return m?.confirmed && supported(m,src);}
 function validate(d){
@@ -321,11 +325,17 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
       initial=null;
     }
     if(practice)return;
-    const advanced=details(main,'Original work, scans & manual marking',!src.length||!!focus||expanded);advanced.className='manual';
+    const advanced=details(main,'Original work, photos, scans & manual marking',!src.length||!!focus||expanded);advanced.className='manual';
     const grid=node(advanced,'div',undefined,'layout'),left=node(grid,'div'),right=node(grid,'div');
     const evidence=node(left,'article');node(evidence,'h2','1 · Student evidence');
-    node(evidence,'p','Check the original work here. Cite a section or a verified page in the grade form.','sub');
+    node(evidence,'p','Check the original work here. Cite a section, a verified page transcript or a verified photo observation in the grade form.','sub');
     for(const s of d.text)node(details(evidence,s.label),'p',s.text,'text');
+    if(d.scans.length){
+      const jump=button(top,'Review photos ('+d.scans.length+')',()=>{
+        advanced.open=true;left.querySelector('.photo-evidence')?.scrollIntoView({block:'start'});
+      });
+      jump.setAttribute('aria-label','Review uploaded images for marking');
+    }
     const uploads=node(evidence,'div',undefined,'row');
     function upload(label,camera){
       const l=node(uploads,'label',label,'pick'),f=node(l,'input');f.type='file';f.hidden=true;
@@ -367,8 +377,42 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
       changed();
     }
     for(const [i,s] of d.scans.entries()){
-      const card=node(left,'article');node(card,'h3','Page '+(i+1));
+      const card=node(left,'article',undefined,'photo-evidence');node(card,'h3','Page '+(i+1));
       const frame=node(card,'div'),img=node(frame,'img');img.loading='lazy';img.src=s.src;img.alt='Scanned work '+(i+1);img.onclick=()=>frame.classList.toggle('zoom');
+      const photo=details(card,'Photo '+(i+1)+' · visual evidence / 图片证据',!!s.visual||!!s.visualUnclear);
+      node(photo,'p','Optional: inspect just this photo with Gemma 3 on this Mac. Only what you verify below enters the marking draft. The photo is not sent to an online AI service.','sub');
+      const setup=details(photo,'Local vision setup / 本机视觉模型设置');
+      node(setup,'p','Keep Ollama running with this teacher site allowed. Install the free local vision model once:');
+      node(setup,'pre','ollama pull gemma3:4b');
+      const visual=input(photo,'Visible evidence you can verify / 可核实的图片证据',s.visual||'','area');
+      visual.maxLength=700;visual.readOnly=!!s.visualConfirmed;
+      visual.oninput=()=>{s.visual=visual.value;changed();};
+      const uncertain=node(photo,'p',s.visualUnclear?'AI could not verify · '+s.visualUnclear:'','sub');
+      if(!s.visualConfirmed){
+        button(photo,'Inspect photo locally / 本机识别图片',()=>run('Checking photo '+(i+1)+' on this Mac…',async()=>{
+          if(s.visual&&!confirm('Replace this unverified observation?'))return message('Observation kept.');
+          const pictureSignal=AbortSignal.any([abort.signal,AbortSignal.timeout(120000)]);
+          const {visible,unclear}=await inspectPhoto(s.src,pictureSignal);
+          pictureSignal.throwIfAborted();
+          if(!teacher())return;
+          s.visual=visual.value=visible;s.visualUnclear=unclear;
+          uncertain.textContent=unclear?'AI could not verify · '+unclear:'';
+          changed();
+          message(visible?'Compare the draft with Photo '+(i+1)+' before verifying it.':'Nothing clear enough to cite. Check the photo yourself.');
+        }));
+      }
+      tick(photo,'I verified this visual evidence against the original photo',s.visualConfirmed,on=>{
+        if(on&&!s.visual?.trim()){editor();return message('Describe a visible detail before verifying.',true);}
+        // Replacing the evidence must not change unrelated checked grades.
+        s.visualConfirmed=on;matching?.abort();delete d.drafts;
+        const label=photoLabel(i);
+        for(const m of Object.values(d.marks)){
+          if(m.ai?.source===label)delete m.ai;
+          if(m.source===label&&!on){m.source='';m.quote='';m.grade='';m.confirmed=false;}
+        }
+        changed();editor();const section=main.querySelector('.manual');section.open=true;
+        section.querySelectorAll('.photo-evidence')[i]?.scrollIntoView({block:'start'});
+      });
       const area=input(card,'Exact transcription',s.text,'area');
       area.readOnly=s.confirmed;
       area.oninput=()=>{s.text=area.value;changed();};
@@ -421,7 +465,7 @@ export async function openReview({sessionKey,initial,practice=false,records,subm
       message('Check the cited work before recording a grade. Save privately when ready.');
     }),'primary');
     ai.hidden=!language;ai.disabled=!language||!src.length||!selected.length;
-    node(standards,'p','No evidence means no grade. Only submitted text and verified page transcripts are used. Check image-only evidence yourself.','hint');
+    node(standards,'p','No evidence means no grade. AI uses submitted text, verified transcripts and visual observations you confirm against the original photo.','hint');
     const marks=node(right,'div');
     function renderMarks(){
       marks.replaceChildren();
