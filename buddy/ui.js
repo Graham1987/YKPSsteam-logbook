@@ -1,4 +1,5 @@
-import {previews,projects,museumKeys,channel,answer,hints,questions,curriculum} from './guide.js';
+import {mountLiveHelp} from './live-help.js?v=1';
+import {previews,projects,museumKeys,channel,answer,hints,questions,curriculum} from './guide.js?v=projectHints1';
 // A narrow classroom-language check. Asking for help is not misconduct.
 export function languageFlag(raw){
  const s=raw.normalize('NFKC').toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,'');
@@ -22,6 +23,7 @@ header strong{font-size:18px;flex:1}header button{background:transparent;color:w
 small{display:block;font-size:13px;font-weight:400}main{padding:15px;overflow:auto}p{margin:7px 0 10px}h3{font-size:16px;margin:0 0 8px}
 .card,.reply,.ask{border-radius:15px;padding:13px;background:white;border:1px solid #d2e3d6;overflow-wrap:anywhere;margin-bottom:10px}
 .ask{background:#15573d;color:white;margin-left:32px}.reply{margin-right:12px}
+.reply-text{white-space:pre-wrap}.snippet{margin-top:9px}.snippet pre{overflow:auto;white-space:pre;font:13px/1.45 ui-monospace,monospace;background:#eef4ed;color:#193d30;padding:10px;border-radius:8px;margin:5px 0 7px}.snippet button{font-size:13px;padding:5px 9px}.snippet small{margin-top:4px}
 .chips button{padding:7px 10px;font-size:14px}.chips{margin:9px 0}
 form,footer{padding:10px 14px;background:white}
 form{border-top:1px solid #d5e3d7}form input{flex:1;min-width:100px}
@@ -65,7 +67,7 @@ export function setup({endpoint,context,auth}){
      if(!['full','help','off'].includes(next.mode))throw Error();
    }catch{next={mode:setting?.mode||'help',reports:0,offline:true};}
    if(session!==id||!box.open)return;
-   if(setting?.museum?.lesson===next.museum?.lesson&&setting?.ai===next.ai&&setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline&&setting?.checking===next.checking)return;
+   if(setting?.museum?.lesson===next.museum?.lesson&&setting?.ai===next.ai&&setting?.liveHelp===next.liveHelp&&setting?.mode===next.mode&&setting?.reports===next.reports&&setting?.offline===next.offline&&setting?.checking===next.checking)return;
    const keepOpeningChat=setting?.checking===true&&next.mode!=='off';
    setting=next;
    // Keep initial on-device Logbook help; never submit it retroactively.
@@ -90,7 +92,9 @@ export function setup({endpoint,context,auth}){
    const selected=document.getElementById('sPrj')?.value;
    const project=unlocked||(preview&&Object.hasOwn(previews,selected)?selected:null);
    form.hidden=setting.mode==='off';
-   if(unlocked&&!form.hidden&&!setting.offline){
+   if(unlocked&&!form.hidden&&!setting.offline&&setting.liveHelp){
+     mountLiveHelp({parent:foot,auth,endpoint,context,t,add,button});
+   }else if(unlocked&&!form.hidden&&!setting.offline){
      const row=add(foot,'div','','row'),state=add(row,'small','');
      state.setAttribute('role','status');
      let ticket;
@@ -148,8 +152,26 @@ export function setup({endpoint,context,auth}){
    const section=preview?t('Project preview','项目介绍'):stageName;
    add(tips,'h3',full&&project?unit+' · '+section:t('How can I help?','需要什么帮助？'));
    const chips=add(tips,'div','','row chips');
-   function exchange(q,text){
-     add(log,'div',q,'ask');const a=add(log,'div',text,'reply');
+   function exchange(q,text,code,language=l){
+     add(log,'div',q,'ask');const a=add(log,'div','','reply');
+     add(a,'div',text,'reply-text');
+     if(code){
+       const en=language===0, snippet=add(a,'div','','snippet');
+       const sample=add(add(snippet,'pre',''),'code',code);
+       const copy=button(snippet,en?'Copy code':'复制代码',async()=>{
+         try{
+           await navigator.clipboard.writeText(code);
+           copy.textContent=en?'Copied':'已复制';
+           state.textContent=en?'Code copied.':'代码已复制。';
+         }catch{
+           const range=document.createRange();range.selectNodeContents(sample);
+           const selection=window.getSelection();
+           if(selection){selection.removeAllRanges();selection.addRange(range);}
+           state.textContent=en?'Copy unavailable. Select the code and copy it manually.':'无法自动复制，请选中代码后手动复制。';
+         }
+       });
+       const state=add(snippet,'small','');state.setAttribute('role','status');
+     }
      while(log.children.length>6)log.firstChild.remove();
      a.scrollIntoView({block:'nearest'});
      return a;
@@ -209,8 +231,8 @@ export function setup({endpoint,context,auth}){
      tips.querySelector('h3').textContent=t('Instant hints on this device','本机即时提示');
      main.append(log);
    }
-   async function request(question,hint){
-     const cell=exchange(question,t('Quick hint · ','即时提示 · ')+hint);
+   async function request(question,hint,code,language){
+     const cell=exchange(question,t('Quick hint · ','即时提示 · ')+hint,code,language);
      if(supplementPending)return;
      const {lesson,key}=setting.museum;
      const selectedContext=museumChoice,started=Date.now();
@@ -273,10 +295,10 @@ export function setup({endpoint,context,auth}){
      if(typed&&preview&&project&&!res.blocked){
        const name=q.toLowerCase();
        const match=Object.keys(projects).find(id=>projects[id][0].split('|').some(label=>name.includes(label.toLowerCase())));
-       if(match||/project|museum|include|make|build|项目|博物馆|做什么/i.test(q))res.text=previews[match||project][language];
+       if(match||/^(?:what is|tell me about|show me|介绍)?\s*(?:the |this )?(?:project|museum|项目|博物馆)[?？。.!]?$|这个项目做什么/i.test(q)){res.text=previews[match||project][language];delete res.code;}
      }
-     if(typed&&museum&&!res.blocked)return request(q,res.text);
-     exchange(q,res.text);
+     if(typed&&museum&&!res.blocked)return request(q,res.text,res.code,language);
+     exchange(q,res.text,res.code,language);
      if(!full||!setting.ai||!unlocked)return;
      const item=curriculum.find(x=>res.text===(language?x.tipZh:x.tip));
      if(!item)return;

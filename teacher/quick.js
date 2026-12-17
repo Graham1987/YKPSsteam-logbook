@@ -18,9 +18,12 @@ function showSource(parent,item,sources,scans){
   text.append(source.text.slice(0,at));
   const mark=add(text,'mark',item.quote);
   text.append(source.text.slice(at+item.quote.length));
-  if(/^Page [0-9]+$/.test(item.source)){
-    const scan=scans[Number(item.source.slice(5))-1];
-    if(scan?.confirmed){const img=add(fold,'img');img.src=scan.src;img.alt=item.source;}
+  const attachment=/^(Page|Photo) (\d+)(?:$| · )/.exec(item.source);
+  if(attachment){
+    const scan=scans[Number(attachment[2])-1];
+    if(attachment[1]==='Page'?scan?.confirmed:scan?.visualConfirmed){
+      const img=add(fold,'img');img.src=scan.src;img.alt=item.source;
+    }
   }
   fold.ontoggle=()=>{if(fold.open)text.scrollTop=mark.offsetTop-36;};
 }
@@ -73,7 +76,7 @@ export function quickMark({host,rows,src,d,signal,language,deepSeek=false,messag
   summary();
   let pause=()=>{};
   if(automatic){
-    const progress=add(panel,'p','Reading submitted text and verified scans…','sub');
+    const progress=add(panel,'p','Reading submitted text and verified evidence…','sub');
     progress.setAttribute('role','status');
     const cards=add(panel,'div');
     const pending=add(panel,'details');

@@ -1,3 +1,4 @@
+import {helpActions,liveHelp} from '../../cloudflare/live-help.js';
 import {help} from '../../cloudflare/help.js';
 import {lesson as buddyLesson} from '../../cloudflare/lesson.js';
 import {studentOrigin} from '../../cloudflare/student-origin.js';
@@ -12,6 +13,7 @@ async function handle(ctx){
   const {request:req,env}=ctx,db=env.DB,url=new URL(req.url);
   if(!db||env.PORTFOLIO_SYNC!=='enabled'||!['localhost','127.0.0.1','ykps-steam-logbook-dev.pages.dev'].includes(url.hostname))return fail(503);
   const admin=url.search==='?admin';
+  const liveHelpEnabled=env.LIVE_HELP_CHAT==='enabled';
   if(url.search&&!admin)return fail(404);
   if(!['GET','POST'].includes(req.method))return fail(405);
   const origin=req.headers.get('Origin');
@@ -42,7 +44,7 @@ async function handle(ctx){
         config.ai=!!live&&!live.en;
         if(live?.en)config.museum={lesson:live.lesson,key:live.en};
       }
-      return reply(config);
+      return reply({...config,liveHelp:liveHelpEnabled});
     }
     const cutoff='unixepoch()-2592000';
     const purge=()=>db.prepare('DELETE FROM buddy_flags WHERE created<'+cutoff).run();
@@ -55,6 +57,7 @@ async function handle(ctx){
         if(!['askMuseum','readMuseum'].includes(body.action)||typeof body.lesson!=='string')return fail(403);
         return await buddyLesson(db,config,false,body,'preview:'+await digest(auth+body.lesson));
       }
+      if(helpActions.has(body.action))return !liveHelpEnabled?fail(404):await liveHelp(db,admin,admin?'':await digest('help'+auth),body,{allowJoin:config.mode!=='off'});
       if(['helpList','helpDone','helpJoin','helpCancel','helpPosition'].includes(body.action))return help(db,admin,await digest('help'+auth),body);
       if(['begin','status','end','hint','publish','askMuseum','readMuseum','replyMuseum'].includes(body.action))return await buddyLesson(db,config,admin,body,await digest(auth+body.lesson));
       await purge();

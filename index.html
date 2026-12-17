@@ -2534,7 +2534,7 @@
         buddyButton.onclick=()=>{
           if(alive(activeInbox))mountTeacherAssistant(activeInbox,buddyButton);
         };
-        import('./teacher/help.js').then(({mount})=>{if(alive(activeInbox))mount(activeInbox);}).catch(()=>console.warn('Help queue unavailable'));
+        import('./teacher/help.js?v=live1').then(({mount})=>{if(alive(activeInbox))mount(activeInbox);}).catch(()=>console.warn('Help queue unavailable'));
         if(guideAfterLogin){guideAfterLogin=false;$('teacherGuide').click();}
       }
     }catch{fail('Teacher access requires an online connection. Please retry.');}
@@ -2989,7 +2989,7 @@
       key:unlocked?currentKey():view,project:unlocked?$('sPrj').value:null,
       stage:view==='work'&&id!=='ALL'?id:'s1'};
   };
-  import('./buddy/ui.js?v=instant2').then(({setup})=>setup({
+  import('./buddy/ui.js?v=live1').then(({setup})=>setup({
     context:buddyContext,endpoint:'/api/buddy',
     auth:async()=>{
       const d=drafts.get(currentKey());

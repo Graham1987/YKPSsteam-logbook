@@ -59,7 +59,7 @@ const topics=[
  ['led|light off|灯不亮|发光二极管','Why is my LED off?|为什么灯不亮？','Disconnect power. Compare polarity, resistor and pin labels with the teacher’s diagram. Check that the same pin is an OUTPUT in the sketch. Ask before reconnecting.|先断电。对照老师的图检查极性、电阻和引脚。程序中同一引脚是否设为 OUTPUT？重新通电前请老师检查。'],
  ['resistor|resistance|电阻','Why use a resistor?|为什么用电阻？','A resistor limits current. An LED needs appropriate current protection. Use only the class-approved component and have the circuit checked.|电阻限制电流，LED 需要合适的限流保护。只用课堂指定的元件，并请老师检查。'],
  ['circuit|conduct|电路|导电','What is a closed circuit?|什么是闭合电路？','A closed circuit provides a complete path for current. Trace the path on your drawing from the supply through the components and back.|闭合电路为电流提供完整路径。在图上从电源沿元件追踪回到电源的路径。'],
- ['arduino|coding|debug|compile|error|代码|编程|报错','Debug Arduino|如何调试 Arduino？','Read the first error. Check spelling, brackets and semicolons around that line. Change one thing, compile again and record the difference.|先读第一条报错。检查该行前后的拼写、括号和分号。每次只改一处，重新编译并记录变化。'],
+ ['compile|compilation|syntax|semicolon|undeclared|编译|语法|分号','Debug Arduino|如何调试 Arduino？','Read the first error. Check spelling, brackets and semicolons around that line. Change one thing, compile again and record the difference.|先读第一条报错。检查该行前后的拼写、括号和分号。每次只改一处，重新编译并记录变化。'],
  ['loop|setup|循环|初始化','Setup or loop?|setup 和 loop 有什么区别？','setup runs once after reset. loop repeats. Which action needs to happen only once and which must keep checking an input?|复位后 setup 运行一次，loop 不断重复。什么动作只需一次？什么输入需要持续检查？'],
  ['sensor|threshold|传感器|阈值','Choose a threshold|如何选择阈值？','Record several sensor readings in each condition. Look for a gap between the two groups. If they overlap, what might be affecting them?|每种条件下记录多个传感器读数。寻找两组间的空隙。如果重叠，可能受什么影响？'],
  ['servo|motor|舵机|电机','Why is movement uneven?|动作为什么不稳定？','Disconnect power and ask your teacher to check for an obstruction. Compare the intended position with the commanded angle. Never force the mechanism.|断电，请老师检查是否有阻碍。比较预期位置和指令角度。不要强行转动机构。'],
@@ -84,6 +84,83 @@ function typo(a,b){
  let i=0;while(i<a.length&&a[i]===b[i])i++;
  return a.length===b.length?a.slice(i+1)===b.slice(i+1)||a.slice(i)===b[i+1]+b[i]+b.slice(i+2):a.slice(i)===b.slice(i+1);
 }
+// Small, reviewed examples. No student text is executed or inserted into a snippet.
+const buttonSample=[
+ 'const int buttonPin = 2;  // Example only: use your confirmed port',
+ 'void setup() {',
+ '  pinMode(buttonPin, INPUT_PULLUP);',
+ '  Serial.begin(9600);',
+ '}',
+ 'void loop() {',
+ '  Serial.println(digitalRead(buttonPin) == LOW);',
+ '  delay(100);',
+ '}'
+].join('\n');
+const buttonSampleZh=buttonSample.replace('Example only: use your confirmed port','仅为示例：请换成已确认的引脚');
+const thresholdSample=[
+ 'bool triggered(int reading, int threshold) {',
+ '  return reading >= threshold;',
+ '}'
+].join('\n');
+function electronicsHelp(s,project,l){
+ const say=(en,zh)=>({text:l?zh:en});
+ const code=(en,zh,snippet)=>({...say(en,zh),code:snippet});
+ const wiring=/\b(wir(e|es|ed|ing)|connect\w*|pin(s|out)?|hook up|plug|breadboard|gnd)\b|接线|连线|引脚|针脚|面包板|接到|怎么接/.test(s);
+ const rgb=/\brgb\b|三色灯|全彩灯/.test(s);
+ const button=/\b(pushbutton|button|buttons)\b|按键|按钮/.test(s);
+ const buzzer=/\bbuzzer\b|蜂鸣器/.test(s);
+ const led=/\bled\b|发光二极管|灯/.test(s);
+ const board=/\barduino\b|\buno\b|\bkeyestudio\b|单片机|扩展板/.test(s);
+ const sample=/\b(code|sketch|snippet|example|serial monitor|input pullup|digitalread)\b|代码|程序|例程|串口/.test(s);
+ const compile=/\b(compil\w*|syntax|semicolon|undeclared)\b|编译|语法|分号/.test(s);
+ if(wiring&&(rgb||button||buzzer||led||board)){
+   const intro=say('Disconnect power before moving wires. Are you using a Keyestudio shield with plug-in modules, or a bare Uno and breadboard?','移动导线前先断开电源。你用的是带插接模块的 Keyestudio 扩展板，还是裸 Uno 和面包板？');
+   const checks=[];
+   if(rgb)checks.push(l?'RGB 灯：先确认是带标签的模块，还是四脚 LED（共阳或共阴）。查该型号的引脚图，不要猜脚位。裸 LED 的三个颜色通道各需一个合适的限流电阻；调光要用支持 PWM 的引脚。':'RGB: identify a labeled module versus a bare four-leg LED, and check whether it is common-anode or common-cathode. Use the part’s pinout. A bare RGB LED needs one suitable series resistor per colour; use PWM-capable pins if you want dimming.');
+   if(button)checks.push(l?'按钮：用数字输入。若课堂图使用 INPUT_PULLUP 和普通开关，开关另一端接 GND；按下读 LOW。三线按钮模块按标签及课堂图连接。':'Button: use a digital input. If your class diagram uses a plain switch with INPUT_PULLUP, the other terminal goes to GND and pressed reads LOW. Follow the labels and class diagram for a three-wire module.');
+   if(buzzer)checks.push(l?'蜂鸣器：先确认是有源或无源、模块或裸件，再按课堂图连接；不要假设裸蜂鸣器可由 Uno 引脚直接驱动。':'Buzzer: check whether it is active or passive and whether it is a module. Follow the class diagram; don’t assume a bare buzzer can be driven straight from an Uno pin.');
+   if(led&&!rgb)checks.push(l?'LED：对照图核对极性和限流电阻。':'LED: confirm orientation and the series resistor against your diagram.');
+   checks.push(l?'用扩展板时，按模块上的 S/V/G 或其他标签和课程图接线；用面包板时，先选彼此独立的输入和输出，并核对 GND。告诉我你看到的端口标签。':'For a shield, match the module and port labels to your class diagram. For a breadboard, plan separate input/output pins and check GND. Tell me the port labels you see so we can pick actual connections.');
+   return {...intro,text:[intro.text,...checks].join('\n\n')};
+ }
+ if(sample&&!compile&&(button||/input pullup|digitalread|按下|读取输入/.test(s))){
+   return code('Try the button alone. This example assumes a plain switch to GND with INPUT_PULLUP, not an arbitrary plug-in module. Replace 2 with the confirmed input pin. In Serial Monitor at 9600 baud, predict which number appears when you press it.',
+     '先单独测试按钮。这个例子用的是接到 GND 的普通开关和 INPUT_PULLUP，不适用于所有插接模块。把 2 换成已确认的输入引脚。打开波特率为 9600 的串口监视器，预测按下时显示的数字。',l?buttonSampleZh:buttonSample);
+ }
+ if(sample&&!compile&&/\b(sensor|threshold|trigger)\b|传感器|阈值|触发/.test(s)
+   &&(board||['y8_otto','y8_p2','y8_p4','y8_extra'].includes(project))){
+   return code('Test the comparison without wiring first. Pick a threshold from your recorded readings. What does this return just below, equal to, and just above your threshold?',
+     '先不接线，测试比较逻辑。根据记录选择阈值。读数略低于、等于、略高于阈值时，返回值分别是什么？',thresholdSample);
+ }
+ if(sample&&!compile&&(rgb||buzzer||board)){
+   return say('Which single behaviour do you want to test first: reading the button, controlling one colour, or making the buzzer respond? Tell me your board or module labels, rather than copying a sketch with guessed pins.',
+     '你想先测试哪一个动作：读按钮、控制一种颜色，还是让蜂鸣器响应？请告诉我你的板子或模块的标签，不要直接复制引脚未知的程序。');
+ }
+ if(!compile&&/\b(debug|error|errors|coding)\b|报错|编程/.test(s)){
+   return say('Is the IDE showing a compile error, or does the code upload but the build behaves differently? Give the first error line without file paths, or say what you expected and what happened.',
+     '是编译时报错，还是能上传但装置运行与预期不同？请给出第一条报错（去掉文件路径），或者说说你的预期和实际现象。');
+ }
+ return null;
+}
+function groundedProjectHelp(s,project,stage,l){
+ if(!Object.hasOwn(projects,project))return null;
+ const [name,section,tip,prompt,check]=hints(project,stage,l);
+ const p=projects[project];
+ const labels=x=>pair(p[x],l);
+ if(/\b(fair test|testing|test|measure|iteration|improve|variable)\b|公平|测试|测量|迭代|改进|变量/.test(s)){
+   return l?name+'：'+labels(8)+'。记录'+labels(4)+'，再根据结果决定要改什么。':'For '+name.toLowerCase()+', '+labels(8)+'. Record '+labels(4)+' before you decide what to change.';
+ }
+ if(/\b(evidence|proof|document|evaluate|reflection)\b|证据|记录|评价|反思/.test(s)){
+   return l?name+' · '+section+'：'+check+' 把观察记录下来，并说明它影响了哪项决定。':name+' · '+section+': '+check+' Keep that observation and say what decision it informed.';
+ }
+ if(/\b(criteria|specifications?|measurable target|success target)\b|指标|可测目标/.test(s)){
+   return l?name+'：用'+labels(4)+'写一个带数字的达标条件。'+prompt:name+': use '+labels(4)+' to set a pass condition with a number. '+prompt;
+ }
+ if(/\b(hint|stuck|next|help|project|prototype|ideas|sketch)\b|提示|项目|卡住|下一步|帮助|原型|草图/.test(s)){
+   return name+' · '+section+(l?'：':': ')+tip+' '+prompt;
+ }
+ return null;
+}
 export function answer(raw,project,stage,mode,l){
  const s=normalize(raw),compact=s.replaceAll(' ','');
  const say=(en,zh)=>({text:l?zh:en});
@@ -99,6 +176,15 @@ export function answer(raw,project,stage,mode,l){
    return blocked('Your answers should be your own. Pick a hint and describe one thing you actually tried.','请独立完成。选一个提示，说说你实际尝试的一件事。');
  if(/safety|tool|solder|scissor|chemical|knife|hotglue|安全|工具|焊接|剪刀|化学品|热熔胶/.test(compact))return blocked('Pause and ask your teacher for a demonstration. Follow posted safety rules and use the required protection.','请暂停并请老师示范。遵守工坊安全规定，佩戴要求的防护用品。');
  const full=mode==='full',available=topics.slice(0,full?topics.length:11);
+ if(full){
+   const electronics=electronicsHelp(s,project,l);
+   if(electronics)return electronics;
+   const logbook=/\b(next step|save|autosave|recovery|recover|lost work|missing work|submit|submission|upload a photo|add a photo|download|backup|resume|lock|log in)\b|保存|恢复|提交|添加照片|下载|备份|登录|锁定/.test(s);
+   if(!logbook){
+     const grounded=groundedProjectHelp(s,project,stage,l);
+     if(grounded)return {text:grounded};
+   }
+ }
  let best=0,found;
  for(const [keys,en,reply] of available){
    if(normalize(pair(en,l))===s)return {text:pair(reply,l)};
